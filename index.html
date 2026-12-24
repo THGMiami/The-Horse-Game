@@ -23,7 +23,7 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--on)}button:di
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #msg{min-height:24px;color:var(--mut);margin-bottom:8px}
-input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:100%;margin-bottom:8px}.auth{max-width:360px}.pw{position:relative}.pw input{padding-right:48px}.pw button{position:absolute;right:2px;top:2px;border:0;background:none;padding:9px 10px;line-height:0;color:var(--mut)}a{color:var(--acc)}label{display:block;margin-bottom:2px}
+input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:100%;margin-bottom:8px}.err,#msg.err{color:#c01616;font-weight:600}.ok{color:var(--acc);font-weight:600}@media (prefers-color-scheme:dark){.err,#msg.err{color:#ff7b72}}.auth{max-width:360px}.pw{position:relative}.pw input{padding-right:48px}.pw button{position:absolute;right:2px;top:2px;border:0;background:none;padding:9px 10px;line-height:0;color:var(--mut)}a{color:var(--acc)}label{display:block;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -71,9 +71,9 @@ const NAME=`<form class="auth card" id="name"><h2>Wähle deinen Namen</h2><input
 const VIEWS={stall:['Stall',stall],turnier:['Turniere',shows],markt:['Markt',shop],spieler:['Spieler',community],kasse:['Kassenbuch',ledger]};
 const EYE=off=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${off?'<path d="M4 4l16 16"/>':''}</svg>`;
 const field=(id,type,label,ac,extra='')=>{const i=`<input id="${id}" type="${type}" autocomplete="${ac}" required ${extra}>`;return `<label class="mut" for="${id}">${label}</label>`+(type==='password'?`<div class="pw">${i}<button type="button" data-eye="${id}" aria-label="Passwort anzeigen" aria-pressed="false">${EYE(false)}</button></div>`:i)};
-const authPage=up=>`<form class="auth card" id="auth" data-up="${up?1:''}"><h2>${up?'Registrieren':'Anmelden'}</h2>${up?field('uname','text','Nutzername','username','minlength="3" maxlength="20"'):''}${field('email','email','E-Mail','email')}${field('pw','password','Passwort'+(up?' (mind. 6 Zeichen)':''),up?'new-password':'current-password','minlength="6"')}${up?field('pw2','password','Passwort wiederholen','new-password','minlength="6"')+'<p class="mut" id="match" role="status"></p>':''}<div class="acts"><button class="p">${up?'Konto erstellen':'Anmelden'}</button></div><p class="mut">${up?'Schon ein Konto? <a href="#anmelden">Anmelden</a>':'Noch kein Konto? <a href="#registrieren">Registrieren</a>'}</p></form>`;
+const authPage=up=>`<form class="auth card" id="auth" data-up="${up?1:''}"><h2>${up?'Registrieren':'Anmelden'}</h2>${up?field('uname','text','Nutzername','username','minlength="3" maxlength="20"'):''}${field('email','email','E-Mail','email')}${field('pw','password','Passwort'+(up?' (mind. 6 Zeichen)':''),up?'new-password':'current-password','minlength="6"')}${up?field('pw2','password','Passwort wiederholen','new-password','minlength="6"')+'<p id="match" role="status"></p>':''}<div class="acts"><button class="p">${up?'Konto erstellen':'Anmelden'}</button></div><p class="mut">${up?'Schon ein Konto? <a href="#anmelden">Anmelden</a>':'Noch kein Konto? <a href="#registrieren">Registrieren</a>'}</p></form>`;
 function render(){
- $('msg').textContent=msg;
+ $('msg').textContent=msg;$('msg').className=user?'':'err';
  if(!user){$('top').innerHTML='';$('nav').innerHTML='';const up=location.hash==='#registrieren',f=$('auth');if(!f||!!f.dataset.up!==up)$('main').innerHTML=authPage(up);return}
  if(!S){$('main').innerHTML=btn('retry','','Erneut laden');return}
  if(!S.name){$('top').innerHTML='';$('nav').innerHTML='';if(!$('name'))$('main').innerHTML=NAME;return}
@@ -115,7 +115,7 @@ document.addEventListener('submit',async e=>{
  busy=false;render();
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(!b)return;const i=$(b.dataset.eye),show=i.type==='password';i.type=show?'text':'password';b.innerHTML=EYE(show);b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Passwort verbergen':'Passwort anzeigen')});
-document.addEventListener('input',e=>{if(e.target.id!=='pw'&&e.target.id!=='pw2')return;const m=$('match');if(!m)return;const a=$('pw').value,b=$('pw2').value;m.textContent=!b?'':a===b?'✓ Passwörter stimmen überein':'✗ Passwörter stimmen noch nicht überein'});
+document.addEventListener('input',e=>{if(e.target.id!=='pw'&&e.target.id!=='pw2')return;const m=$('match');if(!m)return;const a=$('pw').value,b=$('pw2').value;m.className=a===b?'ok':'err';m.textContent=!b?'':a===b?'✓ Passwörter stimmen überein':'✗ Passwörter stimmen noch nicht überein'});
 addEventListener('hashchange',()=>{if(!user){msg='';render()}});
 (async()=>{const{data}=await db.auth.getSession();if(data.session){user=data.session.user;await load()}render()})();
 </script>
