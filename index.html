@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Horse Game</title>
+<meta name="claude:search" content="The Horse Game ist ein Pferde-Browsergame. Man pflegt und trainiert Pferde, startet bei Turnieren und handelt mit der Spielwährung Taler. Ruhiges, minimalistisches Design.">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f211d;--mut:#6d7066;--line:#e3dfd5;--acc:#2f4a3a;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#141613;--card:#1d201b;--ink:#ecebe4;--mut:#9a9e92;--line:#31352d;--acc:#9fc2a8;--on:#10150f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:16px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0}h1{font-size:22px}h2{font-size:28px;margin:8px 0 16px}h3{font-size:20px}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 20px;overflow-x:auto}
+nav button{border:0;background:none;border-bottom:2px solid transparent;border-radius:0;color:var(--mut)}
+nav button[aria-current=true]{border-color:var(--acc);color:var(--ink)}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--on)}button:disabled{opacity:.4;cursor:default}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.mut{color:var(--mut);font-size:14px}.coat{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);flex:none}
+.stat{display:grid;grid-template-columns:90px 1fr 32px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#msg{min-height:24px;color:var(--mut);margin-bottom:8px}
+input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:100%;margin-bottom:8px}.auth{max-width:360px}a{color:var(--acc)}label{display:block;margin-bottom:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>The Horse Game</h1><div id="top"></div></header>
+<nav id="nav"></nav>
+<div id="msg" role="status"></div>
+<main id="main">Lädt …</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=supabase.createClient('https://nqrpxevzhfmawdkmjfhn.supabase.co','sb_publishable_W7-IHoOu0NIq6oyVrk_JCw_V7EXPccF');
+const COAT={Fuchs:'#9a4a23',Brauner:'#5b3320',Rappe:'#1c1917',Schimmel:'#cfccc4',Falbe:'#b8935a'};
+const DIS={dressur:'Dressur',springen:'Springen',gelaende:'Gelände'};
+const CLASSES=[{n:'Einsteiger',fee:20,prize:120,diff:25},{n:'Fortgeschritten',fee:60,prize:360,diff:45},{n:'Meisterklasse',fee:150,prize:1000,diff:70}];
+
+let users=[],user=null,S=null,view='stall',sel=null,msg='',ask=false,busy=false;
+const $=i=>document.getElementById(i);
+const horse=id=>S.horses.find(h=>h.id==id);
+const skills=h=>Object.keys(DIS).map(d=>bar(DIS[d],h[d])).join('');
+const btn=(a,v,t,off,p)=>`<button data-a="${a}" data-v="${v}" ${off?'disabled':''} ${p?'class="p"':''}>${t}</button>`;
+const head=h=>`<div class="row" style="justify-content:flex-start"><span class="coat" style="background:${COAT[h.coat]}"></span><div><h3>${h.name}</h3><div class="mut">${h.breed} · ${h.coat} · ${h.sex} · ${h.age} J. · ${h.height_cm} cm</div></div></div>`;
+const bar=(l,v)=>`<div class="stat"><span>${l}</span><span class="bar"><i style="width:${v}%"></i></span><span>${v}</span></div>`;
+function stall(){
+ if(!S.horses.length)return `<h2>Wähle dein erstes Pferd</h2><div class="grid">${S.catalog.filter(c=>c.starter).map(h=>`<div class="card">${head(h)}<div style="margin-top:12px">${skills(h)}</div><div class="acts">${btn('adopt','|'+h.id,h.name+' wählen',0,1)}</div></div>`).join('')}</div>`;
+ const h=horse(sel);
+ if(!h)return `<h2>Dein Stall</h2><div class="grid">${S.horses.map(h=>`<div class="card">${head(h)}${bar('Sättigung',h.satt)}${bar('Energie',h.energie)}<div class="acts">${btn('open',h.id,'Ansehen',0,1)}</div></div>`).join('')}</div>`;
+ return `${btn('go','stall','← Stall')}<div class="card" style="margin-top:12px">${head(h)}</div>
+ <div class="grid" style="margin-top:12px"><div class="card"><h3>Zustand</h3>${bar('Sättigung',h.satt)}${bar('Pflege',h.pflege)}${bar('Energie',h.energie)}${bar('Laune',h.laune)}<div class="acts">${btn('feed',h.id+'|','Füttern · 10 T',S.taler<10||h.satt>=100)}${btn('groom',h.id+'|','Putzen',h.pflege>=100)}</div></div>
+ <div class="card"><h3>Training</h3>${skills(h)}<div class="acts">${Object.keys(DIS).map(d=>btn('train',h.id+'|'+d,DIS[d],h.energie<30)).join('')}</div><p class="mut">Kostet 30 Energie.</p></div></div>`;
+}
+
+function shows(){
+ if(!S.horses.length)return '<h2>Turniere</h2><p>Wähle zuerst im Stall ein Pferd.</p>';
+ return `<h2>Turniere</h2><p class="mut">Jedes Pferd startet einmal pro Tag und braucht 40 Energie.</p>`+S.horses.map(h=>{const done=h.last_show_day===S.day;return `<div class="card" style="margin-bottom:12px">${head(h)}${done?'<p class="mut">Heute schon gestartet.</p>':''}${CLASSES.map((k,c)=>`<p style="margin:12px 0 0">${k.n} <span class="mut">· Startgeld ${k.fee} T · bis ${k.prize} T</span></p><div class="acts" style="margin-top:4px">${Object.keys(DIS).map(d=>btn('show',`${h.id}|${d}:${c}`,`${DIS[d]} (${h[d]})`,done||h.energie<40||S.taler<k.fee)).join('')}</div>`).join('')}</div>`}).join('');
+}
+function shop(){const m=S.catalog.filter(c=>!c.starter&&!S.horses.some(h=>h.catalog_id===c.id));return `<h2>Pferdemarkt</h2><div class="grid">${m.map(h=>`<div class="card">${head(h)}<div style="margin-top:12px">${skills(h)}</div><div class="acts">${btn('buy','|'+h.id,'Kaufen · '+h.price+' T',S.taler<h.price||!S.horses.length,1)}</div></div>`).join('')||'<p>Der Markt ist leer.</p>'}</div>`}
+function ledger(){return `<h2>Kassenbuch</h2><div class="card">${S.log.map(e=>`<div class="row"><span>Tag ${e.game_day} · ${e.reason}</span><span>${e.amount>0?'+':''}${e.amount} T</span></div>`).join('')||'<p>Noch keine Buchungen.</p>'}</div><div class="acts">${ask?'<span>Spielstand wirklich löschen?</span>'+btn('reset','','Ja, löschen')+btn('cancel','','Abbrechen'):btn('ask','','Neu anfangen')}</div>`}
+const date=d=>new Date(d).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+const dot=on=>`<span aria-hidden="true" style="color:${on?'var(--acc)':'var(--line)'}">●</span>`;
+const person=u=>`<div class="row" style="padding:6px 0"><span>${dot(u.online)} ${u.username}${u.username===S.name?' (du)':''}</span><span class="mut">${u.horses} ${u.horses==1?'Pferd':'Pferde'} · seit ${date(u.joined)}</span></div>`;
+function community(){const on=users.filter(u=>u.online);return `<h2>Spieler</h2><div class="card"><h3>Jetzt online (${on.length})</h3>${on.map(person).join('')||'<p class="mut">Gerade ist niemand online.</p>'}</div><div class="card" style="margin-top:12px"><h3>Verzeichnis (${users.length})</h3>${users.map(person).join('')}</div><div class="acts">${btn('go','spieler','Aktualisieren')}</div>`}
+function profile(){return `<h2>${S.name}</h2><div class="card">${S.admin?'<p class="mut">Administrator</p>':''}<div class="row"><span>Pferde</span><strong>${S.horses.length}</strong></div><div class="row"><span>Angemeldet seit</span><strong>${date(S.joined)}</strong></div><div class="row"><span>Taler</span><strong>${S.taler.toLocaleString('de-DE')}</strong></div></div><div class="acts">${btn('logout','','Abmelden')}</div>`}
+const NAME=`<form class="auth card" id="name"><h2>Wähle deinen Namen</h2><input id="uname" placeholder="Nutzername" minlength="3" maxlength="20" required><p class="mut">Andere Spieler sehen ihn. Er lässt sich später nicht ändern.</p><div class="acts"><button class="p">Speichern</button></div></form>`;
+const VIEWS={stall:['Stall',stall],turnier:['Turniere',shows],markt:['Markt',shop],spieler:['Spieler',community],kasse:['Kassenbuch',ledger]};
+const field=(id,type,label,ac,extra='')=>`<label class="mut" for="${id}">${label}</label><input id="${id}" type="${type}" autocomplete="${ac}" required ${extra}>`;
+const authPage=up=>`<form class="auth card" id="auth" data-up="${up?1:''}"><h2>${up?'Registrieren':'Anmelden'}</h2>${up?field('uname','text','Nutzername','username','minlength="3" maxlength="20"'):''}${field('email','email','E-Mail','email')}${field('pw','password','Passwort'+(up?' (mind. 6 Zeichen)':''),up?'new-password':'current-password','minlength="6"')}${up?field('pw2','password','Passwort wiederholen','new-password','minlength="6"'):''}<div class="acts"><button class="p">${up?'Konto erstellen':'Anmelden'}</button></div><p class="mut">${up?'Schon ein Konto? <a href="#anmelden">Anmelden</a>':'Noch kein Konto? <a href="#registrieren">Registrieren</a>'}</p></form>`;
+function render(){
+ $('msg').textContent=msg;
+ if(!user){$('top').innerHTML='';$('nav').innerHTML='';const up=location.hash==='#registrieren',f=$('auth');if(!f||!!f.dataset.up!==up)$('main').innerHTML=authPage(up);return}
+ if(!S){$('main').innerHTML=btn('retry','','Erneut laden');return}
+ if(!S.name){$('top').innerHTML='';$('nav').innerHTML='';if(!$('name'))$('main').innerHTML=NAME;return}
+ $('top').innerHTML=`<div class="row"><span>Tag ${S.day}</span><strong>${S.taler.toLocaleString('de-DE')} Taler</strong>${btn('next','|','Tag beenden',!S.horses.length)}${btn('go','profil','Mein Profil')}</div>`;
+ $('nav').innerHTML=Object.entries(VIEWS).map(([k,[t]])=>`<button data-a="go" data-v="${k}" aria-current="${k===view}">${t}</button>`).join('');
+ $('main').innerHTML=view==='profil'?profile():VIEWS[view][1]();
+}
+async function load(){
+ const r=await Promise.all([db.from('profiles').select('*').single(),db.from('horses').select('*').order('id'),db.from('catalog').select('*').order('id'),db.from('transactions').select('*').order('id',{ascending:false}).limit(30)]);
+ const bad=r.find(x=>x.error);if(bad){S=null;msg='Laden fehlgeschlagen: '+bad.error.message;return}
+ await db.rpc('ping',{online:true});await loadUsers();
+ S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,log:r[3].data};
+}
+async function loadUsers(){const{data,error}=await db.rpc('players');if(!error)users=data}
+setInterval(async()=>{if(!user||!S||!S.name||busy||document.hidden)return;await db.rpc('ping',{online:true});if(view==='spieler'){await loadUsers();render()}},60000);
+const local={async go(v){view=v;sel=null;if(v==='spieler'){await db.rpc('ping',{online:true});await loadUsers()}},open(id){view='stall';sel=+id},ask(){ask=true},cancel(){ask=false},retry:load,
+ async logout(){await db.rpc('ping',{online:false});await db.auth.signOut();user=null;S=null;view='stall';sel=null}};
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;busy=true;msg='';
+ const a=b.dataset.a,v=b.dataset.v;
+ try{
+  if(local[a])await local[a](v);
+  else{const[h,arg]=v.split('|');
+   const{data,error}=await db.rpc('play',{action:a,horse:h?+h:null,arg:arg||null});
+   await load();msg=error?error.message:data;if(a==='adopt'&&!error&&S&&S.horses[0])sel=S.horses[0].id;if(a==='reset'){ask=false;view='stall';sel=null}}
+ }catch(x){msg='Keine Verbindung. Bitte erneut versuchen.'}
+ busy=false;render();
+});
+document.addEventListener('submit',async e=>{
+ e.preventDefault();if(busy)return;busy=true;
+ if(e.target.id==='name'){const{data,error}=await db.rpc('set_username',{name:$('uname').value});if(!error)await load();msg=error?error.message:data;busy=false;render();return}
+ const up=!!e.target.dataset.up,name=up?$('uname').value.trim():'',cred={email:$('email').value,password:$('pw').value};
+ if(up&&!/^[A-Za-zÄÖÜäöüß0-9_-]{3,20}$/.test(name)){msg='Der Nutzername braucht 3 bis 20 Zeichen: Buchstaben, Ziffern, - oder _.';busy=false;render();return}
+ if(up&&$('pw').value!==$('pw2').value){msg='Die Passwörter stimmen nicht überein.';busy=false;render();return}
+ const{data,error}=up?await db.auth.signUp({...cred,options:{emailRedirectTo:location.origin,data:{username:name}}}):await db.auth.signInWithPassword(cred);
+ if(error)msg=error.message;
+ else if(!data.session)msg='Bitte bestätige den Link in deiner E-Mail und melde dich dann an.';
+ else{user=data.session.user;msg='';history.replaceState(null,'',location.pathname);await load();if(up&&S&&!S.name)msg='Der Name ist schon vergeben. Bitte wähle einen anderen.'}
+ busy=false;render();
+});
+addEventListener('hashchange',()=>{if(!user){msg='';render()}});
+(async()=>{const{data}=await db.auth.getSession();if(data.session){user=data.session.user;await load()}render()})();
+</script>
+</body>
+</html>
