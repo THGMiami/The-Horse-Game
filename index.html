@@ -23,7 +23,7 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--on)}button:di
 .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 #msg{min-height:24px;color:var(--mut);margin-bottom:8px}
-input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:100%;margin-bottom:8px}.err,#msg.err{color:#c01616;font-weight:600}.ok{color:var(--acc);font-weight:600}@media (prefers-color-scheme:dark){.err,#msg.err{color:#ff7b72}}.auth{max-width:360px}.pw{position:relative}.pw input{padding-right:48px}.pw button{position:absolute;right:2px;top:2px;border:0;background:none;padding:9px 10px;line-height:0;color:var(--mut)}a{color:var(--acc)}label{display:block;margin-bottom:2px}
+input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:100%;margin-bottom:8px}.err,#msg.err{color:#c01616;font-weight:600}.ok{color:var(--acc);font-weight:600}@media (prefers-color-scheme:dark){.err,#msg.err{color:#ff7b72}}.art{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;margin-bottom:12px}.auth{max-width:360px}.pw{position:relative}.pw input{padding-right:48px}.pw button{position:absolute;right:2px;top:2px;border:0;background:none;padding:9px 10px;line-height:0;color:var(--mut)}a{color:var(--acc)}label{display:block;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -36,7 +36,8 @@ input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db=supabase.createClient('https://nqrpxevzhfmawdkmjfhn.supabase.co','sb_publishable_W7-IHoOu0NIq6oyVrk_JCw_V7EXPccF');
-const COAT={Fuchs:'#9a4a23',Brauner:'#5b3320',Rappe:'#1c1917',Schimmel:'#cfccc4',Falbe:'#b8935a'};
+const COAT={Fuchs:'#9a4a23',Brauner:'#5b3320',Rappe:'#1c1917'};
+const art=h=>`<img class="art" src="pferde/${h.breed.toLowerCase()}-${h.coat.toLowerCase()}.png" alt="${h.breed}, ${h.coat}" onerror="this.remove()">`;
 const DIS={dressur:'Dressur',springen:'Springen',gelaende:'Gelände'};
 const CLASSES=[{n:'Einsteiger',fee:20,prize:120,diff:25},{n:'Fortgeschritten',fee:60,prize:360,diff:45},{n:'Meisterklasse',fee:150,prize:1000,diff:70}];
 
@@ -45,7 +46,7 @@ const $=i=>document.getElementById(i);
 const horse=id=>S.horses.find(h=>h.id==id);
 const skills=h=>Object.keys(DIS).map(d=>bar(DIS[d],h[d])).join('');
 const btn=(a,v,t,off,p)=>`<button data-a="${a}" data-v="${v}" ${off?'disabled':''} ${p?'class="p"':''}>${t}</button>`;
-const head=h=>`<div class="row" style="justify-content:flex-start"><span class="coat" style="background:${COAT[h.coat]}"></span><div><h3>${h.name}</h3><div class="mut">${h.breed} · ${h.coat} · ${h.sex} · ${h.age} J. · ${h.height_cm} cm</div></div></div>`;
+const head=h=>`${art(h)}<div class="row" style="justify-content:flex-start"><span class="coat" style="background:${COAT[h.coat]}"></span><div><h3>${h.name}</h3><div class="mut">${h.breed} · ${h.coat} · ${h.sex} · ${h.age} J. · ${h.height_cm} cm</div></div></div>`;
 const bar=(l,v)=>`<div class="stat"><span>${l}</span><span class="bar"><i style="width:${v}%"></i></span><span>${v}</span></div>`;
 function stall(){
  if(!S.horses.length)return `<h2>Wähle dein erstes Pferd</h2><div class="grid">${S.catalog.filter(c=>c.starter).map(h=>`<div class="card">${head(h)}<div style="margin-top:12px">${skills(h)}</div><div class="acts">${btn('adopt','|'+h.id,h.name+' wählen',0,1)}</div></div>`).join('')}</div>`;
