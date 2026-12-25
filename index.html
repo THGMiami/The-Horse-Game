@@ -99,7 +99,7 @@ details.card{margin-bottom:8px}summary{cursor:pointer;font:400 20px Georgia,seri
 .tile{display:flex;flex-direction:column;align-items:flex-start}.tile .mut{flex:1}
 .goals{margin-bottom:12px}.goals ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px 24px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.goals li{display:flex;justify-content:space-between;gap:8px}.goals li.done{color:var(--mut)}.goals .acts{margin-top:12px}
 </style>
-<script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<script>try{if(localStorage.getItem('theme')!=='light')document.documentElement.dataset.theme='dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
 <body>
 <header id="head"><h1><button type="button" class="home" data-a="go" data-v="start">The Horse Game</button></h1><div class="tools"><div id="top"></div><button type="button" id="theme" class="chip"></button></div></header>
