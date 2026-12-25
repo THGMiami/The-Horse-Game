@@ -98,6 +98,9 @@ details.card{margin-bottom:8px}summary{cursor:pointer;font:400 20px Georgia,seri
 #main .pick>.stage{padding:10px 7% 4%}#main .pick>.pair .stage{left:6%;width:88%}#main .pick>.pair .stage.foal{left:10%;width:68%}
 .tile{display:flex;flex-direction:column;align-items:flex-start}.tile .mut{flex:1}
 .goals{margin-bottom:12px}.goals ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px 24px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.goals li{display:flex;justify-content:space-between;gap:8px}.goals li.done{color:var(--mut)}.goals .acts{margin-top:12px}
+.bonus{text-align:center;padding:4px 16px 12px}.bonus>img{width:96px;height:96px;animation:coinpop .7s cubic-bezier(.3,1.6,.5,1) both,coinbob 1.6s .7s ease-in-out infinite}.bonus h2{margin:12px 0 4px}.bonus strong{font-size:24px}.bonus .acts{justify-content:center;margin-top:16px}.bonus .p{animation:coinbeat 1.3s ease-in-out infinite}
+@keyframes coinpop{from{transform:scale(0) rotate(-200deg)}}@keyframes coinbob{50%{transform:translateY(-8px)}}@keyframes coinbeat{50%{transform:scale(1.07)}}
+.flycoin{position:fixed;left:0;top:0;width:28px;height:28px;z-index:30;pointer-events:none}
 </style>
 <script>try{if(localStorage.getItem('theme')!=='light')document.documentElement.dataset.theme='dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
@@ -288,7 +291,7 @@ const GOALS=[['feed','Erstes Füttern',20],['groom','Erstes Putzen',20],['train'
 function goalBox(){
  const got=id=>S.goals.some(g=>g.goal===id);
  if(GOALS.every(g=>got(g[0])))return '';
- return `<div class="card goals" id="goals"><h3>Ziele</h3><ul>${GOALS.map(([id,t,n])=>`<li class="${got(id)?'done':''}"><span>${got(id)?'✓':'○'} ${t}</span><span>${money(n)}</span></li>`).join('')}</ul></div>`;
+ return `<div class="card goals" id="goals"><h3>Ziele</h3><ul>${GOALS.map(([id,t,n])=>`<li class="${got(id)?'done':''}"><span>${got(id)?'✓':'○'} ${t}</span><span>${id==='tour'&&bonusOpen()?bonusBtn():money(n)}</span></li>`).join('')}</ul></div>`;
 }
 // Jobs: jeder einmal pro Spieltag; Pferdejobs kosten Energie.
 const JOBS=[['mist','Stall ausmisten',30,0],['stunde','Reitstunden',40,25],['kutsche','Kutschfahrt',60,40]];
@@ -328,7 +331,7 @@ function tour(){
  const i=user&&S&&S.name&&S.tut&&S.horses.length?tourAt():-1,c=$('coach'),o=$('spot');
  if(i<0||i>=TOUR.length||$('pop').open){c.hidden=o.hidden=true;lastStep=-1;return}
  const k=TOUR[i],sel_=k.at(),el=sel_&&q(sel_);
- if(lastStep!==i){c.innerHTML=`<span class="mut">Rundgang · ${i+1} von ${TOUR.length}</span><h3>${k.t}</h3><p>${k.x}</p><div class="acts">${i===TOUR.length-1?btn('tourend','','Fertig',0,1):`${k.done?btn('tournext','','Überspringen'):btn('tournext','','Weiter',0,1)}${btn('tourend','','Rundgang beenden')}`}</div>`}
+ if(lastStep!==i){c.innerHTML=`<span class="mut">Rundgang · ${i+1} von ${TOUR.length}</span><h3>${k.t}</h3><p>${k.x}</p><div class="acts">${i===TOUR.length-1?btn('tourdone','','Fertig',0,1):`${k.done?btn('tournext','','Überspringen'):btn('tournext','','Weiter',0,1)}${btn('tourend','','Rundgang beenden')}`}</div>`}
  c.hidden=false;
  if(el&&(lastStep!==i||lastTarget!==sel_))el.scrollIntoView({block:el.offsetHeight>innerHeight*.6?'start':'center',behavior:'smooth'});
  lastStep=i;lastTarget=sel_;place();
@@ -415,7 +418,7 @@ function library(){
  const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
  const T=[
  ['Tage und Zeit',`<p>Ein echter Tag ist ein Monat im Spiel, zwölf Tage sind also ein Jahr. Um 0 Uhr deutscher Zeit beginnt der nächste Tag. Dann passiert Folgendes:</p>${list(['Sättigung und Pflege stehen wieder auf 40, die Energie auf 100.','Die Laune sinkt, wenn du dein Pferd am Vortag nicht versorgt hast.','Alle Pferde werden einen Monat älter, und Fohlen werden geboren.'])}`],
- ['Taler verdienen und ausgeben',`<p>Der Taler ${COIN} ist die Währung des Spiels. Zum Start bekommst du 500. Du verdienst ihn mit Preisgeld, verkauften Pferden, Jobs und den Zielen im Stall und gibst ihn für Pferde, Futter, Boxen, Startgeld und Decktaxen aus. Das Kassenbuch zeigt alle Buchungen der letzten 30 Tage.</p><p><b>Ziele:</b> Jedes Ziel im Stall zahlt einmal, sobald du es erreichst.</p><p><b>Rundgang:</b> Für Füttern, Putzen, Training und Turnier zusammen gibt es 100 Taler obendrauf.</p><p><b>Jobs:</b> Jeder Job geht einmal pro Spieltag. Stall ausmisten bringt 30 Taler. Reitstunden bringen 40 Taler und kosten ein Pferd 25 Energie, eine Kutschfahrt bringt 60 Taler und kostet 40 Energie. Das Pferd muss mindestens 3 Jahre alt und satt genug sein, trächtige Stuten arbeiten nicht.</p>`],
+ ['Taler verdienen und ausgeben',`<p>Der Taler ${COIN} ist die Währung des Spiels. Zum Start bekommst du 500. Du verdienst ihn mit Preisgeld, verkauften Pferden, Jobs und den Zielen im Stall und gibst ihn für Pferde, Futter, Boxen, Startgeld und Decktaxen aus. Das Kassenbuch zeigt alle Buchungen der letzten 30 Tage.</p><p><b>Ziele:</b> Jedes Ziel im Stall zahlt einmal, sobald du es erreichst.</p><p><b>Rundgang:</b> Am Ende des Rundgangs holst du dir einen Bonus von 100 Talern ab.</p><p><b>Jobs:</b> Jeder Job geht einmal pro Spieltag. Stall ausmisten bringt 30 Taler. Reitstunden bringen 40 Taler und kosten ein Pferd 25 Energie, eine Kutschfahrt bringt 60 Taler und kostet 40 Energie. Das Pferd muss mindestens 3 Jahre alt und satt genug sein, trächtige Stuten arbeiten nicht.</p>`],
  ['Pflege und Zustand',`${list(['<b>Sättigung:</b> Eine Portion Heu bringt 30 Punkte. Unter 50 darf ein Pferd weder trainieren noch starten.','<b>Pflege:</b> Putzen setzt sie auf 100 und hebt die Laune um 8. Sie zählt im Turnier mit.','<b>Energie:</b> Training und Turniere verbrauchen sie. Sie ist am nächsten Tag wieder voll.','<b>Laune:</b> Ein Apfel hebt sie um 15. Unter 40 bringt Training nur die Hälfte.'])}<p><b>Was passiert ohne Pflege?</b> Ist die Sättigung beim Tageswechsel unter 50, sinkt die Laune um 15. Ist nur die Pflege unter 50, sinkt sie um 8. Warst du mehr als einen Tag weg, kommen noch einmal 15 dazu. Krank wird ein Pferd nicht.</p>`],
  ['Futter',`<p>Heu und Äpfel gibt es auf dem Markt.</p>${list([`Heu kostet ${price('heu')} und macht ein Pferd satter.`,`Ein Apfel kostet ${price('apfel')} und hebt die Laune. Jedes Pferd bekommt höchstens einen pro Tag.`])}`],
  ['Basiswerte und Training',`<p>Jedes Pferd hat sechs Basiswerte: ${Object.values(WERT).join(', ')}. Die <b>Anlage</b> ist angeboren, das <b>Können</b> wächst im Training bis zur Anlage. „22/36“ heißt: 22 gelernt, 36 möglich.</p><p>Training gibt es ab 2 Jahren, mit dem Plus neben dem Wert. Eine Einheit kostet 30 Energie, 15 Sättigung und 15 Pflege. Sie bringt 4 Prozent der Anlage, mindestens 2 Punkte. Bei einer Laune unter 40 ist es nur die Hälfte.</p>`],
@@ -584,7 +587,7 @@ const local={async nav(v){const[w,sub]=v.split(':');$('nav').classList.add('shut
  async pickrandom(){if(!names){const{data,error}=await db.from('horse_names').select('*').order('name');if(error){msg=error.message;return}names=data}
   const pool=names.filter(n=>n.weiblich&&n.name!==pick.name);pick.name=pool[Math.floor(Math.random()*pool.length)].name},
  player(n){view='spieler';sel=null;stud=null;trail=[];player=n},async talk(n){view='post';talk=n||null;text='';await openTalk()},
- befriend(n){return social('befriend',n)},unfriend(n){return social('unfriend',n)},tournext(){setTour(tourAt()+1)},tourend(){setTour(-1)},showtut(){setTour(0);view='stall';sel=null;stud=null;look=null;trail=[]},
+ befriend(n){return social('befriend',n)},unfriend(n){return social('unfriend',n)},tournext(){setTour(tourAt()+1)},tourend(){setTour(-1)},tourdone(){setTour(-1);try{localStorage.setItem(bonusKey(),1)}catch(e){}if(bonusOpen())bonusPop()},showtut(){setTour(0);view='stall';sel=null;stud=null;look=null;trail=[]},
  async nextday(){const{data,error}=await db.rpc('next_day');await load(true);say(error,data)},
  edit(id){edit=+id;draft=horse(id).name},noedit(){edit=null},
  async dice(id){const h=horse(id);if(!names){const{data,error}=await db.from('horse_names').select('*').order('name');if(error){msg=error.message;return}names=data}
@@ -608,6 +611,21 @@ function confirmPop(a,v){
  const[t,l,ok]=question(a,v);
  popup(`<h2>${t}</h2>${l.map(x=>`<p>${x}</p>`).join('')}<div class="acts"><button type="button" class="p" data-a="${a}" data-v="${v}" data-ok="1">${ok}</button><button type="button" data-close>Abbrechen</button></div>`);
 }
+// Bonus am Ende des Rundgangs: erscheint als Popup, bleibt bis zum Abholen auch bei den Zielen.
+const bonusKey=()=>'bonus:'+user.id;
+const bonusOpen=()=>{try{return !!localStorage.getItem(bonusKey())&&!S.goals.some(g=>g.goal==='tour')}catch(e){return false}};
+const bonusBtn=()=>`<button type="button" class="p" data-a="tourbonus" data-v="" data-ok="1">Abholen</button>`;
+function bonusPop(){popup(`<div class="bonus"><img src="muenze.png" alt=""><h2>Rundgang geschafft</h2><strong>+${money(100)}</strong><div class="acts">${bonusBtn()}</div></div>`)}
+// Münzen fliegen aus der Mitte in den Geldbeutel.
+function flyCoins(){
+ const to=$('purse');if(!to||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const r=to.getBoundingClientRect(),x=innerWidth/2,y=innerHeight/2;
+ for(let i=0;i<14;i++){
+  const c=document.createElement('img');c.src='muenze.png';c.className='flycoin';c.alt='';document.body.append(c);
+  const dx=(Math.random()-.5)*220,dy=(Math.random()-.5)*160;
+  c.animate([{transform:`translate(${x}px,${y}px) scale(.4)`,opacity:0},{transform:`translate(${x+dx}px,${y+dy}px) scale(1.2)`,opacity:1,offset:.35},{transform:`translate(${r.left+r.width/2-14}px,${r.top+r.height/2-14}px) scale(.6)`,opacity:1}],{duration:900,delay:i*45,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'}).onfinish=()=>c.remove();
+ }
+}
 const ASK=['box','cover','buy','trade','sell'];
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;if(ASK.includes(b.dataset.a)&&!b.dataset.ok){confirmPop(b.dataset.a,b.dataset.v);return}if(b.dataset.ok)$('pop').close();if(b.dataset.n)markSeen(b.dataset.n);busy=true;msg='';bad=false;const spin=wait(b);
@@ -616,9 +634,9 @@ document.addEventListener('click',async e=>{
   if(local[a])await local[a](v);
   else{const[h,arg]=v.split('|');
    const{data,error}=await db.rpc('play',{action:a,horse:h?+h:null,arg:arg||null});
-   await load(true);if(S)say(error,data);if(S&&!error)tourCheck(a);if(a==='show'&&!error&&S&&S.results[0]){resultPop(S.results[0]);msg=''}if(a==='sell'&&!error){sel=null;trail=[]}if(a==='trade'&&!error&&look){view='stall';sel=look;look=null;stud=null;trail=[]}}
+   await load(true);if(S)say(error,data);if(S&&!error)tourCheck(a);if(a==='show'&&!error&&S&&S.results[0]){resultPop(S.results[0]);msg=''}if(a==='tourbonus'&&!error)flyCoins();if(a==='sell'&&!error){sel=null;trail=[]}if(a==='trade'&&!error&&look){view='stall';sel=look;look=null;stud=null;trail=[]}}
  }catch(x){bad=true;msg='Keine Verbindung. Bitte erneut versuchen.'}
- if(S&&S.horses.length&&a!=='tournext'&&a!=='tourend')tourCheck();busy=false;spin();render();if(a==='edit'||a==='dice')$('hname').select();if(['open','go','nav','stud','trail','player','sell','look'].includes(a))scrollTo(0,0);
+ if(S&&S.horses.length&&a!=='tournext'&&a!=='tourend'&&a!=='tourdone')tourCheck();busy=false;spin();render();if(a==='edit'||a==='dice')$('hname').select();if(['open','go','nav','stud','trail','player','sell','look'].includes(a))scrollTo(0,0);
 });
 document.addEventListener('click',e=>{if(e.target.id==='pop'||e.target.closest('[data-close]'))$('pop').close()});
 document.addEventListener('submit',async e=>{
