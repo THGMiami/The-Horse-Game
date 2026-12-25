@@ -1,10 +1,9 @@
 # Pferdegrafiken
 
-`hannoveraner-{fuchs,brauner,rappe,schimmel}.png`, 800 × 600, transparenter Hintergrund, gleiche Pose.
+`hannoveraner-{fuchs,brauner,rappe,schimmel}.png`, 840 × 630, transparenter Hintergrund, gleiche Pose.
 
-Die Vorlagen liegen in `grafik/original/`. Neu freistellen (in diesem Ordner):
+Die freigestellten Vorlagen liegen in `grafik/original/`. Neu zuschneiden (in diesem Ordner):
 
-    python3 ../grafik/freistellen.py ../grafik/original/{schimmel,fuchs,brauner,rappe}.png
+    python3 ../grafik/zuschneiden.py ../grafik/original
 
-Dabei entstehen zusätzlich `uebersicht.png` und `dunkel.png` zur Kontrolle.
 Die älteren SVG-Dateien in `grafik/` werden nicht mehr verwendet.
