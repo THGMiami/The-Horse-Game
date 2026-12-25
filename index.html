@@ -311,7 +311,7 @@ const TOUR=[
  {t:'Die Menüleiste',x:'Mein Hof, Markt, Jobs, Spieler, Rangliste und Bibliothek. Fahre über einen Punkt oder tippe ihn an, dann klappen die Unterpunkte auf.',at:()=>'#nav'},
  {t:'Neues',x:'Passiert etwas, etwa ein neues Fohlen oder ein Turniersieg, steht es unter „Neues“. Ein Klick führt hin und räumt den Eintrag weg.',at:()=>q('#news')?'#news':'#nav'},
  {t:'Heu kaufen',x:'Pferde brauchen Futter. Öffne oben im Menü Markt und dann Futter, und kaufe eine Portion Heu.',at:()=>view!=='markt'||shopTab!=='futter'?navi('markt'):'[data-a=item][data-v="|heu:1"]',done:()=>S.inv.heu>0},
- {t:'Ziele',x:'Im Stall stehen deine Ziele, jedes bringt Taler. Der Rundgang führt dich durch die ersten vier. Schaffst du alle vier, gibt es 100 Taler obendrauf.',at:()=>view!=='stall'?navi('stall'):horse(sel)||stud?'[data-a=go][data-v=stall],[data-a=trail]':'#goals'},
+ {t:'Ziele',x:'Im Stall stehen deine Ziele, jedes bringt Taler. Der Rundgang führt dich durch die ersten vier.',at:()=>view!=='stall'?navi('stall'):horse(sel)||stud?'[data-a=go][data-v=stall],[data-a=trail]':'#goals'},
  {t:'Dein Pferd besuchen',x:'Geh im Menü über Mein Hof zurück in den Stall und öffne dein Pferd.',at:way,done:onHorse},
  {t:'Füttern',x:'Unter 50 Sättigung darf ein Pferd nicht trainieren und nicht starten. Füttere dein Pferd. Dafür gibt es 20 Taler.',at:()=>way()||'[data-a=feed]',done:(a)=>a==='feed'||mine().satt>=100},
  {t:'Putzen',x:'Pflege und Laune bringen im Turnier Zusatzpunkte. Putze dein Pferd. Dafür gibt es 20 Taler.',at:()=>way()||'[data-a=groom]',done:(a)=>a==='groom'||mine().pflege>=100},
