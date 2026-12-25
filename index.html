@@ -13,7 +13,7 @@
 .wrap{max-width:900px;margin:auto;padding:16px}
 h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0}h1{font-size:22px}h2{font-size:28px;margin:8px 0 16px}h3{font-size:20px}
 header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 20px;overflow-x:auto}
+nav:empty{display:none}nav{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 20px;overflow-x:auto}
 nav button{white-space:nowrap;border:0;background:none;border-bottom:2px solid transparent;border-radius:0;color:var(--mut)}
 nav button[aria-current=true]{border-color:var(--acc);color:var(--ink)}
 button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
@@ -82,6 +82,8 @@ button.purse{font:inherit;font-weight:700;cursor:pointer}
 #spot.dim{box-shadow:0 0 0 200vmax rgba(10,16,12,.45)}@keyframes beat{50%{border-color:#ffe08a;outline:4px solid rgba(242,183,5,.35)}}
 #coach{position:fixed;z-index:9;width:min(330px,calc(100vw - 24px));padding:14px 16px;border-radius:14px;background:var(--card);border:2px solid #f2b705;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:left .4s,top .4s;animation:pop .25s ease-out}#coach p{margin:6px 0 0}#coach .acts{margin-top:10px}#coach button{padding:5px 10px}
 [hidden]{display:none!important}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--line);margin-right:6px;vertical-align:-2px}
+select#studbreed{margin-bottom:6px}
 textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:100%;resize:vertical}
 details.card{margin-bottom:8px}summary{cursor:pointer;font:400 20px Georgia,serif}details p,details ul{margin:10px 0 0}details ul{padding-left:20px}
 </style>
@@ -108,7 +110,7 @@ const plural=(n,one,many)=>`${n} ${n===1?one:many}`;
 const age=h=>{const m=months(h),y=Math.floor(m/12),r=m%12;return [y?plural(y,'Jahr','Jahre'):'',r||!y?plural(r,'Monat','Monate'):''].filter(Boolean).join(', ')};
 const ABC={fuehren:['Führen','lernwillig'],hufe:['Hufe geben','geduldig'],ruhe:['Gelassenheit','nervenstark'],verladen:['Verladen','reisefreudig']};
 // Bis 18 Monate gilt das Fohlenbild, danach das Bild des erwachsenen Pferdes, bis 3 Jahre etwas kleiner.
-const art=h=>{const foal=months(h)<18;return `<div class="stage${foal?' foal':isAdult(h)?'':' young'}"><img class="art" src="pferde/${foal?'fohlen-':''}${h.breed.toLowerCase().replace(/ /g,'-')}-${h.coat.toLowerCase()}.png" alt="${foal?'Fohlen, ':''}${h.breed}, ${h.coat}" onerror="this.parentNode.remove()"></div>`};
+const art=h=>{const foal=months(h)<18;return `<div class="stage${foal?' foal':isAdult(h)?'':' young'}"><img class="art" src="pferde/${foal?'fohlen':h.breed.toLowerCase().replace(/ /g,'-')}-${h.coat.toLowerCase()}.png" alt="${foal?'Fohlen, ':''}${h.breed}, ${h.coat}" onerror="this.parentNode.remove()"></div>`};
 const dayDate=d=>new Date(Date.UTC(2026,0,1)+d*864e5).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
 // Basiswerte in der Reihenfolge der Felder anlage und koennen
 const WERT={tempo:'Tempo',ausdauer:'Ausdauer',kraft:'Kraft',sprung:'Sprungkraft',wendigkeit:'Wendigkeit',gang:'Gang'};
@@ -146,8 +148,16 @@ const facts=(h,title=`<h3>${h.name}</h3>`)=>`<div class="row" style="justify-con
 const head=h=>art(h)+facts(h);
 const nameEdit=h=>edit===h.id?`<form class="rename" id="rename"><input id="hname" aria-label="Neuer Name" minlength="2" maxlength="20" required value="${esc(draft)}"><button class="p">Speichern</button>${btn('dice',h.id,'Zufallsname')}${btn('noedit','','Abbrechen')}</form>`:`<div class="name"><h3>${h.name}</h3><button type="button" class="icon" data-a="edit" data-v="${h.id}" aria-label="Namen ändern" title="Namen ändern">${PEN}</button></div>`;
 const bar=(l,v,max)=>`<div class="stat"><span>${l}</span><span class="bar"><i style="width:${v/(max||100)*100}%"></i></span><span>${max?v+'/'+max:v}</span></div>`;
+// Die erste Stute: Rasse, Farbe und Name, mit Vorschau
+let pick={breed:'Hannoveraner',coat:'Brauner',name:''},studBreed=null;
+function picker(){
+ const b=S.breeds.find(x=>x.name===pick.breed),h={...pick,born_day:S.day-60};
+ const choice=(a,v,t,on)=>`<button type="button" data-a="${a}" data-v="${v}" aria-current="${on}">${t}</button>`;
+ return `<h2>Wähle deine erste Stute</h2><div class="grid two"><div class="card detail" style="align-self:start"><div class="scene">${art(h)}</div><div class="info">${facts({...h,sex:'Stute',height_cm:b.hoehe},`<h3 id="pickname">${pick.name?esc(pick.name):'Noch ohne Namen'}</h3>`)}</div></div>
+ <form class="card" id="first"><p class="sub" style="margin-top:0">Rasse</p><div class="tabs">${S.breeds.filter(x=>x.aktiv).map(x=>choice('pickbreed',x.name,x.name,x===b)).join('')}</div><p class="mut">Geeignet für ${ranked(b.anlage).slice(0,3).map(d=>d.name).join(', ')}</p>${pots(b)}<p class="sub">Farbe</p><div class="tabs">${Object.keys(COAT).map(c=>choice('pickcoat',c,`<span class="dot" style="background:${COAT[c]}"></span>${c}`,c===pick.coat)).join('')}</div><p class="sub">Name</p><div class="rename"><input id="firstname" aria-label="Name deiner Stute" placeholder="Name" minlength="2" maxlength="20" required value="${esc(pick.name)}"><button type="button" data-a="pickrandom" data-v="">Zufallsname</button></div><div class="acts"><button class="p">Stute wählen</button></div></form></div>`;
+}
 function stall(){
- if(!S.horses.length)return `<h2>Wähle dein erstes Pferd</h2><div class="grid">${S.catalog.filter(c=>c.starter&&c.sex==='Stute').map(h=>`<div class="card">${head(h)}<div style="margin-top:12px">${skills(h)}</div><div class="acts">${btn('adopt','|'+h.id,h.name+' wählen',0,1)}</div></div>`).join('')}</div>`;
+ if(!S.horses.length)return picker();
  if(stud)return studPage(S.studs.find(s=>s.id===stud));
  const h=horse(sel);
  if(!h)return `${farm('stall')}${boxBar()}<div class="grid">${S.horses.filter(h=>!h.at_foot).map(h=>{const f=foalOf(h),r=todayResult(h);return `<div class="card"><button type="button" class="pick" data-a="open" data-v="${h.id}" aria-label="${h.name} ansehen">${f?pair(h,f)+facts(h):head(h)}</button>${bar('Sättigung',h.satt)}${bar('Energie',h.energie)}<div class="acts">${btn('open',h.id,'Ansehen',0,1)}</div>${f?`<div class="foalrow"><span><strong>${f.name}</strong><br><span class="mut">Fohlen bei Fuß</span></span>${btn('open',f.id,'Zum Fohlen')}</div>`:''}${r?`<p class="sub">Turnier heute</p>${resultRow(r)}`:''}</div>`}).join('')}</div>`;
@@ -223,8 +233,8 @@ function breeding(h){
  const foal=foalOf(h);
  if(foal)return `<p class="sub">Fohlen bei Fuß</p>${horseLink(foal)}`;
  if(months(h)>=300)return '<p class="mut">Zu alt für die Zucht.</p>';
- const own=S.horses.filter(x=>x.sex==='Hengst'&&isAdult(x));
- return `${own.length?`<p class="sub">Eigener Hengst</p>${own.map(x=>pairRow(x,'',btn('cover',`${h.id}|own:${x.id}`,'Decken'))).join('')}`:''}<p class="sub">Deckhengst</p>${S.studs.map(x=>pairRow(x,'',btn('cover',`${h.id}|npc:${x.id}`,money(x.fee),S.taler<x.fee))).join('')}`;
+ const own=S.horses.filter(x=>x.sex==='Hengst'&&isAdult(x)),kinds=[...new Set(S.studs.map(x=>x.breed))],kind=kinds.includes(studBreed)?studBreed:kinds.includes(h.breed)?h.breed:kinds[0];
+ return `${own.length?`<p class="sub">Eigener Hengst</p>${own.map(x=>pairRow(x,'',btn('cover',`${h.id}|own:${x.id}`,'Decken'))).join('')}`:''}<p class="sub">Deckhengst</p><select id="studbreed" aria-label="Rasse des Deckhengstes">${kinds.map(k=>`<option ${k===kind?'selected':''}>${k}</option>`).join('')}</select>${S.studs.filter(x=>x.breed===kind).map(x=>pairRow(x,'',btn('cover',`${h.id}|npc:${x.id}`,money(x.fee),S.taler<x.fee))).join('')}`;
 }
 const ribbon=(p,c='')=>`<span class="rib r${p} ${c}">${p}.</span>`;
 const event=r=>`${discip(r.disc).name} · ${CLASSES[r.class].n}`;
@@ -380,7 +390,7 @@ function library(){
  ['Pflege und Zustand',`${list(['<b>Sättigung:</b> Eine Portion Heu bringt 30 Punkte. Unter 50 darf ein Pferd weder trainieren noch starten.','<b>Pflege:</b> Putzen setzt sie auf 100 und hebt die Laune um 8. Sie zählt im Turnier mit.','<b>Energie:</b> Training und Turniere verbrauchen sie. Sie ist am nächsten Tag wieder voll.','<b>Laune:</b> Ein Apfel hebt sie um 15. Unter 40 bringt Training nur die Hälfte.'])}<p><b>Was passiert ohne Pflege?</b> Ist die Sättigung beim Tageswechsel unter 50, sinkt die Laune um 15. Ist nur die Pflege unter 50, sinkt sie um 8. Warst du mehr als einen Tag weg, kommen noch einmal 15 dazu. Krank wird ein Pferd nicht.</p>`],
  ['Futter',`<p>Heu und Äpfel gibt es auf dem Markt.</p>${list([`Heu kostet ${price('heu')} und macht ein Pferd satter.`,`Ein Apfel kostet ${price('apfel')} und hebt die Laune. Jedes Pferd bekommt höchstens einen pro Tag.`])}`],
  ['Basiswerte und Training',`<p>Jedes Pferd hat sechs Basiswerte: ${Object.values(WERT).join(', ')}. Die <b>Anlage</b> ist angeboren, das <b>Können</b> wächst im Training bis zur Anlage. „22/36“ heißt: 22 gelernt, 36 möglich.</p><p>Training gibt es ab 2 Jahren, mit dem Plus neben dem Wert. Eine Einheit kostet 30 Energie, 15 Sättigung und 15 Pflege. Sie bringt 4 Prozent der Anlage, mindestens 2 Punkte. Bei einer Laune unter 40 ist es nur die Hälfte.</p>`],
- ['Rassen',`<p>Jede Rasse startet mit zusammen 300 Punkten Anlage, nur anders verteilt. Der Hannoveraner ist wie im echten Leben stark in Dressur und Springen.</p><div style="overflow-x:auto"><table class="rank"><tbody>${S.breeds.map(b=>`<tr><td><b>${b.name}</b>${b.aktiv?'':'<br><span class="mut">kommt später</span>'}</td><td style="text-align:left">${ranked(b.anlage).slice(0,3).map(d=>`${d.name} ${rate(b.anlage,d)}`).join(', ')}</td></tr>`).join('')}</tbody></table></div>`],
+ ['Rassen',`<p>Jede Rasse startet mit zusammen 300 Punkten Anlage, nur anders verteilt. Wie im echten Leben ist der Hannoveraner stark in Dressur und Springen, das Englische Vollblut schnell, der Araber ausdauernd, das Quarter Horse wendig und der Traber ein Läufer. Deine erste Stute wählst du selbst: Rasse, Farbe und Name. Je Rasse gibt es zwei oder mehr Deckhengste.</p><div style="overflow-x:auto"><table class="rank"><tbody>${S.breeds.map(b=>`<tr><td><b>${b.name}</b>${b.aktiv?'':'<br><span class="mut">kommt später</span>'}</td><td style="text-align:left">${ranked(b.anlage).slice(0,3).map(d=>`${d.name} ${rate(b.anlage,d)}`).join(', ')}</td></tr>`).join('')}</tbody></table></div>`],
  ['Turniere',`<p>Du meldest ein Pferd auf seiner Seite an. Ab 3 Jahren kann es einmal pro Tag starten. Trächtige Stuten starten erst wieder nach der Geburt. Ein Start kostet 40 Energie und 15 Sättigung.</p><p><b>Turnierarten</b> und die Basiswerte, die zählen:</p>${list(S.disciplines.map(d=>`<b>${d.name}:</b> ${needs(d)}`))}<p><b>Klassen:</b></p>${list(CLASSES.map(k=>`<b>${k.n}:</b> Startgeld ${money(k.fee)}, Sieg ${money(k.prize)}, 2. Platz ${money(k.prize/2)}, 3. Platz ${money(Math.round(k.prize/4))}`))}<p>Einsteiger und Fortgeschritten bleiben immer gleich schwer. Die Meisterklasse richtet sich in jeder Turnierart nach der Anlage der fünf besten Pferde im Spiel und wird schwerer, wenn die Spieler besser züchten. Profi liegt dazwischen.</p><p><b>So entstehen die Punkte:</b> Können in der Turnierart, dazu Laune, Pflege und Sättigung zusammen geteilt durch 20 (höchstens 15 Punkte) und bis zu 8 Punkte Tagesform nach oben oder unten.</p><p>In jeder Prüfung treten 10 Pferde an. Die Gegner stellt das Spiel. Ein Platz unter den ersten drei hebt die Laune um 10, sonst sinkt sie um 8.</p>`],
  ['Pferde kaufen und verkaufen',`${list(['<b>Pferdehändler:</b> Jeden Tag stehen sechs andere Pferde bereit. Ihre Anlage ist immer der Startwert der Rasse, sie unterscheiden sich in Alter und Ausbildung.','<b>An den Händler verkaufen:</b> Er zahlt 60 Prozent vom Wert. Der Wert steigt mit jedem trainierten Punkt um 6 und mit jedem Punkt Anlage über 300 um 10. Ab 12 Jahren sinkt er.','<b>Spielermarkt:</b> Du bestimmst den Preis, höchstens das Dreifache vom Wert. Das Angebot stellst du auf der Seite des Pferdes ein. Neue Spieler können hier ab ihrem vierten Tag kaufen. Ein Klick auf ein Angebot zeigt alles über das Pferd.'])}<p>Dein letztes Pferd, trächtige Stuten und Stuten mit Fohlen bei Fuß sind unverkäuflich.</p>`],
  ['Boxen',`<p>Jedes Pferd braucht eine Box. Du startest mit 2 und kannst auf 10 ausbauen. Die dritte kostet ${money(250)}, jede weitere ${money(250)} mehr. Fohlen stehen bei der Mutter und brauchen erst mit 6 Monaten eine eigene.</p>`],
@@ -511,12 +521,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 setInterval(()=>{if(!live)pull()},15000);
 setInterval(async()=>{if(!user||!S||!S.name||busy||document.hidden)return;await db.rpc('ping',{online:true});if(busy||!S)return;if(S.day!==today()){await load();render()}else{if(live)pull();if((view==='spieler'||view==='rang'||view==='markt')&&!$('pop').open){await (view==='markt'?loadMarket():loadUsers());if(!busy)render()}}},60000);
 async function loadMarket(){const[m,d]=await Promise.all([db.rpc('market'),db.rpc('dealer')]);if(!m.error)S.market=m.data;if(!d.error)S.dealer=d.data}
-function visit(id,studId){if(sel||stud)trail.push([sel,stud]);view='stall';sel=id;stud=studId;edit=null;showDisc=null;$('pop').close()}
+function visit(id,studId){studBreed=null;if(sel||stud)trail.push([sel,stud]);view='stall';sel=id;stud=studId;edit=null;showDisc=null;$('pop').close()}
 const say=(error,data)=>{bad=!!error;msg=error?error.message:data||''};
 async function social(action,name){const{data,error}=await db.rpc('social',{action,player:name,body:null});await loadMail();say(error,data)}
 const local={look(id){view='markt';shopTab='spieler';look=+id},async shop(v){shopTab=v;look=null;await loadMarket()},span(v){span=+v},rank(v){rankBy=v},lib(v){libTab=v},flag(id){flagPop(id)},
  async closereport(id){const{data,error}=await db.rpc('close_report',{report:+id});await loadReports();await loadMail();say(error,data)},
- disc(v){showDisc=v},
+ disc(v){showDisc=v},pickbreed(v){pick.breed=v},pickcoat(v){pick.coat=v},
+ async pickrandom(){if(!names){const{data,error}=await db.from('horse_names').select('*').order('name');if(error){msg=error.message;return}names=data}
+  const pool=names.filter(n=>n.weiblich&&n.name!==pick.name);pick.name=pool[Math.floor(Math.random()*pool.length)].name},
  player(n){view='spieler';sel=null;stud=null;trail=[];player=n},async talk(n){view='post';talk=n||null;text='';await openTalk()},
  befriend(n){return social('befriend',n)},unfriend(n){return social('unfriend',n)},tournext(){setTour(tourAt()+1)},tourend(){setTour(-1)},showtut(){setTour(0);view='stall';sel=null;stud=null;look=null;trail=[]},
  async nextday(){const{data,error}=await db.rpc('next_day');await load(true);say(error,data)},
@@ -549,10 +561,8 @@ document.addEventListener('click',async e=>{
  try{
   if(local[a])await local[a](v);
   else{const[h,arg]=v.split('|');
-   // Ein neues Konto bekommt mit der ersten Stute das Startguthaben.
-   if(a==='adopt'&&!S.tut){const t=await db.rpc('play',{action:'tutorial',horse:null,arg:null});if(t.error)throw t.error;toast(t.data)}
    const{data,error}=await db.rpc('play',{action:a,horse:h?+h:null,arg:arg||null});
-   await load(true);if(S)say(error,data);if(S&&!error)tourCheck(a);if(a==='show'&&!error&&S&&S.results[0]){resultPop(S.results[0]);msg=''}if(a==='sell'&&!error){sel=null;trail=[]}if(a==='trade'&&!error&&look){view='stall';sel=look;look=null;stud=null;trail=[]}if(a==='adopt'&&!error&&S&&S.horses[0]){sel=S.horses[0].id;setTour(0)}}
+   await load(true);if(S)say(error,data);if(S&&!error)tourCheck(a);if(a==='show'&&!error&&S&&S.results[0]){resultPop(S.results[0]);msg=''}if(a==='sell'&&!error){sel=null;trail=[]}if(a==='trade'&&!error&&look){view='stall';sel=look;look=null;stud=null;trail=[]}}
  }catch(x){bad=true;msg='Keine Verbindung. Bitte erneut versuchen.'}
  if(S&&S.horses.length&&a!=='tournext'&&a!=='tourend')tourCheck();busy=false;spin();render();if(a==='edit'||a==='dice')$('hname').select();if(['open','go','stud','trail','player','sell','look'].includes(a))scrollTo(0,0);
 });
@@ -562,6 +572,11 @@ document.addEventListener('submit',async e=>{
  try{await submit(e)}catch(x){busy=false;bad=true;msg='Keine Verbindung. Bitte erneut versuchen.';render()}spin();
 });
 async function submit(e){
+ if(e.target.id==='first'){
+  // Ein neues Konto bekommt mit der ersten Stute das Startguthaben.
+  if(!S.tut){const t=await db.rpc('play',{action:'tutorial',horse:null,arg:null});if(t.error){say(t.error);busy=false;render();return}toast(t.data)}
+  const{data,error}=await db.rpc('play',{action:'adopt',horse:null,arg:[pick.breed,pick.coat,$('firstname').value.trim()].join(';')});
+  await load(true);say(error,data);if(!error&&S&&S.horses[0]){view='stall';sel=S.horses[0].id;pick.name='';setTour(0)}busy=false;render();if(!error)scrollTo(0,0);return}
  if(e.target.id==='wipe'){
   const{error}=await db.auth.signInWithPassword({email:user.email,password:$('wipepw').value});
   if(error){$('wipeerr').textContent='Das Passwort stimmt nicht.';busy=false;return}
@@ -584,6 +599,8 @@ async function submit(e){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(!b)return;const i=$(b.dataset.eye),show=i.type==='password';i.type=show?'text':'password';b.innerHTML=EYE(show);b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Passwort verbergen':'Passwort anzeigen')});
 document.addEventListener('input',e=>{if(e.target.id!=='pw'&&e.target.id!=='pw2')return;const m=$('match');if(!m)return;const a=$('pw').value,b=$('pw2').value;m.className=a===b?'ok':'err';m.textContent=!b?'':a===b?'✓ Passwörter stimmen überein':'✗ Passwörter stimmen noch nicht überein'});
+document.addEventListener('change',e=>{if(e.target.id==='studbreed'){studBreed=e.target.value;render();$('studbreed').focus()}});
+document.addEventListener('input',e=>{if(e.target.id!=='firstname')return;pick.name=e.target.value;$('pickname').textContent=pick.name||'Noch ohne Namen'});
 document.addEventListener('change',e=>{if(e.target.id==='disc'){showDisc=e.target.value;render();$('disc').focus()}});
 document.addEventListener('input',e=>{if(e.target.id==='text')text=e.target.value});
 // Die Notiz speichert sich beim Verlassen des Feldes, ohne die Seite neu aufzubauen.
