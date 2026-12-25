@@ -111,7 +111,7 @@ function render(){
  if(!S){$('main').innerHTML=btn('retry','','Erneut laden');return}
  if(!S.name){$('top').innerHTML='';$('nav').innerHTML='';if(!$('name'))$('main').innerHTML=NAME;return}
  if(!S.tut||replay){$('top').innerHTML='';$('nav').innerHTML='';$('main').innerHTML=tutorial();return}
- $('top').innerHTML=`<div class="row"><span>${dayDate(S.day)}</span><strong>${money(S.taler)}</strong>${btn('go','profil','Mein Profil')}</div>`;
+ $('top').innerHTML=`<div class="row"><span>${dayDate(S.day)}</span><strong>${money(S.taler)}</strong>${btn('go','profil','Mein Profil')}${S.admin?btn('nextday','','Nächster Tag'):''}</div>`;
  $('nav').innerHTML=Object.entries(VIEWS).map(([k,[t]])=>`<button data-a="go" data-v="${k}" aria-current="${k===view}">${t}</button>`).join('');
  $('main').innerHTML=view==='start'?home():view==='profil'?profile():VIEWS[view][1]();
 }
@@ -126,6 +126,7 @@ async function loadUsers(){const{data,error}=await db.rpc('players');if(!error)u
 const today=()=>Math.round((Date.parse(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'}))-Date.UTC(2026,0,1))/864e5);
 setInterval(async()=>{if(!user||!S||!S.name||busy||document.hidden)return;await db.rpc('ping',{online:true});if(S.day!==today()){await load();render()}else if(view==='spieler'){await loadUsers();render()}},60000);
 const local={fwd(){step++},back(){step--},showtut(){replay=true;step=0},
+ async nextday(){const{data,error}=await db.rpc('next_day');await load();msg=error?error.message:data},
  async rename(id){const{data,error}=await db.rpc('play',{action:'rename',horse:+id,arg:$('hname').value});await load();msg=error?error.message:data},
  async done(){if(!S.tut){const{data,error}=await db.rpc('play',{action:'tutorial',horse:null,arg:null});await load();msg=error?error.message:data}replay=false;step=0;view='stall';sel=null},async go(v){view=v;sel=null;if(v==='spieler'){await db.rpc('ping',{online:true});await loadUsers()}},open(id){view='stall';sel=+id},ask(){ask=true},cancel(){ask=false},retry:load,
  async logout(){await db.rpc('ping',{online:false});await db.auth.signOut();user=null;S=null;view='stall';sel=null}};
