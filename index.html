@@ -391,7 +391,7 @@ const today=()=>Math.round((Date.parse(new Date().toLocaleDateString('sv-SE',{ti
 // Live-Postfach: Supabase schickt ein Signal ohne Inhalt, dann werden die Nachrichten geholt.
 async function listen(){
  if(chan)return;chan=true;
- try{await db.realtime.setAuth();chan=db.channel('post:'+user.id,{config:{private:true}}).on('broadcast',{event:'neu'},pull).subscribe(s=>{live=s==='SUBSCRIBED';if(live)pull()})}catch(e){chan=null}
+ try{await db.realtime.setAuth();chan=db.channel('post:'+user.id,{config:{private:true}}).on('broadcast',{event:'neu'},()=>{live=true;pull()}).subscribe(s=>{if(s==='SUBSCRIBED')pull();else live=false})}catch(e){chan=null}
 }
 let pulling=false,again=false;
 async function pull(){
@@ -412,7 +412,7 @@ async function pull(){
  pulling=false;if(again){again=false;pull()}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
-// Ohne Live-Verbindung wird alle 15 Sekunden nachgesehen.
+// Bis das erste Live-Signal wirklich angekommen ist, wird alle 15 Sekunden nachgesehen.
 setInterval(()=>{if(!live)pull()},15000);
 setInterval(async()=>{if(!user||!S||!S.name||busy||document.hidden)return;await db.rpc('ping',{online:true});if(busy||!S)return;if(S.day!==today()){await load();render()}else{if(live)pull();if((view==='spieler'||view==='rang')&&!$('pop').open){await loadUsers();if(!busy)render()}}},60000);
 function visit(id,studId){if(sel||stud)trail.push([sel,stud]);view='stall';sel=id;stud=studId;edit=null;selling=null;showDisc=null;$('pop').close()}
