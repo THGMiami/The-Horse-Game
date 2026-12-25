@@ -94,6 +94,10 @@ button.purse{font:inherit;font-weight:700;cursor:pointer}
 select#studbreed{margin-bottom:6px}
 textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:100%;resize:vertical}
 details.card{margin-bottom:8px}summary{cursor:pointer;font:400 20px Georgia,serif}details p,details ul{margin:10px 0 0}details ul{padding-left:20px}
+/* Kleine Stallkarte: Luft neben dem Pferd. Startseite: Knöpfe auf einer Linie. */
+#main .pick>.stage{padding:10px 7% 4%}#main .pick>.pair .stage{left:6%;width:88%}#main .pick>.pair .stage.foal{left:10%;width:68%}
+.tile{display:flex;flex-direction:column;align-items:flex-start}.tile .mut{flex:1}
+.goals{margin-bottom:12px}.goals ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px 24px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.goals li{display:flex;justify-content:space-between;gap:8px}.goals li.done{color:var(--mut)}.goals .acts{margin-top:12px}
 </style>
 <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 </head>
@@ -153,7 +157,7 @@ const btn=(a,v,t,off,p)=>`<button data-a="${a}" data-v="${v}" ${off?'disabled':'
 const PEN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/><path d="M14 6.5l3.5 3.5"/></svg>';
 const SEX={Stute:['w','<circle cx="12" cy="9" r="6"/><path d="M12 15v7M8.5 19h7"/>'],Hengst:['m','<circle cx="10" cy="14" r="6"/><path d="M14.5 9.5L20 4M14.5 4H20v5.5"/>'],Wallach:['g','<circle cx="10" cy="14" r="6"/><path d="M14.5 9.5L20 4M14.5 4H20v5.5M13.6 5.4l5 5"/>']};
 const sexIcon=x=>`<span class="sx ${SEX[x][0]}" data-tip="${x}" role="img" aria-label="${x}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SEX[x][1]}</svg></span>`;
-const about=h=>`${breedName(h)} · ${h.coat} · ${isAdult(h)?'':isFoal(h)?'Fohlen · ':'Jungpferd · '}${age(h)}${isAdult(h)?` · ${h.height_cm} cm`:''}`;
+const about=h=>`${breedName(h)} · ${h.coat} · ${isAdult(h)?'':isFoal(h)?'Fohlen · ':'Jungpferd · '}${age(h).replace(/ /g,'\u00a0')}${isAdult(h)?` · ${h.height_cm} cm`:''}`;
 const facts=(h,title=`<h3>${h.name}</h3>`)=>`<div class="row" style="justify-content:flex-start;flex-wrap:nowrap">${sexIcon(h.sex)}<div>${title}<div class="mut">${about(h)}</div></div></div>`;
 const head=h=>art(h)+facts(h);
 const nameEdit=h=>edit===h.id?`<form class="rename" id="rename"><input id="hname" aria-label="Neuer Name" minlength="2" maxlength="20" required value="${esc(draft)}"><button class="p">Speichern</button>${btn('dice',h.id,'Zufallsname')}${btn('noedit','','Abbrechen')}</form>`:`<div class="name"><h3>${h.name}</h3><button type="button" class="icon" data-a="edit" data-v="${h.id}" aria-label="Namen ändern" title="Namen ändern">${PEN}</button></div>`;
@@ -170,7 +174,7 @@ function stall(){
  if(!S.horses.length)return picker();
  if(stud)return studPage(S.studs.find(s=>s.id===stud));
  const h=horse(sel);
- if(!h)return `<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Stall</h2>${boxBar()}</div><div class="grid">${S.horses.filter(h=>!h.at_foot).map(h=>{const f=foalOf(h);return `<div class="card"><button type="button" class="pick" data-a="open" data-v="${h.id}" aria-label="${h.name} ansehen">${f?pair(h,f)+facts(h):head(h)}</button>${bar('Sättigung',h.satt)}${bar('Energie',h.energie)}<div class="acts">${btn('open',h.id,'Ansehen',0,1)}</div>${f?`<div class="foalrow"><span><strong>${f.name}</strong><br><span class="mut">Fohlen bei Fuß</span></span>${btn('open',f.id,'Zum Fohlen')}</div>`:''}</div>`}).join('')}</div>`;
+ if(!h)return `<div class="row" style="margin-bottom:12px"><h2 style="margin:0">Stall</h2>${boxBar()}</div>${goalBox()}<div class="grid">${S.horses.filter(h=>!h.at_foot).map(h=>{const f=foalOf(h);return `<div class="card"><button type="button" class="pick" data-a="open" data-v="${h.id}" aria-label="${h.name} ansehen">${f?pair(h,f)+facts(h):head(h)}</button>${bar('Sättigung',h.satt)}${bar('Energie',h.energie)}<div class="acts">${btn('open',h.id,'Ansehen',0,1)}</div>${f?`<div class="foalrow"><span><strong>${f.name}</strong><br><span class="mut">Fohlen bei Fuß</span></span>${btn('open',f.id,'Zum Fohlen')}</div>`:''}</div>`}).join('')}</div>`;
  const foot=h.at_foot,mare=foot?horse(h.mother_id):h,f=foot?h:foalOf(h);
  const other=foot?hot(mare,'Zur Mutter','left:54%;top:0;width:36%;height:60%'):f?hot(f,'Zum Fohlen','left:23%;top:42%;width:39%;height:57%'):'';
  return `${backBtn()}<div class="horse"><div class="col left"><div class="card z" id="zustand"><h3>Zustand</h3>${bar('Sättigung',h.satt)}${bar('Pflege',h.pflege)}${bar('Energie',h.energie)}${bar('Laune',h.laune)}<div class="acts">${btn('feed',h.id+'|',`${icon('heu')}Heu füttern (${S.inv.heu||0})`,!S.inv.heu||h.satt>=100)}${btn('apple',h.id+'|',h.apple_day===S.day?'Apfel heute gegeben':`${icon('apfel')}Apfel geben (${S.inv.apfel||0})`,!S.inv.apfel||h.apple_day===S.day)}${btn('groom',h.id+'|',`${icon('putzen')}Putzen`,h.pflege>=100)}</div></div><div class="card zu" id="zucht"><h3>Zucht</h3>${lineage(h)}${breeding(h)}</div></div>
@@ -190,7 +194,7 @@ const backBtn=()=>trail.length?btn('trail','','← Zurück'):btn('go','stall','�
 const studView=s=>({sex:'Hengst',...s});
 // Besucherseite eines Deckhengstes, der dem Spieler nicht gehört
 function studPage(s){
- return `${backBtn()}<div class="card detail" style="margin-top:12px"><div class="scene">${art(studView(s))}</div><div class="info"><div class="row" style="justify-content:flex-start;flex-wrap:nowrap">${sexIcon('Hengst')}<div><h3>${s.name}</h3><div class="mut">${s.breed} · ${s.coat} · ${s.height_cm} cm · Deckhengst</div></div></div></div></div>
+ return `${backBtn()}<div class="card detail" style="margin-top:12px"><div class="scene">${art(studView(s))}</div><div class="info"><div class="row" style="justify-content:flex-start;flex-wrap:nowrap">${sexIcon('Hengst')}<div><h3>${s.name}</h3><div class="mut">${s.breed} · ${s.coat} · ${s.height_cm} cm · Deckhengst</div></div></div></div></div>
  <div class="grid two" style="margin-top:12px"><div class="card"><h3>Zucht</h3><p class="sub">Decktaxe</p><p style="margin:0">${money(s.fee)}</p>${ownMares(`npc:${s.id}`,s.fee)}</div><div class="card"><h3>Genetik</h3>${genes(s)}</div></div>`;
 }
 const tired=(h,need)=>h.satt<50?'<p class="mut">Zu hungrig.</p>':h.energie<need?'<p class="mut">Zu müde.</p>':'';
@@ -217,7 +221,7 @@ function tree(id){
  const card=(p,role,name)=>{
   if(!p)return `<div class="card"><p class="mut" style="margin:0">${role}</p><h3>${name||'unbekannt'}</h3></div>`;
   const own=S.horses.includes(p);
-  return `<div class="card"><p class="mut" style="margin:0">${role}</p>${art(own?p:studView(p))}<h3>${sexIcon(own?p.sex:'Hengst')} ${nameLink(p)}</h3><p class="mut" style="margin:0">${own?about(p):`${p.breed} · ${p.coat} · ${p.height_cm} cm · Deckhengst`}</p>${genes(p)}${own?`${p.dam?`<p class="sub">Wesen: ${nature(p)}</p>`:''}<p class="sub">Eltern</p>${parents(p)}`:`<p class="sub">Decktaxe</p><p style="margin:0">${money(p.fee)}</p>`}</div>`};
+  return `<div class="card"><p class="mut" style="margin:0">${role}</p>${art(own?p:studView(p))}<h3>${sexIcon(own?p.sex:'Hengst')} ${nameLink(p)}</h3><p class="mut" style="margin:0">${own?about(p):`${p.breed} · ${p.coat} · ${p.height_cm} cm · Deckhengst`}</p>${genes(p)}${own?`${p.dam?`<p class="sub">Wesen: ${nature(p)}</p>`:''}<p class="sub">Eltern</p>${parents(p)}`:`<p class="sub">Decktaxe</p><p style="margin:0">${money(p.fee)}</p>`}</div>`};
  popup(`<h2>Stammbaum von ${h.name}</h2><div class="card">${facts(h)}${genes(h)}</div><div class="parents">${card(m,'Mutter',h.dam)}${card(s,'Vater',h.sire)}</div>`);
 }
 function popup(html){const d=$('pop');d.innerHTML=`<div style="text-align:right;margin:-8px -8px 0 0"><button type="button" data-close>Schließen</button></div>${html}`;if(!d.open)d.showModal();d.scrollTop=0}
@@ -280,6 +284,12 @@ function lookPage(){
 function shop(){if(look)return lookPage();return `<h2>${SHOP[shopTab][0]}</h2>${SHOP[shopTab][1]()}`}
 function inventory(){return `<h2>Inventar</h2><div class="grid">${S.items.map(i=>`<div class="card">${icon(i.id,'big')}<h3>${i.name}</h3><strong>${S.inv[i.id]||0} Stück</strong></div>`).join('')}</div>`}
 const boxPrice=()=>250*(S.boxes-1);
+const GOALS=[['feed','Erstes Füttern',20],['groom','Erstes Putzen',20],['train','Erstes Training',30],['show','Erstes Turnier',50],['win','Erster Turniersieg',100],['cover','Erste Bedeckung',50],['foal','Erstes Fohlen',150]];
+function goalBox(){
+ const got=id=>S.goals.find(g=>g.goal===id),open=GOALS.some(g=>!got(g[0])),broke=S.taler<30,worked=got('work')&&got('work').day>=S.day;
+ if(!open&&!broke)return '';
+ return `<div class="card goals" id="goals">${open?`<h3>Ziele</h3><ul>${GOALS.map(([id,t,n])=>`<li class="${got(id)?'done':''}"><span>${got(id)?'✓':'○'} ${t}</span><span>${money(n)}</span></li>`).join('')}</ul>`:''}${broke?`<div class="acts">${btn('work','|',worked?'Heute schon ausgeholfen':'Stallarbeit · +'+money(40),worked)}</div>`:''}</div>`;
+}
 const boxBar=()=>`<div class="row"><span>Boxen: <strong>${used()} von ${S.boxes}</strong> belegt</span>${S.boxes<10?btn('box','|','Neue Box · '+money(boxPrice()),S.taler<boxPrice()):'<span class="mut">Voll ausgebaut</span>'}</div>`;
 // ---------- Rundgang: zeigt Stellen in der Oberfläche und wartet bei Aufgaben, bis sie erledigt sind.
 const q=s=>document.querySelector(s),navi=v=>`#nav [data-menu="${v}"]`;
@@ -297,6 +307,7 @@ const TOUR=[
  {t:'Putzen',x:'Pflege und Laune bringen im Turnier Zusatzpunkte. Putze dein Pferd.',at:()=>way()||'[data-a=groom]',done:(a)=>a==='groom'||mine().pflege>=100},
  {t:'Trainieren',x:'Mit dem Plus trainierst du einen Basiswert. Eine Einheit kostet 30 Energie. Die Energie ist morgen wieder voll.',at:()=>way()||'#training',done:a=>a==='train'},
  {t:'Am Turnier teilnehmen',x:'Wähle eine Turnierart, bei der dein Pferd viele Punkte hat, und starte bei Einsteiger. Ein Start braucht 40 Energie und klappt einmal am Tag, ab 3 Jahren.',at:()=>way()||'#turniere',done:a=>a==='show'||mine().last_show_day===S.day},
+ {t:'Ziele',x:'Für deine ersten Schritte bekommst du Taler. Wird es einmal ganz knapp, kannst du hier im Stall aushelfen.',at:()=>view!=='stall'?navi('stall'):horse(sel)||stud?'[data-a=go][data-v=stall],[data-a=trail]':'#goals'},
  {t:'Geschafft',x:'So bereitest du ein Pferd vor: füttern, putzen, trainieren, starten. Alles Weitere über Zucht, Handel und Rassen steht in der Bibliothek. Viel Spaß beim Entdecken!',at:()=>navi('bibliothek')}];
 const tourKey=()=>'rundgang:'+user.id;
 const tourAt=()=>{try{const n=localStorage.getItem(tourKey());return n===null?-1:+n}catch(e){return memTour}};
@@ -383,7 +394,7 @@ function wipePop(n){
  :`<h2>Letzte Bestätigung</h2><form id="wipe"><label class="mut" for="wipepw">Dein Passwort</label><input id="wipepw" type="password" autocomplete="current-password" required><p class="err" id="wipeerr" role="alert"></p><div class="acts"><button class="p">Endgültig zurücksetzen</button><button type="button" data-close>Abbrechen</button></div></form>`);
 }
 const NAME=`<form class="auth card" id="name"><h2>Wähle deinen Namen</h2><input id="uname" placeholder="Nutzername" minlength="3" maxlength="20" required><p class="mut">Andere Spieler sehen ihn. Er lässt sich später nicht ändern.</p><div class="acts"><button class="p">Speichern</button></div></form>`;
-function home(){const tile=(v,t,d)=>`<div class="card"><h3>${t}</h3><p class="mut">${d}</p>${btn('go',v,'Öffnen')}</div>`;return `<h2>Willkommen, ${S.name}</h2><p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('stall','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt','Markt','Finde ein neues Pferd.')}${tile('spieler','Spieler','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div>`}
+function home(){const tile=(v,t,d)=>`<div class="card tile"><h3>${t}</h3><p class="mut">${d}</p>${btn('go',v,'Öffnen')}</div>`;return `<h2>Willkommen, ${S.name}</h2><p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('stall','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt','Markt','Finde ein neues Pferd.')}${tile('spieler','Spieler','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div>`}
 const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Kopfzeile und Meldungen']],
  pferde:['Pferde',['Pflege und Zustand','Futter','Basiswerte und Training','Rassen','Boxen','Namen und Notizen']],
  zucht:['Zucht',['Zucht','Vom Fohlen zum Reitpferd','Fohlen-ABC und Wesen','Genetik, Hochzucht und Fellfarben']],
@@ -394,7 +405,7 @@ function library(){
  const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
  const T=[
  ['Tage und Zeit',`<p>Ein echter Tag ist ein Monat im Spiel, zwölf Tage sind also ein Jahr. Um 0 Uhr deutscher Zeit beginnt der nächste Tag. Dann passiert Folgendes:</p>${list(['Sättigung und Pflege stehen wieder auf 40, die Energie auf 100.','Die Laune sinkt, wenn du dein Pferd am Vortag nicht versorgt hast.','Alle Pferde werden einen Monat älter, und Fohlen werden geboren.'])}`],
- ['Taler verdienen und ausgeben',`<p>Der Taler ${COIN} ist die Währung des Spiels. Zum Start bekommst du 500. Du verdienst ihn mit Preisgeld und verkauften Pferden und gibst ihn für Pferde, Futter, Boxen, Startgeld und Decktaxen aus. Das Kassenbuch zeigt alle Buchungen der letzten 30 Tage.</p>`],
+ ['Taler verdienen und ausgeben',`<p>Der Taler ${COIN} ist die Währung des Spiels. Zum Start bekommst du 500. Du verdienst ihn mit Preisgeld, verkauften Pferden und den Zielen im Stall und gibst ihn für Pferde, Futter, Boxen, Startgeld und Decktaxen aus. Das Kassenbuch zeigt alle Buchungen der letzten 30 Tage.</p><p><b>Ziele:</b> Jedes Ziel im Stall zahlt einmal, sobald du es erreichst.</p><p><b>Stallarbeit:</b> Hast du weniger als 30 Taler, kannst du einmal pro Spieltag im Stall aushelfen und bekommst 40 Taler.</p>`],
  ['Pflege und Zustand',`${list(['<b>Sättigung:</b> Eine Portion Heu bringt 30 Punkte. Unter 50 darf ein Pferd weder trainieren noch starten.','<b>Pflege:</b> Putzen setzt sie auf 100 und hebt die Laune um 8. Sie zählt im Turnier mit.','<b>Energie:</b> Training und Turniere verbrauchen sie. Sie ist am nächsten Tag wieder voll.','<b>Laune:</b> Ein Apfel hebt sie um 15. Unter 40 bringt Training nur die Hälfte.'])}<p><b>Was passiert ohne Pflege?</b> Ist die Sättigung beim Tageswechsel unter 50, sinkt die Laune um 15. Ist nur die Pflege unter 50, sinkt sie um 8. Warst du mehr als einen Tag weg, kommen noch einmal 15 dazu. Krank wird ein Pferd nicht.</p>`],
  ['Futter',`<p>Heu und Äpfel gibt es auf dem Markt.</p>${list([`Heu kostet ${price('heu')} und macht ein Pferd satter.`,`Ein Apfel kostet ${price('apfel')} und hebt die Laune. Jedes Pferd bekommt höchstens einen pro Tag.`])}`],
  ['Basiswerte und Training',`<p>Jedes Pferd hat sechs Basiswerte: ${Object.values(WERT).join(', ')}. Die <b>Anlage</b> ist angeboren, das <b>Können</b> wächst im Training bis zur Anlage. „22/36“ heißt: 22 gelernt, 36 möglich.</p><p>Training gibt es ab 2 Jahren, mit dem Plus neben dem Wert. Eine Einheit kostet 30 Energie, 15 Sättigung und 15 Pflege. Sie bringt 4 Prozent der Anlage, mindestens 2 Punkte. Bei einer Laune unter 40 ist es nur die Hälfte.</p>`],
@@ -516,10 +527,10 @@ function render(){
 // Nach einer Aktion ist der Tag schon abgeglichen, dann entfällt der Abgleich (synced).
 async function load(synced){
  if(!synced){const n=await db.rpc('play',{action:'sync',horse:null,arg:null});if(!n.error&&n.data)msg=n.data;await db.rpc('ping',{online:true})}
- const r=await Promise.all([db.from('profiles').select('*').single(),db.from('horses').select('*').order('id'),db.from('catalog').select('*').order('id'),loadUsers(),db.from('items').select('*').order('id'),db.from('inventory').select('*').order('item'),db.from('studs').select('*').order('id'),db.from('foaling').select('*').order('mare_id'),db.from('results').select('*').order('id',{ascending:false}).limit(100),db.from('breeds').select('*').order('name'),db.from('disciplines').select('*').order('pos'),db.rpc('class_levels'),db.rpc('dealer'),db.rpc('market'),db.rpc('mailbox')]);
+ const r=await Promise.all([db.from('profiles').select('*').single(),db.from('horses').select('*').order('id'),db.from('catalog').select('*').order('id'),loadUsers(),db.from('items').select('*').order('id'),db.from('inventory').select('*').order('item'),db.from('studs').select('*').order('id'),db.from('foaling').select('*').order('mare_id'),db.from('results').select('*').order('id',{ascending:false}).limit(100),db.from('breeds').select('*').order('name'),db.from('disciplines').select('*').order('pos'),db.rpc('class_levels'),db.rpc('dealer'),db.rpc('market'),db.rpc('mailbox'),db.from('goals').select('*').order('id')]);
  const fail=r.find(x=>x&&x.error);if(fail){S=null;bad=true;msg='Laden fehlgeschlagen: '+fail.error.message;return}
  if(view==='kasse')await loadLog();
- S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,items:r[4].data,inv:Object.fromEntries(r[5].data.map(x=>[x.item,x.quantity])),boxes:r[0].data.boxes,started:r[0].data.started_day,studs:r[6].data,foaling:r[7].data,results:r[8].data,breeds:r[9].data,disciplines:r[10].data,levels:r[11].data,dealer:r[12].data,market:r[13].data,mail:r[14].data,tut:r[0].data.tutorial_done};
+ S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,items:r[4].data,inv:Object.fromEntries(r[5].data.map(x=>[x.item,x.quantity])),boxes:r[0].data.boxes,started:r[0].data.started_day,studs:r[6].data,foaling:r[7].data,results:r[8].data,breeds:r[9].data,disciplines:r[10].data,levels:r[11].data,dealer:r[12].data,market:r[13].data,mail:r[14].data,goals:r[15].data,tut:r[0].data.tutorial_done};
  if(S.name)listen();
 }
 async function loadMail(){const{data,error}=await db.rpc('mailbox');if(!error)S.mail=data}
