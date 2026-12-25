@@ -36,7 +36,7 @@ input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const db=supabase.createClient('https://nqrpxevzhfmawdkmjfhn.supabase.co','sb_publishable_W7-IHoOu0NIq6oyVrk_JCw_V7EXPccF');
-const COAT={Fuchs:'#9a4a23',Brauner:'#5b3320',Rappe:'#1c1917'};
+const COAT={Fuchs:'#9a4a23',Brauner:'#5b3320',Rappe:'#1c1917',Schimmel:'#d9d6d0'};
 const art=h=>`<img class="art" src="pferde/${h.breed.toLowerCase()}-${h.coat.toLowerCase()}.png" alt="${h.breed}, ${h.coat}" onerror="this.remove()">`;
 const DIS={dressur:'Dressur',springen:'Springen',gelaende:'Gelände'};
 const CLASSES=[{n:'Einsteiger',fee:20,prize:120,diff:25},{n:'Fortgeschritten',fee:60,prize:360,diff:45},{n:'Meisterklasse',fee:150,prize:1000,diff:70}];

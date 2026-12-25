@@ -1,18 +1,10 @@
 # Pferdegrafiken
 
-Drei Dateien, genau so benannt:
+`hannoveraner-{fuchs,brauner,rappe,schimmel}.png`, 800 × 600, transparenter Hintergrund, gleiche Pose.
 
-- `hannoveraner-fuchs.png`
-- `hannoveraner-brauner.png`
-- `hannoveraner-rappe.png`
+Die Vorlagen liegen in `grafik/original/`. Neu freistellen (in diesem Ordner):
 
-Format: PNG mit transparentem Hintergrund, 1200 × 900 Pixel (4:3).
-Alle in gleicher Pose, Blickrichtung und Größe, möglichst unter 500 KB.
-Fehlt eine Datei, zeigt das Spiel nur den Farbpunkt.
+    python3 ../grafik/freistellen.py ../grafik/original/{schimmel,fuchs,brauner,rappe}.png
 
-## Quellen und Ebenen
-
-Die Grafiken werden aus `grafik/horse.py` erzeugt (`cd grafik && python3 horse.py`, braucht Playwright).
-Die SVG-Dateien daneben haben benannte Ebenen: `fell`, `beine-dunkel`, `schweif`, `maehne`, `kopf`.
-Für später sind `abzeichen` (weiße Male) und `ausruestung` noch leer.
-Mähnen- und Schweiffarbe stehen je Fellfarbe in der Tabelle `COATS`.
+Dabei entstehen zusätzlich `uebersicht.png` und `dunkel.png` zur Kontrolle.
+Die älteren SVG-Dateien in `grafik/` werden nicht mehr verwendet.
