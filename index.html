@@ -66,6 +66,20 @@ dialog[open]{animation:pop .2s ease-out}
 .purse{position:relative}.delta{position:absolute;right:0;top:100%;padding:1px 8px;border-radius:10px;background:#fff;color:#2f4a3a;font-size:14px;pointer-events:none;animation:float 1.8s ease-out forwards}.delta.minus{color:#a31515}@keyframes float{0%{opacity:0;transform:translateY(-6px)}15%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.delta{display:none}}
 @media(max-width:480px){.lbl{display:none}#toasts{right:16px;bottom:16px}}
+button.purse{font:inherit;font-weight:700;cursor:pointer}
+.horse{display:grid;gap:12px;margin-top:12px}.horse .col{display:contents}.horse .card h3{margin-bottom:4px}
+.horse .zu button{white-space:nowrap}.horse .mid{order:1}.horse .z{order:2}.horse .t{order:3}.horse .u{order:4}.horse .zu{order:5}.horse .g{order:6}.horse .v{order:7}
+@media(min-width:700px){.horse{grid-template-columns:1fr 1fr;align-items:start}.horse .mid{grid-column:1/-1}}
+@media(min-width:1100px){.horse{width:min(1320px,100vw - 40px);margin-left:calc(50% - min(660px,50vw - 20px));grid-template-columns:300px 1fr 340px}
+.horse .col{display:flex;flex-direction:column;gap:12px}.horse .left{grid-area:1/1}.horse .mid{grid-area:1/2;position:sticky;top:12px}.horse .right{grid-area:1/3}.horse .low{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}}
+.horse .low{display:contents}@media(min-width:1100px){.horse .low{display:grid}}
+.train{display:grid;grid-template-columns:90px 1fr 46px 34px;gap:8px;align-items:center;font-size:14px;margin:4px 0}.train button{padding:2px 0;line-height:1.4}
+.horse select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
+.class{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.class button{white-space:nowrap}
+#spot{position:fixed;z-index:8;pointer-events:none;border:3px solid #f2b705;border-radius:14px;transition:left .4s,top .4s,width .4s,height .4s,box-shadow .4s;animation:beat 1.3s ease-in-out infinite}
+#spot.dim{box-shadow:0 0 0 200vmax rgba(10,16,12,.45)}@keyframes beat{50%{border-color:#ffe08a;outline:4px solid rgba(242,183,5,.35)}}
+#coach{position:fixed;z-index:9;width:min(330px,calc(100vw - 24px));padding:14px 16px;border-radius:14px;background:var(--card);border:2px solid #f2b705;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:left .4s,top .4s;animation:pop .25s ease-out}#coach p{margin:6px 0 0}#coach .acts{margin-top:10px}#coach button{padding:5px 10px}
+[hidden]{display:none!important}
 textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;width:100%;resize:vertical}
 details.card{margin-bottom:8px}summary{cursor:pointer;font:400 20px Georgia,serif}details p,details ul{margin:10px 0 0}details ul{padding-left:20px}
 </style>
@@ -79,6 +93,7 @@ details.card{margin-bottom:8px}summary{cursor:pointer;font:400 20px Georgia,seri
 <main id="main">Lädt …</main>
 </div>
 <div id="toasts" role="status" aria-live="polite"></div>
+<div id="spot" hidden></div><div id="coach" role="region" aria-label="Tutorial" hidden></div>
 <dialog id="pop" aria-label="Details"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -105,7 +120,7 @@ const worth=h=>{const m=months(h),f=Math.max(20,Math.min(100,100-Math.trunc((m-1
 const CLASSES=[{n:'Einsteiger',fee:20,prize:120},{n:'Fortgeschritten',fee:60,prize:360},{n:'Profi',fee:100,prize:650},{n:'Meisterklasse',fee:150,prize:1000}];
 
 let names=null,edit=null,draft='',users=[],user=null,S=null,view='stall',sel=null,stud=null,trail=[],msg='',ask=false,busy=false;
-let span=7,log=[],rankBy='days',libTab='start',reports=[],bad=false,live=false,chan=null,shopTab='futter',showDisc=null,selling=null,player=null,talk=undefined,text='';
+let span=7,log=[],rankBy='days',libTab='start',reports=[],bad=false,live=false,chan=null,shopTab='futter',showDisc=null,player=null,talk=undefined,text='';
 const $=i=>document.getElementById(i);
 const horse=id=>S.horses.find(h=>h.id==id);
 // Ein Fohlen steht bei der Mutter und belegt noch keine Box.
@@ -136,12 +151,10 @@ function stall(){
  if(!h)return `${farm('stall')}${boxBar()}<div class="grid">${S.horses.filter(h=>!h.at_foot).map(h=>{const f=foalOf(h),r=todayResult(h);return `<div class="card"><button type="button" class="pick" data-a="open" data-v="${h.id}" aria-label="${h.name} ansehen">${f?pair(h,f)+facts(h):head(h)}</button>${bar('Sättigung',h.satt)}${bar('Energie',h.energie)}<div class="acts">${btn('open',h.id,'Ansehen',0,1)}</div>${f?`<div class="foalrow"><span><strong>${f.name}</strong><br><span class="mut">Fohlen bei Fuß</span></span>${btn('open',f.id,'Zum Fohlen')}</div>`:''}${r?`<p class="sub">Turnier heute</p>${resultRow(r)}`:''}</div>`}).join('')}</div>`;
  const foot=h.at_foot,mare=foot?horse(h.mother_id):h,f=foot?h:foalOf(h);
  const other=foot?hot(mare,'Zur Mutter','left:54%;top:0;width:36%;height:60%'):f?hot(f,'Zum Fohlen','left:23%;top:42%;width:39%;height:57%'):'';
- return `${backBtn()}<div class="card detail" style="margin-top:12px"><div class="scene">${f?`<div class="pair">${art(mare)}${art(f)}${other}</div>`:art(h)}</div><div class="info">${facts(h,nameEdit(h))}<input class="note" id="note" data-h="${h.id}" aria-label="Notiz zu ${h.name}" placeholder="Notiz" maxlength="200" value="${esc(h.note)}"></div></div>
- <div class="grid two" style="margin-top:12px"><div class="card"><h3>Zustand</h3>${bar('Sättigung',h.satt)}${bar('Pflege',h.pflege)}${bar('Energie',h.energie)}${bar('Laune',h.laune)}<div class="acts">${btn('feed',h.id+'|',`${icon('heu')}Heu füttern (${S.inv.heu||0})`,!S.inv.heu||h.satt>=100)}${btn('apple',h.id+'|',h.apple_day===S.day?'Apfel heute gegeben':`${icon('apfel')}Apfel geben (${S.inv.apfel||0})`,!S.inv.apfel||h.apple_day===S.day)}${btn('groom',h.id+'|','Putzen',h.pflege>=100)}</div></div>
- <div class="card"><h3>Training</h3>${isFoal(h)?foalSchool(h):school(h)}</div>
- <div class="card"><h3>Zucht</h3>${lineage(h)}${breeding(h)}</div>
- <div class="card"><h3>Genetik</h3>${genes(h)}</div>
- <div class="card wide"><h3>Turniere</h3>${shows(h)}</div>${h.at_foot?'':`<div class="card wide"><h3>Verkauf</h3>${sale(h)}</div>`}</div>`;
+ return `${backBtn()}<div class="horse"><div class="col left"><div class="card z" id="zustand"><h3>Zustand</h3>${bar('Sättigung',h.satt)}${bar('Pflege',h.pflege)}${bar('Energie',h.energie)}${bar('Laune',h.laune)}<div class="acts">${btn('feed',h.id+'|',`${icon('heu')}Heu füttern (${S.inv.heu||0})`,!S.inv.heu||h.satt>=100)}${btn('apple',h.id+'|',h.apple_day===S.day?'Apfel heute gegeben':`${icon('apfel')}Apfel geben (${S.inv.apfel||0})`,!S.inv.apfel||h.apple_day===S.day)}${btn('groom',h.id+'|','Putzen',h.pflege>=100)}</div></div><div class="card zu" id="zucht"><h3>Zucht</h3>${lineage(h)}${breeding(h)}</div></div>
+ <div class="card detail mid"><div class="scene">${f?`<div class="pair">${art(mare)}${art(f)}${other}</div>`:art(h)}</div><div class="info">${facts(h,nameEdit(h))}<input class="note" id="note" data-h="${h.id}" aria-label="Notiz zu ${h.name}" placeholder="Notiz" maxlength="200" value="${esc(h.note)}"></div></div>
+ <div class="col right"><div class="card t" id="training"><h3>Training</h3>${isFoal(h)?foalSchool(h):school(h)}</div><div class="card u" id="turniere"><h3>Turniere</h3>${shows(h)}</div></div>
+ <div class="low"><div class="card g"><h3>Genetik</h3>${genes(h)}</div>${h.at_foot?'':`<div class="card v"><h3>Verkauf</h3>${sale(h)}</div>`}</div></div>`;
 }
 function sale(h){
  const st=mareState(h);
@@ -149,7 +162,7 @@ function sale(h){
  if(h.ask)return `<p>Steht für ${money(h.ask)} auf dem Spielermarkt.</p><div class="acts">${btn('withdraw',h.id+'|','Angebot zurückziehen')}</div>`;
  if(!S.horses.some(x=>x.id!==h.id&&!x.at_foot&&!x.ask))return '<p class="mut">Dein letztes Pferd kannst du nicht verkaufen.</p>';
  const v=worth(h),npc=Math.floor(v*6/10);
- return `<div class="grid two"><div><p class="sub">Händler</p>${selling===h.id?`<p style="margin:0">${h.name} wirklich für ${money(npc)} verkaufen?</p><div class="acts">${btn('sell',h.id+'|','Ja, verkaufen',0,1)}${btn('nosell','','Abbrechen')}</div>`:`<div class="acts" style="margin-top:4px">${btn('presell',h.id,'Verkaufen · '+money(npc))}</div>`}</div><div><p class="sub">Spielermarkt</p><form class="rename" id="offer" data-h="${h.id}"><input id="price" type="number" min="1" max="${3*v}" required value="${v}" aria-label="Preis in Taler" style="width:120px">${COIN}<button>Anbieten</button></form></div></div>`;
+ return `<p class="sub">Händler</p><div class="acts" style="margin-top:4px">${btn('sell',h.id+'|','Verkaufen · '+money(npc))}</div><p class="sub">Spielermarkt</p><form class="rename" id="offer" data-h="${h.id}"><input id="price" type="number" min="1" max="${3*v}" required value="${v}" aria-label="Preis in Taler" style="width:120px">${COIN}<button>Anbieten</button></form>`;
 }
 const hot=(h,label,css)=>`<button type="button" class="hot" style="${css}" data-a="open" data-v="${h.id}" aria-label="${label} ${h.name}" title="${h.name}"></button>`;
 const backBtn=()=>trail.length?btn('trail','','← Zurück'):btn('go','stall','← Stall');
@@ -169,7 +182,8 @@ const nextDate=(h,m)=>dayDate(h.born_day+m);
 const wesen=h=>h.dam?`<p class="sub">Wesen: ${nature(h)}</p>${abcBars(h)}`:'';
 function school(h){
  const need=30-h.abc_fuehren,young=months(h)<24;
- return `${skills(h)}${young?`<p class="mut">Training ab 2 Jahren, am ${nextDate(h,24)}</p>`:`<div class="acts">${Object.keys(WERT).map((d,i)=>btn('train',h.id+'|'+d,WERT[d],h.energie<need||h.satt<50||h.koennen[i]>=h.anlage[i])).join('')}</div>${tired(h,need)}`}${wesen(h)}`;
+ if(young)return `${skills(h)}<p class="mut">Training ab 2 Jahren, am ${nextDate(h,24)}</p>${wesen(h)}`;
+ return `${Object.entries(WERT).map(([k,t],i)=>`<div class="stat train"><span>${t}</span><span class="bar"><i style="width:${h.koennen[i]/h.anlage[i]*100}%"></i></span><span>${h.koennen[i]}/${h.anlage[i]}</span><button type="button" data-a="train" data-v="${h.id}|${k}" aria-label="${t} trainieren" title="${t} trainieren" ${h.energie<need||h.satt<50||h.koennen[i]>=h.anlage[i]?'disabled':''}>+</button></div>`).join('')}${tired(h,need)}${wesen(h)}`;
 }
 function foalSchool(h){
  return `<p class="sub">Fohlen-ABC</p>${abcBars(h)}<div class="acts">${Object.keys(ABC).map(k=>btn('abc',h.id+'|'+k,ABC[k][0],h.energie<60||h.satt<50||h['abc_'+k]>=5)).join('')}</div>${tired(h,60)}<p class="sub">Wesen: ${nature(h)}</p>`;
@@ -222,25 +236,73 @@ const todayResult=h=>h.last_show_day===S.day&&S.results.find(r=>r.horse_id===h.i
 const needs=d=>d.weights.map((w,i)=>[w,Object.values(WERT)[i]]).filter(x=>x[0]).sort((a,b)=>b[0]-a[0]).map(x=>`${x[1]} (${x[0]} %)`).join(', ');
 function shows(h){
  if(!isAdult(h))return `<p class="mut">Turniere ab 3 Jahren, am ${nextDate(h,36)}</p>`;
- const done=h.last_show_day===S.day,need=40-2*h.abc_verladen,past=S.results.filter(r=>r.horse_id===h.id).slice(0,5);
- const d=discip(showDisc)||ranked(h.koennen)[0],v=rate(h.koennen,d);
- return `${done?'<p class="mut">Heute schon gestartet.</p>':`${tired(h,need)}<div class="tabs" style="margin:12px 0 0">${S.disciplines.map(x=>`<button data-a="disc" data-v="${x.id}" aria-current="${x===d}">${x.name} (${rate(h.koennen,x)})</button>`).join('')}</div><p class="mut" style="margin:12px 0 0">Es zählen ${needs(d)}.</p><div class="classes">${CLASSES.map((k,c)=>`<div class="row" style="flex-wrap:nowrap;margin-top:12px"><span><strong>${k.n}</strong><br><span class="mut">Sieg ab ${S.levels[d.id][c]+6} Punkten · bis ${money(k.prize)}</span></span>${btn('show',`${h.id}|${d.id}:${c}`,'Start · '+money(k.fee),h.energie<need||h.satt<50||S.taler<k.fee)}</div>`).join('')}</div>`}${past.length?`<p class="sub">Letzte Ergebnisse</p>${past.map(resultRow).join('')}`:''}`;
+ const done=h.last_show_day===S.day,need=40-2*h.abc_verladen,past=S.results.filter(r=>r.horse_id===h.id).slice(0,3),preg=S.foaling.find(x=>x.mare_id===h.id);
+ const d=discip(showDisc)||ranked(h.koennen)[0];
+ const form=()=>`${tired(h,need)}<select id="disc" aria-label="Turnierart">${S.disciplines.map(x=>`<option value="${x.id}" ${x===d?'selected':''}>${x.name} (${rate(h.koennen,x)} Punkte)</option>`).join('')}</select><p class="mut" style="margin:6px 0 0">Es zählen ${needs(d)}.</p>${CLASSES.map((k,c)=>`<div class="class"><span><strong>${k.n}</strong><br><span class="mut">Sieg ab ${S.levels[d.id][c]+6} · bis ${money(k.prize)}</span></span>${btn('show',`${h.id}|${d.id}:${c}`,money(k.fee),h.energie<need||h.satt<50||S.taler<k.fee)}</div>`).join('')}`;
+ return `${preg?`<p class="mut">Trächtig. Ab dem ${dayDate(preg.due_day)} kann ${h.name} wieder starten.</p>`:done?'<p class="mut">Heute schon gestartet.</p>':form()}${past.length?`<p class="sub">Letzte Ergebnisse</p>${past.map(resultRow).join('')}`:''}`;
 }
 const horseCard=(h,note,b)=>`<div class="card">${head(h)}<div style="margin-top:12px">${skills(h)}</div><p class="mut">Anlage ${total(h.anlage)}${note}</p><div class="acts">${b}</div></div>`;
 const noBox=()=>full()?'<p class="mut">Alle Boxen sind belegt. Baue im Stall eine neue.</p>':'';
 const food=()=>`<div class="grid">${S.items.map(i=>`<div class="card">${icon(i.id,'big')}<h3>${i.name}</h3><p class="mut">Im Inventar: ${S.inv[i.id]||0}</p><div class="acts">${[1,10].map(n=>btn('item',`|${i.id}:${n}`,`${n}× · ${money(i.price*n)}`,S.taler<i.price*n)).join('')}</div></div>`).join('')}</div>`;
 const dealer=()=>`${noBox()}<div class="grid">${S.dealer.filter(h=>!S.horses.some(x=>x.offer===`${h.day}:${h.id}`)).map(h=>horseCard(h,'',btn('buy',`|${h.day}:${h.id}`,'Kaufen · '+money(h.price),S.taler<h.price||!S.horses.length||full(),1))).join('')||'<p>Für heute ist alles verkauft. Morgen kommen neue Pferde.</p>'}</div>`;
-const traders=()=>`${noBox()}<div class="grid">${S.market.map(h=>horseCard(h,`${h.dam?`<br>Eltern: ${h.dam} und ${h.sire}`:''}<br>Verkäufer: ${h.own?'du':h.seller}`,h.own?btn('withdraw',h.id+'|','Angebot zurückziehen'):btn('trade',`${h.id}|${h.ask}`,'Kaufen · '+money(h.ask),S.taler<h.ask||!S.horses.length||full(),1))).join('')||'<p>Gerade bietet niemand ein Pferd an. Deine eigenen Pferde bietest du auf ihrer Seite an.</p>'}</div>`;
+// Neue Konten dürfen erst ab dem vierten Tag von Spielern kaufen (siehe play, trade).
+const wartet=()=>Math.max(0,3-(S.day-S.started));
+const newbie=()=>wartet()?`<div class="card" style="margin-bottom:12px"><strong>Du kannst ab dem ${dayDate(S.started+3)} Pferde von anderen Spielern kaufen.</strong><br><span class="mut">Das gilt für die ersten 3 Tage eines neuen Kontos, noch ${plural(wartet(),'Tag','Tage')}. Ansehen kannst du die Angebote schon jetzt.</span></div>`:'';
+const traders=()=>`${newbie()}${noBox()}<div class="grid">${S.market.map(h=>horseCard(h,`${h.dam?`<br>Eltern: ${h.dam} und ${h.sire}`:''}<br>Verkäufer: ${h.own?'du':h.seller}`,h.own?btn('withdraw',h.id+'|','Angebot zurückziehen'):btn('trade',`${h.id}|${h.ask}`,'Kaufen · '+money(h.ask),S.taler<h.ask||!S.horses.length||full()||wartet()>0,1))).join('')||'<p>Gerade bietet niemand ein Pferd an. Deine eigenen Pferde bietest du auf ihrer Seite an.</p>'}</div>`;
 const SHOP={futter:['Futter',food],haendler:['Pferdehändler',dealer],spieler:['Spielermarkt',traders]};
 function shop(){return `<h2>Markt</h2><div class="tabs">${Object.entries(SHOP).map(([k,[t]])=>`<button data-a="shop" data-v="${k}" aria-current="${k===shopTab}">${t}</button>`).join('')}</div>${SHOP[shopTab][1]()}`}
 function inventory(){return `${farm('inventar')}<div class="grid">${S.items.map(i=>`<div class="card">${icon(i.id,'big')}<h3>${i.name}</h3><strong>${S.inv[i.id]||0} Stück</strong></div>`).join('')}</div><div class="acts">${btn('go','markt','Zum Markt')}</div>`}
 const boxPrice=()=>250*(S.boxes-1);
 const boxBar=()=>`<div class="card row" style="margin-bottom:12px"><span>Boxen: <strong>${used()} von ${S.boxes}</strong> belegt</span>${S.boxes<10?btn('box','|','Neue Box · '+money(boxPrice()),S.taler<boxPrice()):'<span class="mut">Voll ausgebaut</span>'}</div>`;
-const TUT=[['Die Währung',`Bezahlt wird mit dem Taler ${COIN}. Du brauchst ihn für Pferde, Futter und neue Boxen.`],
-['So verdienst du',`Melde deine Pferde auf ihrer Seite bei Turnieren an und gewinne Preisgeld. Um 0 Uhr beginnt ein neuer Tag: Dann sind deine Pferde einen Monat älter und wollen wieder gefüttert und geputzt werden.`],
-['Die Oberfläche',`<b>Mein Hof:</b> dein Stall und dein Inventar. Ein Klick auf ein Pferd öffnet seine Seite mit Pflege, Training, Zucht und Turnieren.<br><b>Markt:</b> Futter und Pferde kaufen.<br><b>Spieler:</b> andere Spieler ansehen und anschreiben.<br><b>Rangliste:</b> wer vorne liegt.<br><b>Kassenbuch:</b> Einnahmen und Ausgaben.<br><b>Bibliothek:</b> alle Regeln zum Nachlesen.<br>Oben rechts findest du dein <b>Postfach</b> und <b>Mein Profil</b>.`]];
+const TUT=[['Die Währung',`Bezahlt wird mit dem Taler ${COIN}. Du brauchst ihn für Pferde, Futter, Boxen und Turniere. Du verdienst ihn mit Preisgeld und verkauften Pferden.`],
+['So geht es weiter',`Wähle gleich dein erstes Pferd. Danach führe ich dich einmal durch deinen Hof und zeige dir, wie du ein Pferd fit für Training und Turnier machst. Du kannst dabei alles selbst anklicken.<br><br>Um 0 Uhr beginnt ein neuer Tag: Dann sind deine Pferde einen Monat älter.`]];
 let step=0,replay=false;
-function tutorial(){const[t,x]=TUT[step],last=step===TUT.length-1;return `<div class="card" style="max-width:520px;margin:auto"><p class="mut">Tutorial · Schritt ${step+1} von ${TUT.length}</p><h2>${t}</h2><p>${x}</p><div class="acts">${step?btn('back','','Zurück'):''}${btn(last?'done':'fwd','',last?'Abschließen':'Weiter',0,1)}${btn('done','','Überspringen')}</div></div>`}
+function tutorial(){const[t,x]=TUT[step],last=step===TUT.length-1;return `<div class="card" style="max-width:520px;margin:auto"><p class="mut">Tutorial · Schritt ${step+1} von ${TUT.length}</p><h2>${t}</h2><p>${x}</p><div class="acts">${step?btn('back','','Zurück'):''}${btn(last?'done':'fwd','',last?'Abschließen':'Weiter',0,1)}${btn('done','skip','Überspringen')}</div></div>`}
+// ---------- Rundgang: zeigt Stellen in der Oberfläche und wartet bei Aufgaben, bis sie erledigt sind.
+const q=s=>document.querySelector(s),navi=v=>`#nav [data-v="${v}"]`;
+const mine=()=>horse(sel)||S.horses.find(h=>!h.at_foot);
+const onHorse=()=>view==='stall'&&!!horse(sel);
+const way=()=>view!=='stall'?navi('stall'):horse(sel)?null:'.pick';
+const TOUR=[
+ {t:'Deine Taler',x:'Hier siehst du dein Geld. Ein Klick darauf öffnet das Kassenbuch mit allen Einnahmen und Ausgaben.',at:()=>'#purse'},
+ {t:'Dein Postfach',x:'Hier landen Nachrichten, Freundschaftsanfragen und Neues von deinem Hof. Es wird rot, wenn etwas Neues da ist.',at:()=>'#head [data-v=post]'},
+ {t:'Die Menüleiste',x:'Mein Hof, Markt, Spieler, Rangliste und die Bibliothek mit allen Regeln.',at:()=>'#nav'},
+ {t:'Heu kaufen',x:'Pferde brauchen Futter. Öffne den Markt und kaufe unter Futter eine Portion Heu.',at:()=>view!=='markt'?navi('markt'):shopTab!=='futter'?'[data-a=shop][data-v=futter]':'[data-a=item][data-v="|heu:1"]',done:()=>S.inv.heu>0},
+ {t:'Dein Pferd besuchen',x:'Geh zurück zu Mein Hof und öffne dein Pferd.',at:way,done:onHorse},
+ {t:'Füttern',x:'Unter 50 Sättigung darf ein Pferd nicht trainieren und nicht starten. Füttere dein Pferd.',at:()=>way()||'[data-a=feed]',done:(a)=>a==='feed'||mine().satt>=100},
+ {t:'Putzen',x:'Pflege und Laune bringen im Turnier Zusatzpunkte. Putze dein Pferd.',at:()=>way()||'[data-a=groom]',done:(a)=>a==='groom'||mine().pflege>=100},
+ {t:'Trainieren',x:'Mit dem Plus trainierst du einen Basiswert. Eine Einheit kostet 30 Energie. Die Energie ist morgen wieder voll.',at:()=>way()||'#training',done:a=>a==='train'},
+ {t:'Am Turnier teilnehmen',x:'Wähle eine Turnierart, bei der dein Pferd viele Punkte hat, und starte bei Einsteiger. Ein Start braucht 40 Energie und klappt einmal am Tag, ab 3 Jahren.',at:()=>way()||'#turniere',done:a=>a==='show'||mine().last_show_day===S.day},
+ {t:'Geschafft',x:'So bereitest du ein Pferd vor: füttern, putzen, trainieren, starten. Alles Weitere über Zucht, Handel und Rassen steht in der Bibliothek. Viel Spaß beim Entdecken!',at:()=>navi('bibliothek')}];
+const tourKey=()=>'rundgang:'+user.id;
+const tourAt=()=>{try{const n=localStorage.getItem(tourKey());return n===null?-1:+n}catch(e){return memTour}};
+let memTour=-1,lastStep=-1,lastTarget=null;
+const setTour=n=>{memTour=n;try{n<0?localStorage.removeItem(tourKey()):localStorage.setItem(tourKey(),n)}catch(e){}};
+function tourCheck(action){let i=tourAt();if(i<0||!S||!S.horses.length)return;while(i<TOUR.length-1&&TOUR[i].done&&TOUR[i].done(action)){i++;action=null}setTour(i)}
+function tour(){
+ const i=user&&S&&S.name&&S.tut&&!replay&&S.horses.length?tourAt():-1,c=$('coach'),o=$('spot');
+ if(i<0||i>=TOUR.length||$('pop').open){c.hidden=o.hidden=true;lastStep=-1;return}
+ const k=TOUR[i],sel_=k.at(),el=sel_&&q(sel_);
+ if(lastStep!==i){c.innerHTML=`<span class="mut">Rundgang · ${i+1} von ${TOUR.length}</span><h3>${k.t}</h3><p>${k.x}</p><div class="acts">${i===TOUR.length-1?btn('tourend','','Fertig',0,1):`${k.done?btn('tournext','','Überspringen'):btn('tournext','','Weiter',0,1)}${btn('tourend','','Rundgang beenden')}`}</div>`}
+ c.hidden=false;
+ if(el&&(lastStep!==i||lastTarget!==sel_))el.scrollIntoView({block:el.offsetHeight>innerHeight*.6?'start':'center',behavior:'smooth'});
+ lastStep=i;lastTarget=sel_;place();
+}
+function place(){
+ const c=$('coach'),o=$('spot');if(c.hidden)return;
+ const el=lastTarget&&q(lastTarget),w=c.offsetWidth,h=c.offsetHeight,W=document.documentElement.clientWidth,H=innerHeight,fit=(v,max)=>Math.max(12,Math.min(v,max-12));
+ o.hidden=!el;o.classList.toggle('dim',!TOUR[lastStep].done);
+ if(!el||W<700){c.style.left=(W<700?(W-w)/2:W-w-20)+'px';c.style.top=(H-h-12)+'px'}
+ if(!el)return;
+ const r=el.getBoundingClientRect();Object.assign(o.style,{left:r.left-6+'px',top:r.top-6+'px',width:r.width+12+'px',height:r.height+12+'px'});
+ if(W<700){if(r.bottom>H-h-24&&r.top>h+24)c.style.top='12px';return}
+ // Neben dem Ziel: darunter, darüber, rechts oder links, wo Platz ist.
+ let x=r.left,y=r.bottom+16;
+ if(y+h>H-12){if(r.top-h-16>12)y=r.top-h-16;else{y=r.top;x=r.right+w+16<W?r.right+16:r.left-w-16}}
+ c.style.left=fit(x,W-w)+'px';c.style.top=fit(y,H-h)+'px';
+}
+addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+$('pop').addEventListener('close',()=>{if(S)tour()});
 const SPAN={1:'Heute',7:'7 Tage',30:'30 Tage'};
 const dayStart=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n+1);return d};
 async function loadLog(){const{data,error}=await db.from('transactions').select('*').gte('created_at',dayStart(30).toISOString()).order('id',{ascending:false}).limit(1000);if(!error)log=data}
@@ -307,17 +369,17 @@ function library(){
  ['Taler verdienen und ausgeben',`<p>Der Taler ${COIN} ist die Währung des Spiels. Zum Start bekommst du 500. Du verdienst ihn mit Preisgeld und verkauften Pferden und gibst ihn für Pferde, Futter, Boxen, Startgeld und Decktaxen aus. Das Kassenbuch zeigt alle Buchungen der letzten 30 Tage.</p>`],
  ['Pflege und Zustand',`${list(['<b>Sättigung:</b> Eine Portion Heu bringt 30 Punkte. Unter 50 darf ein Pferd weder trainieren noch starten.','<b>Pflege:</b> Putzen setzt sie auf 100 und hebt die Laune um 8. Sie zählt im Turnier mit.','<b>Energie:</b> Training und Turniere verbrauchen sie. Sie ist am nächsten Tag wieder voll.','<b>Laune:</b> Ein Apfel hebt sie um 15. Unter 40 bringt Training nur die Hälfte.'])}<p><b>Was passiert ohne Pflege?</b> Ist die Sättigung beim Tageswechsel unter 50, sinkt die Laune um 15. Ist nur die Pflege unter 50, sinkt sie um 8. Warst du mehr als einen Tag weg, kommen noch einmal 15 dazu. Krank wird ein Pferd nicht.</p>`],
  ['Futter',`<p>Heu und Äpfel gibt es auf dem Markt.</p>${list([`Heu kostet ${price('heu')} und macht ein Pferd satter.`,`Ein Apfel kostet ${price('apfel')} und hebt die Laune. Jedes Pferd bekommt höchstens einen pro Tag.`])}`],
- ['Basiswerte und Training',`<p>Jedes Pferd hat sechs Basiswerte: ${Object.values(WERT).join(', ')}. Die <b>Anlage</b> ist angeboren, das <b>Können</b> wächst im Training bis zur Anlage. „22/36“ heißt: 22 gelernt, 36 möglich.</p><p>Training gibt es ab 2 Jahren. Eine Einheit kostet 30 Energie, 15 Sättigung und 15 Pflege. Sie bringt 4 Prozent der Anlage, mindestens 2 Punkte. Bei einer Laune unter 40 ist es nur die Hälfte.</p>`],
+ ['Basiswerte und Training',`<p>Jedes Pferd hat sechs Basiswerte: ${Object.values(WERT).join(', ')}. Die <b>Anlage</b> ist angeboren, das <b>Können</b> wächst im Training bis zur Anlage. „22/36“ heißt: 22 gelernt, 36 möglich.</p><p>Training gibt es ab 2 Jahren, mit dem Plus neben dem Wert. Eine Einheit kostet 30 Energie, 15 Sättigung und 15 Pflege. Sie bringt 4 Prozent der Anlage, mindestens 2 Punkte. Bei einer Laune unter 40 ist es nur die Hälfte.</p>`],
  ['Rassen',`<p>Jede Rasse startet mit zusammen 300 Punkten Anlage, nur anders verteilt. Der Hannoveraner ist wie im echten Leben stark in Dressur und Springen.</p><div style="overflow-x:auto"><table class="rank"><tbody>${S.breeds.map(b=>`<tr><td><b>${b.name}</b>${b.aktiv?'':'<br><span class="mut">kommt später</span>'}</td><td style="text-align:left">${ranked(b.anlage).slice(0,3).map(d=>`${d.name} ${rate(b.anlage,d)}`).join(', ')}</td></tr>`).join('')}</tbody></table></div>`],
- ['Turniere',`<p>Du meldest ein Pferd auf seiner Seite an. Ab 3 Jahren kann es einmal pro Tag starten. Ein Start kostet 40 Energie und 15 Sättigung.</p><p><b>Turnierarten</b> und die Basiswerte, die zählen:</p>${list(S.disciplines.map(d=>`<b>${d.name}:</b> ${needs(d)}`))}<p><b>Klassen:</b></p>${list(CLASSES.map(k=>`<b>${k.n}:</b> Startgeld ${money(k.fee)}, Sieg ${money(k.prize)}, 2. Platz ${money(k.prize/2)}, 3. Platz ${money(Math.round(k.prize/4))}`))}<p>Einsteiger und Fortgeschritten bleiben immer gleich schwer. Die Meisterklasse richtet sich in jeder Turnierart nach der Anlage der fünf besten Pferde im Spiel und wird schwerer, wenn die Spieler besser züchten. Profi liegt dazwischen.</p><p><b>So entstehen die Punkte:</b> Können in der Turnierart, dazu Laune, Pflege und Sättigung zusammen geteilt durch 20 (höchstens 15 Punkte) und bis zu 8 Punkte Tagesform nach oben oder unten.</p><p>In jeder Prüfung treten 10 Pferde an. Die Gegner stellt das Spiel. Ein Platz unter den ersten drei hebt die Laune um 10, sonst sinkt sie um 8.</p>`],
+ ['Turniere',`<p>Du meldest ein Pferd auf seiner Seite an. Ab 3 Jahren kann es einmal pro Tag starten. Trächtige Stuten starten erst wieder nach der Geburt. Ein Start kostet 40 Energie und 15 Sättigung.</p><p><b>Turnierarten</b> und die Basiswerte, die zählen:</p>${list(S.disciplines.map(d=>`<b>${d.name}:</b> ${needs(d)}`))}<p><b>Klassen:</b></p>${list(CLASSES.map(k=>`<b>${k.n}:</b> Startgeld ${money(k.fee)}, Sieg ${money(k.prize)}, 2. Platz ${money(k.prize/2)}, 3. Platz ${money(Math.round(k.prize/4))}`))}<p>Einsteiger und Fortgeschritten bleiben immer gleich schwer. Die Meisterklasse richtet sich in jeder Turnierart nach der Anlage der fünf besten Pferde im Spiel und wird schwerer, wenn die Spieler besser züchten. Profi liegt dazwischen.</p><p><b>So entstehen die Punkte:</b> Können in der Turnierart, dazu Laune, Pflege und Sättigung zusammen geteilt durch 20 (höchstens 15 Punkte) und bis zu 8 Punkte Tagesform nach oben oder unten.</p><p>In jeder Prüfung treten 10 Pferde an. Die Gegner stellt das Spiel. Ein Platz unter den ersten drei hebt die Laune um 10, sonst sinkt sie um 8.</p>`],
  ['Pferde kaufen und verkaufen',`${list(['<b>Pferdehändler:</b> Jeden Tag stehen sechs andere Pferde bereit. Ihre Anlage ist immer der Startwert der Rasse, sie unterscheiden sich in Alter und Ausbildung.','<b>An den Händler verkaufen:</b> Er zahlt 60 Prozent vom Wert. Der Wert steigt mit jedem trainierten Punkt um 6 und mit jedem Punkt Anlage über 300 um 10. Ab 12 Jahren sinkt er.','<b>Spielermarkt:</b> Du bestimmst den Preis, höchstens das Dreifache vom Wert. Das Angebot stellst du auf der Seite des Pferdes ein. Neue Spieler können hier ab ihrem vierten Tag kaufen.'])}<p>Dein letztes Pferd, trächtige Stuten und Stuten mit Fohlen bei Fuß sind unverkäuflich.</p>`],
  ['Boxen',`<p>Jedes Pferd braucht eine Box. Du startest mit 2 und kannst auf 10 ausbauen. Die dritte kostet ${money(250)}, jede weitere ${money(250)} mehr. Fohlen stehen bei der Mutter und brauchen erst mit 6 Monaten eine eigene.</p>`],
- ['Zucht',`<p>Stuten und Hengste können ab 3 Jahren in die Zucht, Stuten bis 25 Jahre. Wähle auf der Seite der Stute einen eigenen Hengst oder einen Deckhengst. Umgekehrt kannst du auf der Seite eines Hengstes eine eigene Stute wählen. Eigene Hengste decken kostenlos, Deckhengste gegen Taxe.</p><p>Die Stute ist 11 Monate trächtig, das sind 11 Tage. Solange sie ein Fohlen bei Fuß hat, wird sie nicht wieder gedeckt.</p><p>Eltern und Stammbaum stehen auf der Pferdeseite unter Zucht. Ein Klick auf einen Namen öffnet die Seite des Pferdes. Bei gekauften Pferden sind die Eltern unbekannt.</p>`],
+ ['Zucht',`<p>Stuten und Hengste können ab 3 Jahren in die Zucht, Stuten bis 25 Jahre. Wähle auf der Seite der Stute einen eigenen Hengst oder einen Deckhengst. Umgekehrt kannst du auf der Seite eines Hengstes eine eigene Stute wählen. Eigene Hengste decken kostenlos, Deckhengste gegen Taxe.</p><p>Die Stute ist 11 Monate trächtig, das sind 11 Tage. In dieser Zeit kann sie trainieren, aber an keinem Turnier teilnehmen. Solange sie ein Fohlen bei Fuß hat, wird sie nicht wieder gedeckt.</p><p>Eltern und Stammbaum stehen auf der Pferdeseite unter Zucht. Ein Klick auf einen Namen öffnet die Seite des Pferdes. Bei gekauften Pferden sind die Eltern unbekannt.</p>`],
  ['Vom Fohlen zum Reitpferd',`${list(['<b>Bis 6 Monate</b> steht das Fohlen bei der Mutter. Danach braucht es eine eigene Box. Ist keine frei, bleibt es so lange bei der Mutter.','<b>Bis 1 Jahr</b> lernt es das Fohlen-ABC.','<b>Ab 2 Jahren</b> trainiert es seine Basiswerte.','<b>Ab 3 Jahren</b> ist es erwachsen und darf auf Turniere und in die Zucht.','<b>Mit 28 bis 32 Jahren</b> stirbt ein Pferd an Altersschwäche.'])}`],
  ['Fohlen-ABC und Wesen',`<p>Eine Übung kostet 60 Energie und 5 Sättigung, also schafft ein Fohlen eine pro Tag. Sie bringt eine Stufe, höchstens 5 je Übung. In einem Jahr sind das 12 von 20 Stufen, du entscheidest also, wie sich das Fohlen entwickelt. Der Erfolg bleibt ein Leben lang:</p>${list(['<b>Führen</b> macht lernwillig: Training kostet je Stufe 1 Energie weniger.','<b>Hufe geben</b> macht geduldig: Putzen hebt die Laune je Stufe um 1 Punkt mehr.','<b>Gelassenheit</b> macht nervenstark: Eine schlechte Tagesform im Turnier kostet je Stufe 1 Punkt weniger.','<b>Verladen</b> macht reisefreudig: Turniere kosten je Stufe 2 Energie weniger.'])}<p>Ab Stufe 3 prägt eine Übung das Wesen des Pferdes.</p>`],
  ['Genetik, Hochzucht und Fellfarben',`<p>Die Anlage eines Fohlens ist je Basiswert das Mittel der Eltern, plus oder minus bis zu 5 Punkte Zufall. Dazu kommen bis zu 10 Punkte, je besser beide Eltern diesen Wert trainiert haben. So bestimmst du die Richtung: Aus trainierten Eltern wird über Generationen auch ein Hannoveraner zum Galopper. Eine Obergrenze gibt es nicht.</p><p>Haben die Eltern verschiedene Rassen, ist das Fohlen ein Mix.</p><p>Drei Gene bestimmen die Fellfarbe. Von jedem Gen gibt jeder Elternteil zufällig eine Hälfte weiter:</p>${list(['<b>G</b> macht einen Schimmel, egal was sonst vererbt wird.','<b>ee</b> ohne G ergibt einen Fuchs.','<b>E</b> und <b>A</b> ohne G ergeben einen Braunen.','<b>E</b> und <b>aa</b> ohne G ergeben einen Rappen.'])}`],
  ['Postfach und Freunde',`<p>Unter Spieler öffnet ein Klick auf einen Namen das Profil. Dort kannst du schreiben und eine Freundschaftsanfrage schicken. Antworten, Anfragen und Neuigkeiten von deinem Hof landen im Postfach oben rechts.</p><p>Zwei Haken an deiner Nachricht heißen zugestellt, blaue Haken heißen gelesen.</p>`],
- ['Kopfzeile und Meldungen',`${list(['<b>Oben rechts</b> stehen Datum, Uhrzeit, deine Taler, das Postfach und dein Profil. Der letzte Knopf wechselt zwischen hellem und dunklem Design.','<b>Rotes Postfach:</b> Du hast neue Nachrichten oder Anfragen.','<b>Unten rechts</b> erscheint nach jeder Aktion kurz das Ergebnis. Neue Nachrichten kannst du dort direkt anklicken.'])}`],
+ ['Kopfzeile und Meldungen',`${list(['<b>Oben rechts</b> stehen Datum, Uhrzeit, deine Taler, das Postfach und dein Profil. Ein Klick auf die Taler öffnet das Kassenbuch. Der letzte Knopf wechselt zwischen hellem und dunklem Design.','<b>Rotes Postfach:</b> Du hast neue Nachrichten oder Anfragen.','<b>Vor Käufen, Verkäufen und dem Decken</b> fragt das Spiel noch einmal nach.','<b>Unten rechts</b> erscheint nach jeder Aktion kurz das Ergebnis. Neue Nachrichten kannst du dort direkt anklicken.'])}`],
  ['Nachrichten melden',`<p>An jeder Nachricht, die du bekommst, ist eine kleine Fahne. Damit meldest du die Nachricht an die Admins. Sie sehen dann euren Chatverlauf, höchstens die letzten 100 Nachrichten. Andere Chats sehen sie nicht. Du bekommst Bescheid, sobald die Meldung geprüft ist.</p>`],
  ['Rangliste',`${list(['<b>Spieltage:</b> an wie vielen Tagen du angemeldet warst.','<b>Pferde:</b> alle Pferde auf deinem Hof, auch Fohlen.','<b>Turniersiege</b> und <b>gezüchtete Fohlen:</b> zählen seit deinem letzten Neuanfang.','<b>Bestes Pferd:</b> die höchste Anlage auf deinem Hof.'])}`],
  ['Namen und Notizen',`<p>Jedes Pferd kannst du jederzeit umbenennen: Klicke auf seiner Seite auf den Stift neben dem Namen. „Zufallsname“ schlägt dir einen vor. Fohlen bekommen bei der Geburt einen zufälligen Namen.</p><p>Unter den Eigenschaften ist Platz für eine Notiz. Nur du siehst sie, und beim Verkauf wird sie gelöscht.</p>`]];
@@ -338,7 +400,7 @@ const EYE=off=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stro
 const field=(id,type,label,ac,extra='')=>{const i=`<input id="${id}" type="${type}" autocomplete="${ac}" required ${extra}>`;return `<label class="mut" for="${id}">${label}</label>`+(type==='password'?`<div class="pw">${i}<button type="button" data-eye="${id}" aria-label="Passwort anzeigen" aria-pressed="false">${EYE(false)}</button></div>`:i)};
 const authPage=up=>`<form class="auth card" id="auth" data-up="${up?1:''}"><h2>${up?'Registrieren':'Anmelden'}</h2>${up?field('uname','text','Nutzername','username','minlength="3" maxlength="20"'):''}${field('email','email','E-Mail','email')}${field('pw','password','Passwort'+(up?' (mind. 6 Zeichen)':''),up?'new-password':'current-password','minlength="6"')}${up?field('pw2','password','Passwort wiederholen','new-password','minlength="6"')+'<p id="match" role="status"></p>':''}<div class="acts"><button class="p">${up?'Konto erstellen':'Anmelden'}</button></div><p class="mut">${up?'Schon ein Konto? <a href="#anmelden">Anmelden</a>':'Noch kein Konto? <a href="#registrieren">Registrieren</a>'}</p></form>`;
 function header(){
- const n=unread(),html=`<span class="chip" role="img" aria-label="Wetter: sonnig" title="Wetter">${sym('wetter')}</span><span class="chip">${sym('datum')}${dayDate(S.day)}</span><span class="chip">${sym('uhr')}<span id="clock">${clock()}</span></span><strong class="chip purse" id="purse">${money(S.taler)}</strong>${S.admin?`<button class="chip" data-a="nextday" data-v="">${sym('weiter')}Nächster Tag</button>`:''}<button class="chip${n?' mail':''}" data-a="go" data-v="post" title="Postfach" aria-label="Postfach, ${n} neu">${sym('post')}${n?`${n} neu`:''}</button><button class="chip" data-a="go" data-v="profil" aria-label="Mein Profil">${sym('profil')}<span class="lbl">Mein Profil</span></button>`;
+ const n=unread(),html=`<span class="chip" role="img" aria-label="Wetter: sonnig" title="Wetter">${sym('wetter')}</span><span class="chip">${sym('datum')}${dayDate(S.day)}</span><span class="chip">${sym('uhr')}<span id="clock">${clock()}</span></span><button type="button" class="chip purse" id="purse" data-a="go" data-v="kasse" title="Kassenbuch öffnen" aria-label="${S.taler} Taler, Kassenbuch öffnen">${money(S.taler)}</button>${S.admin?`<button class="chip" data-a="nextday" data-v="">${sym('weiter')}Nächster Tag</button>`:''}<button class="chip${n?' mail':''}" data-a="go" data-v="post" title="Postfach" aria-label="Postfach, ${n} neu">${sym('post')}${n?`${n} neu`:''}</button><button class="chip" data-a="go" data-v="profil" aria-label="Mein Profil">${sym('profil')}<span class="lbl">Mein Profil</span></button>`;
  document.title=(n?`(${n}) `:'')+'The Horse Game';
  // Nur bei Änderungen neu aufbauen, sonst würden die Animationen neu starten.
  const same=html.replace(/<span id="clock">[^<]*/,'');if(same!==shown){$('top').innerHTML=html;shown=same}
@@ -358,6 +420,7 @@ function toast(text,{bad,action,value,title}={}){
 }
 function render(){
  const typing=document.activeElement&&document.activeElement.id==='text';
+ if(!user||!S||!S.name||!S.tut||replay)setTimeout(tour);
  $('msg').hidden=!!user;if(user){if(msg)toast(msg,{bad});msg=''}else{$('msg').textContent=msg;$('msg').className='err'}bad=false;
  if(!user||!S||!S.name||!S.tut||replay){shown='';purse=null;lastKey=''}
  if(!user){$('top').innerHTML='';$('nav').innerHTML='';const up=location.hash==='#registrieren',f=$('auth');if(!f||!!f.dataset.up!==up)$('main').innerHTML=authPage(up);return}
@@ -365,7 +428,7 @@ function render(){
  if(!S.name){$('top').innerHTML='';$('nav').innerHTML='';if(!$('name'))$('main').innerHTML=NAME;return}
  if(!S.tut||replay){$('top').innerHTML='';$('nav').innerHTML='';$('main').innerHTML=tutorial();return}
  header();
- $('nav').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='admin'||S.admin).map(([k,[t]])=>`<button data-a="go" data-v="${k}" aria-current="${k===(view==='inventar'?'stall':view)}">${t}${k==='admin'&&S.mail.reports?` <span class="count" style="background:#c62828;color:#fff">${S.mail.reports}</span>`:''}</button>`).join('');
+ $('nav').innerHTML=Object.entries(VIEWS).filter(([k])=>k!=='kasse'&&(k!=='admin'||S.admin)).map(([k,[t]])=>`<button data-a="go" data-v="${k}" aria-current="${k===(view==='inventar'?'stall':view)}">${t}${k==='admin'&&S.mail.reports?` <span class="count" style="background:#c62828;color:#fff">${S.mail.reports}</span>`:''}</button>`).join('');
  const key=[view,sel,stud,player,talk,shopTab,libTab].join('|'),main=$('main'),bars=()=>[...main.querySelectorAll('.bar i')],old=key===lastKey?bars().map(b=>b.style.width):[],act=document.activeElement&&main.contains(document.activeElement)?document.activeElement.dataset:{};
  main.innerHTML=view==='start'?home():view==='profil'?profile():view==='post'?post():view==='inventar'?inventory():VIEWS[view][1]();
  const t=$('talk');if(t)t.scrollTop=t.scrollHeight;if(typing&&$('text'))$('text').focus();
@@ -374,6 +437,7 @@ function render(){
  else{const now=bars();if(now.length===old.length){const moved=now.map((b,i)=>[b,old[i],b.style.width]).filter(x=>x[1]!==x[2]);moved.forEach(([b,o])=>b.style.width=o);void main.offsetWidth;moved.forEach(([b,o,w])=>{b.style.width=w;if(parseFloat(w)>parseFloat(o))b.closest('.stat').classList.add('up')})}}
  if(act.a){const again=[...main.querySelectorAll('[data-a]')].find(b=>b.dataset.a===act.a&&b.dataset.v===act.v);if(again)again.focus({preventScroll:true})}
  lastKey=key;
+ tour();
 }
 // Nach einer Aktion ist der Tag schon abgeglichen, dann entfällt der Abgleich (synced).
 async function load(synced){
@@ -381,7 +445,7 @@ async function load(synced){
  const r=await Promise.all([db.from('profiles').select('*').single(),db.from('horses').select('*').order('id'),db.from('catalog').select('*').order('id'),loadUsers(),db.from('items').select('*').order('id'),db.from('inventory').select('*').order('item'),db.from('studs').select('*').order('id'),db.from('foaling').select('*').order('mare_id'),db.from('results').select('*').order('id',{ascending:false}).limit(100),db.from('breeds').select('*').order('name'),db.from('disciplines').select('*').order('pos'),db.rpc('class_levels'),db.rpc('dealer'),db.rpc('market'),db.rpc('mailbox')]);
  const fail=r.find(x=>x&&x.error);if(fail){S=null;bad=true;msg='Laden fehlgeschlagen: '+fail.error.message;return}
  if(view==='kasse')await loadLog();
- S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,items:r[4].data,inv:Object.fromEntries(r[5].data.map(x=>[x.item,x.quantity])),boxes:r[0].data.boxes,studs:r[6].data,foaling:r[7].data,results:r[8].data,breeds:r[9].data,disciplines:r[10].data,levels:r[11].data,dealer:r[12].data,market:r[13].data,mail:r[14].data,tut:r[0].data.tutorial_done};
+ S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,items:r[4].data,inv:Object.fromEntries(r[5].data.map(x=>[x.item,x.quantity])),boxes:r[0].data.boxes,started:r[0].data.started_day,studs:r[6].data,foaling:r[7].data,results:r[8].data,breeds:r[9].data,disciplines:r[10].data,levels:r[11].data,dealer:r[12].data,market:r[13].data,mail:r[14].data,tut:r[0].data.tutorial_done};
  if(S.name)listen();
 }
 async function loadMail(){const{data,error}=await db.rpc('mailbox');if(!error)S.mail=data}
@@ -414,34 +478,50 @@ async function pull(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 // Bis das erste Live-Signal wirklich angekommen ist, wird alle 15 Sekunden nachgesehen.
 setInterval(()=>{if(!live)pull()},15000);
-setInterval(async()=>{if(!user||!S||!S.name||busy||document.hidden)return;await db.rpc('ping',{online:true});if(busy||!S)return;if(S.day!==today()){await load();render()}else{if(live)pull();if((view==='spieler'||view==='rang')&&!$('pop').open){await loadUsers();if(!busy)render()}}},60000);
-function visit(id,studId){if(sel||stud)trail.push([sel,stud]);view='stall';sel=id;stud=studId;edit=null;selling=null;showDisc=null;$('pop').close()}
+setInterval(async()=>{if(!user||!S||!S.name||busy||document.hidden)return;await db.rpc('ping',{online:true});if(busy||!S)return;if(S.day!==today()){await load();render()}else{if(live)pull();if((view==='spieler'||view==='rang'||view==='markt')&&!$('pop').open){await (view==='markt'?loadMarket():loadUsers());if(!busy)render()}}},60000);
+async function loadMarket(){const[m,d]=await Promise.all([db.rpc('market'),db.rpc('dealer')]);if(!m.error)S.market=m.data;if(!d.error)S.dealer=d.data}
+function visit(id,studId){if(sel||stud)trail.push([sel,stud]);view='stall';sel=id;stud=studId;edit=null;showDisc=null;$('pop').close()}
 const say=(error,data)=>{bad=!!error;msg=error?error.message:data||''};
 async function social(action,name){const{data,error}=await db.rpc('social',{action,player:name,body:null});await loadMail();say(error,data)}
-const local={shop(v){shopTab=v},span(v){span=+v},rank(v){rankBy=v},lib(v){libTab=v},flag(id){flagPop(id)},
+const local={async shop(v){shopTab=v;await loadMarket()},span(v){span=+v},rank(v){rankBy=v},lib(v){libTab=v},flag(id){flagPop(id)},
  async closereport(id){const{data,error}=await db.rpc('close_report',{report:+id});await loadReports();await loadMail();say(error,data)},
- disc(v){showDisc=v},presell(id){selling=+id},nosell(){selling=null},
+ disc(v){showDisc=v},
  player(n){view='spieler';sel=null;stud=null;trail=[];player=n},async talk(n){view='post';talk=n||null;text='';await openTalk()},
- befriend(n){return social('befriend',n)},unfriend(n){return social('unfriend',n)},fwd(){step++},back(){step--},showtut(){replay=true;step=0},
+ befriend(n){return social('befriend',n)},unfriend(n){return social('unfriend',n)},fwd(){step++},back(){step--},tournext(){setTour(tourAt()+1)},tourend(){setTour(-1)},showtut(){replay=true;step=0},
  async nextday(){const{data,error}=await db.rpc('next_day');await load(true);say(error,data)},
  edit(id){edit=+id;draft=horse(id).name},noedit(){edit=null},
  async dice(id){const h=horse(id);if(!names){const{data,error}=await db.from('horse_names').select('*').order('name');if(error){msg=error.message;return}names=data}
   const pool=names.filter(n=>n.weiblich===(h.sex==='Stute')&&!S.horses.some(x=>x.name===n.name));draft=pool[Math.floor(Math.random()*pool.length)].name},
  tree(id){tree(id)},result(id){resultPop(S.results.find(r=>r.id==id))},
- async done(){if(!S.tut){const{data,error}=await db.rpc('play',{action:'tutorial',horse:null,arg:null});await load(true);say(error,data)}replay=false;step=0;view='stall';sel=null;stud=null;trail=[]},async go(v){view=v;sel=null;stud=null;trail=[];edit=null;selling=null;player=null;talk=undefined;text='';if(v==='post')document.querySelectorAll('.toast.post').forEach(t=>t.remove());if(v==='kasse')await loadLog();if(v==='admin')await loadReports();if(v==='post')await loadMail();if(v==='spieler'||v==='post'||v==='rang'){await db.rpc('ping',{online:true});await loadUsers()}},open(id){visit(+id,null)},stud(id){visit(null,+id)},trail(){[sel,stud]=trail.pop();edit=null},ask(){ask=true},cancel(){ask=false},retry:load,
- async logout(){await db.rpc('ping',{online:false});if(chan&&chan!==true)db.removeChannel(chan);chan=null;live=false;$('toasts').innerHTML='';document.title='The Horse Game';await db.auth.signOut();user=null;S=null;view='stall';sel=null;stud=null;trail=[]}};
+ async done(v){if(!S.tut){const{data,error}=await db.rpc('play',{action:'tutorial',horse:null,arg:null});await load(true);say(error,data)}setTour(v==='skip'?-1:0);replay=false;step=0;view='stall';sel=null;stud=null;trail=[]},async go(v){view=v;sel=null;stud=null;trail=[];edit=null;player=null;talk=undefined;text='';if(v==='post')document.querySelectorAll('.toast.post').forEach(t=>t.remove());if(v==='markt')await loadMarket();if(v==='kasse')await loadLog();if(v==='admin')await loadReports();if(v==='post')await loadMail();if(v==='spieler'||v==='post'||v==='rang'){await db.rpc('ping',{online:true});await loadUsers()}},open(id){visit(+id,null)},stud(id){visit(null,+id)},trail(){[sel,stud]=trail.pop();edit=null},ask(){ask=true},cancel(){ask=false},retry:load,
+ async logout(){$('coach').hidden=$('spot').hidden=true;lastStep=-1;await db.rpc('ping',{online:false});if(chan&&chan!==true)db.removeChannel(chan);chan=null;live=false;$('toasts').innerHTML='';document.title='The Horse Game';await db.auth.signOut();user=null;S=null;view='stall';sel=null;stud=null;trail=[]}};
 // Dauert eine Aktion spürbar, zeigt ihr Knopf einen Kreis. Gibt die Funktion zum Beenden zurück.
 const wait=b=>{const k=setTimeout(()=>b.classList.add('wait'),120);return()=>{clearTimeout(k);b.classList.remove('wait')}};
+// Rückfrage vor Aktionen, die Geld kosten oder sich nicht zurücknehmen lassen
+function question(a,v){
+ const[h,arg]=v.split('|'),x=horse(h),preis=n=>n?`Das kostet ${money(n)}. Du hast danach noch ${money(S.taler-n)}.`:'Das kostet nichts.';
+ if(a==='box')return ['Neue Box bauen?',[preis(boxPrice()),`Dein Stall hat danach ${S.boxes+1} Boxen.`],'Box bauen'];
+ if(a==='cover'){const[art,id]=arg.split(':'),sire=art==='own'?horse(id):S.studs.find(s=>s.id==id);
+  return [`${x.name} von ${sire.name} decken lassen?`,[preis(art==='own'?0:sire.fee),`Das Fohlen kommt am ${dayDate(S.day+11)}.`,`Bis dahin kann ${x.name} an keinem Turnier teilnehmen und nicht verkauft werden. Training und Pflege gehen weiter.`],'Decken lassen']}
+ if(a==='buy'){const d=S.dealer.find(d=>`${d.day}:${d.id}`===arg);return [`${d.name} kaufen?`,[preis(d.price),'Das Pferd bekommt eine freie Box.'],'Kaufen']}
+ if(a==='trade'){const m=S.market.find(m=>m.id==h);return [`${m.name} von ${m.seller} kaufen?`,[preis(Number(arg))],'Kaufen']}
+ if(a==='sell')return [`${x.name} an den Händler verkaufen?`,[`Du bekommst ${money(Math.floor(worth(x)*6/10))}.`,'Das lässt sich nicht rückgängig machen.'],'Verkaufen'];
+}
+function confirmPop(a,v){
+ const[t,l,ok]=question(a,v);
+ popup(`<h2>${t}</h2>${l.map(x=>`<p>${x}</p>`).join('')}<div class="acts"><button type="button" class="p" data-a="${a}" data-v="${v}" data-ok="1">${ok}</button><button type="button" data-close>Abbrechen</button></div>`);
+}
+const ASK=['box','cover','buy','trade','sell'];
 document.addEventListener('click',async e=>{
- const b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;busy=true;msg='';bad=false;const spin=wait(b);
+ const b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;if(ASK.includes(b.dataset.a)&&!b.dataset.ok){confirmPop(b.dataset.a,b.dataset.v);return}if(b.dataset.ok)$('pop').close();busy=true;msg='';bad=false;const spin=wait(b);
  const a=b.dataset.a,v=b.dataset.v;if($('hname'))draft=$('hname').value;
  try{
   if(local[a])await local[a](v);
   else{const[h,arg]=v.split('|');
    const{data,error}=await db.rpc('play',{action:a,horse:h?+h:null,arg:arg||null});
-   await load(true);if(S)say(error,data);if(a==='show'&&!error&&S&&S.results[0]){resultPop(S.results[0]);msg=''}if(a==='sell'&&!error){sel=null;trail=[]}selling=null;if(a==='adopt'&&!error&&S&&S.horses[0])sel=S.horses[0].id;if(a==='reset'){ask=false;view='stall';sel=null;stud=null;trail=[]}}
+   await load(true);if(S)say(error,data);if(S&&!error)tourCheck(a);if(a==='reset'&&!error)setTour(0);if(a==='show'&&!error&&S&&S.results[0]){resultPop(S.results[0]);msg=''}if(a==='sell'&&!error){sel=null;trail=[]}if(a==='adopt'&&!error&&S&&S.horses[0])sel=S.horses[0].id;if(a==='reset'){ask=false;view='stall';sel=null;stud=null;trail=[]}}
  }catch(x){bad=true;msg='Keine Verbindung. Bitte erneut versuchen.'}
- busy=false;spin();render();if(a==='edit'||a==='dice')$('hname').select();if(['open','go','stud','trail','player','sell'].includes(a))scrollTo(0,0);
+ if(S&&S.horses.length&&a!=='tournext'&&a!=='tourend')tourCheck();busy=false;spin();render();if(a==='edit'||a==='dice')$('hname').select();if(['open','go','stud','trail','player','sell'].includes(a))scrollTo(0,0);
 });
 document.addEventListener('click',e=>{if(e.target.id==='pop'||e.target.closest('[data-close]'))$('pop').close()});
 document.addEventListener('submit',async e=>{
@@ -465,6 +545,7 @@ async function submit(e){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-eye]');if(!b)return;const i=$(b.dataset.eye),show=i.type==='password';i.type=show?'text':'password';b.innerHTML=EYE(show);b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Passwort verbergen':'Passwort anzeigen')});
 document.addEventListener('input',e=>{if(e.target.id!=='pw'&&e.target.id!=='pw2')return;const m=$('match');if(!m)return;const a=$('pw').value,b=$('pw2').value;m.className=a===b?'ok':'err';m.textContent=!b?'':a===b?'✓ Passwörter stimmen überein':'✗ Passwörter stimmen noch nicht überein'});
+document.addEventListener('change',e=>{if(e.target.id==='disc'){showDisc=e.target.value;render();$('disc').focus()}});
 document.addEventListener('input',e=>{if(e.target.id==='text')text=e.target.value});
 // Die Notiz speichert sich beim Verlassen des Feldes, ohne die Seite neu aufzubauen.
 document.addEventListener('change',async e=>{if(e.target.id!=='note')return;const h=horse(e.target.dataset.h),v=e.target.value.trim();h.note=v;const{error}=await db.rpc('play',{action:'note',horse:h.id,arg:v}).then(x=>x,x=>({error:x}));toast(error?'Die Notiz wurde nicht gespeichert.':'Notiz gespeichert.',{bad:!!error})});
