@@ -78,6 +78,10 @@ button.purse{font:inherit;font-weight:700;cursor:pointer}
 .news{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}.news h3{margin-right:4px}.news button{text-align:left}
 @media(min-width:1660px){.news{display:block;position:absolute;right:calc(100% + 24px);top:0;width:230px;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px}.news button{display:block;width:100%;margin-top:8px}}
 .look{cursor:pointer}
+/* Stallbox hinter den Pferden; der helle Saum hebt Rappen vom Holz ab. */
+.scene,#main .pick>.stage,#main .pick>.pair{background:#3b3128 url(stallbox.jpg) center bottom/cover}
+.scene{padding-bottom:5%}#main .pick>.stage,#main .pick>.pair{max-width:none;border-radius:8px;margin-bottom:12px}#main .pick>.stage{padding:8px 8px 4%}#main .pick>.stage::before{bottom:2.5%}
+.scene .art,#main .pick .art{filter:drop-shadow(0 0 3px rgba(255,232,196,.5))}
 .train{display:grid;grid-template-columns:90px 1fr 46px 34px;gap:8px;align-items:center;font-size:14px;margin:4px 0}.train button{padding:2px 0;line-height:1.4}
 .horse select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
 .class{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.class button{white-space:nowrap}
