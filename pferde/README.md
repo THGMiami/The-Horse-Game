@@ -1,6 +1,6 @@
 # Pferdegrafiken
 
-`hannoveraner-{fuchs,brauner,rappe,schimmel}.png`, 840 × 630, transparenter Hintergrund, gleiche Pose.
+`<rasse>-{fuchs,brauner,rappe,schimmel}.png` für Hannoveraner, Araber, Englisches Vollblut, Quarter Horse und Traber, dazu `fohlen-<farbe>.png` für alle Rassen. 840 × 630, transparenter Hintergrund.
 
 Die freigestellten Vorlagen liegen in `grafik/original/`. Neu zuschneiden (in diesem Ordner):
 
