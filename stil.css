@@ -3,22 +3,23 @@
 @font-face{font-family:Vollkorn;src:url(vendor/vollkorn.woff2) format('woff2');font-weight:400 900;font-display:swap;size-adjust:94%}
 
 /* 1. Farben. Hell ist Pergament, dunkel Anthrazit bis Waldgrün. */
-:root{--bg:#f1eadb;--card:#fffaf0;--ink:#2a241b;--mut:#6f6656;--line:#ddd0b4;
+:root{--name:#4a3516;
+ --huf:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v8a5 5 0 0 0 10 0V4M7 4H4v8a8 8 0 0 0 16 0V4h-3'/%3E%3C/svg%3E");--bg:#f1eadb;--card:#fffaf0;--ink:#2a241b;--mut:#6f6656;--line:#ddd0b4;
  --glass:rgba(255,250,240,.9);
  --brass:#a67c2e;--brass-ink:#7d5a17;
  --rand-oben:rgba(186,142,62,.62);--rand:rgba(150,112,58,.30);--rand-unten:rgba(122,80,44,.44);
  --glanz:rgba(255,255,255,.75);--schimmer:rgba(214,172,92,.13);--schatten:0 4px 16px rgba(80,55,25,.11);
  --leiste:linear-gradient(180deg,#5a3f29,#3f2b1c);--mulde:rgba(105,75,35,.16);
  --gold:linear-gradient(90deg,#a9741f,#d9ac4c 55%,#eccb76);--kupfer:linear-gradient(90deg,#8e4a22,#c0703a 55%,#dd9a5c);--wald:linear-gradient(90deg,#2f5b39,#4f8a52 55%,#8fb86a)}
-:root[data-theme=dark]{--bg:#141715;--card:#22262a;--ink:#ece8de;--mut:#aca89b;--line:#423f36;
+:root[data-theme=dark]{--name:#f6e8c8;--bg:#141715;--card:#22262a;--ink:#ece8de;--mut:#aca89b;--line:#423f36;
  --glass:rgba(32,37,37,.80);
  --brass:#c9a455;--brass-ink:#e6cb8a;
  --rand-oben:rgba(235,204,128,.46);--rand:rgba(194,160,94,.19);--rand-unten:rgba(150,98,54,.38);
  --glanz:rgba(255,236,190,.09);--schimmer:rgba(225,188,110,.075);--schatten:0 8px 22px rgba(0,0,0,.26);
- --leiste:linear-gradient(180deg,#37302a,#27221d);--mulde:rgba(0,0,0,.42);
+ --leiste:linear-gradient(180deg,#27332d,#19221e);--mulde:rgba(0,0,0,.42);
  --glow2:rgba(150,100,45,.20)}
 :root[data-farbe=gruen]{--leiste:linear-gradient(180deg,#3b5c45,#263d2f)}
-:root[data-theme=dark][data-farbe=gruen]{--bg:#121813;--card:#202822;--line:#3f4535;--glass:rgba(30,40,32,.80);--leiste:linear-gradient(180deg,#34402c,#222a1c)}
+:root[data-theme=dark][data-farbe=gruen]{--bg:#121813;--card:#202822;--line:#3f4535;--glass:rgba(30,40,32,.80);--leiste:linear-gradient(180deg,#2a3a30,#1a261f)}
 /* Waldboden am unteren Rand; liegt hinter dem Wetter. */
 :root[data-theme=dark] body{background-image:radial-gradient(ellipse 75% 520px at 50% 260px,var(--glow),transparent 72%),radial-gradient(ellipse 60% 60% at 100% 100%,var(--glow2),transparent 70%),radial-gradient(ellipse 70% 55% at 0 100%,rgba(52,98,66,.24),transparent 70%),var(--tex)}
 
@@ -98,6 +99,14 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .k-spieler{--k:#bd9530}.k-spieler::after{background-image:url(items/platz1.png);background-size:auto 36px;background-position:right 8px top 8px}
 .k-bibliothek{--k:#a35342}.k-bibliothek::after{background-image:url(grafik/kachel-buecher.svg);background-size:auto 36px;background-position:right 8px top 8px}
 
+/* Die ganze Kachel ist klickbar: Der Knopf spannt sich unsichtbar darüber. */
+.tile[class*=k-]>button{border-radius:999px;background:none;border-color:color-mix(in srgb,var(--brass) 55%,transparent)}
+.tile[class*=k-]>button::after{content:'';position:absolute;inset:0;cursor:pointer}
+.tile[class*=k-]>button:active{transform:none}
+.tile[class*=k-]:hover{background-color:color-mix(in srgb,var(--brass) 9%,var(--glass));border-color:color-mix(in srgb,var(--brass) 70%,transparent)}
+.tile[class*=k-]:hover>button{border-color:var(--brass);background:var(--schimmer);box-shadow:none}
+.tile[class*=k-]:has(>button:focus-visible){outline:2px solid var(--brass);outline-offset:2px}
+
 /* 9. To-dos und Neuigkeiten als Zettel mit Lederkante */
 .liste .neuzeile>button:first-child,#todos>button{border-radius:10px;box-shadow:inset 3px 0 0 var(--brass);background-image:linear-gradient(90deg,var(--schimmer),transparent 60%)}
 .liste .neuzeile>button:first-child:hover,#todos>button:hover{box-shadow:inset 3px 0 0 var(--brass),0 0 0 3px var(--schimmer)}
@@ -109,11 +118,24 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 /* Fortschritt: Text über dem Balken, damit er bündig mit den Pferdekarten steht. */
 #todos .fortschritt{flex-direction:column;align-items:stretch;gap:4px}#todos .fortschritt span:last-child{flex:none}
 
+/* Namen führen, die Statuszeile darunter bleibt ruhig. */
+#todos .was strong,.nm{color:var(--name);font-weight:700}
+#todos .was strong{font-family:Vollkorn,Georgia,serif;font-size:18px}
+#todos .was .mut{opacity:.85}
+
+/* Blasses Hufeisen unten rechts, damit kurze Listen nicht leer wirken. */
+#news{position:relative;isolation:isolate;overflow:hidden}
+#news::after{content:'';position:absolute;right:20px;bottom:16px;width:130px;height:130px;z-index:-1;pointer-events:none;background:var(--brass);opacity:.11;-webkit-mask:var(--huf) center/contain no-repeat;mask:var(--huf) center/contain no-repeat}
+
 /* 10. „Läuft gerade“ */
 #laufend{background-image:linear-gradient(180deg,var(--schimmer),transparent 90px),linear-gradient(100deg,rgba(150,92,48,.14),transparent 55%,rgba(70,120,75,.10))}
 #laufend>.kopf .ph{--ic:var(--brass)!important}
 .lauf .ph{border-radius:50%;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ic) 42%,var(--card)),color-mix(in srgb,var(--ic) 16%,var(--card)));color:var(--brass-ink);box-shadow:0 0 0 1px var(--brass),inset 0 1px 0 var(--glanz)}
 .lauf .timer .track{height:11px}
+/* Feste Spalten: Alle Timer enden auf derselben Linie, auch ohne „Abbrechen“. */
+.laeufe:has(button) .lauf{display:grid;grid-template-columns:auto minmax(0,1fr) 7.3em}
+.lauf{min-height:44px}.liste .lauf button{width:100%;padding-inline:4px;justify-content:center}
+@media(max-width:520px){.laeufe:has(button) .lauf{grid-template-columns:auto minmax(0,1fr) 5.6em;gap:8px}.liste .lauf button{font-size:13px;padding:8px 0}#news::after{display:none}}
 .l-train .track i{--fuell:var(--kupfer)}.l-turnier .track i,.l-job .track i{--fuell:var(--gold)}.l-felder .track i{--fuell:var(--wald)}
 
 @media(prefers-reduced-motion:reduce){.timer .track i{animation:none}}
