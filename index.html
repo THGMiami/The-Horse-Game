@@ -1289,7 +1289,7 @@ function todos(){
 }
 // Alles, was gerade läuft, mit Countdown; Training und Anbau lassen sich abbrechen.
 function laufend(){
- const l=[],zeile=(bild,timer,stopp='')=>l.push(`<div class="lauf l-${bild}">${ico(bild)}${timer}${stopp}</div>`),stopp=(a,v)=>btn(a,v,'Abbrechen');
+ const l=[],zeile=(bild,timer,stopp='',symbol=bild)=>l.push(`<div class="lauf l-${bild}">${ico(symbol)}${timer}${stopp}</div>`),stopp=(a,v)=>btn(a,v,'Abbrechen');
  for(const h of S.horses){
   if(h.lernt&&sek(h.pause_bis))zeile('train',uhr(h.pause_bis,5,`${h.name} trainiert`),stopp('abbruch',h.id+'|'));
   if(sek(h.turnier_bis))zeile('turnier',uhr(h.turnier_bis,15,`${h.name} beim Turnier`));
@@ -1297,7 +1297,7 @@ function laufend(){
  for(const a of S.beritt.meine){const h=horse(a.horse_id);if(h)l.push(`<div class="lauf">${ico('train')}<div class="timer"><strong>${h.name}</strong>${berittStand(a)}</div></div>`)}
  for(const a of S.beritt.auftraege)if(a.bis&&sek(a.bis))zeile('train',uhr(a.bis,5,`Beritt: ${esc(a.pferd)}`));
  const j=S.job&&JOBS.find(x=>x[0]===S.job.id);
- if(j&&sek(S.job.bis))zeile('job',uhr(S.job.bis,j[3],j[1]));
+ if(j&&sek(S.job.bis))zeile('job',uhr(S.job.bis,j[3],j[1]),'',j[0]);
  for(const f of S.felder)if(f.frucht&&sek(f.bis))zeile('felder',uhr(f.bis,SAAT[f.frucht].min,`Feld ${f.nr}: ${f.frucht==='heu'?'Heu':'Äpfel'}`),stopp('fstopp',f.nr+'|'));
  for(const f of S.foaling){const m=horse(f.mare_id);if(m)l.push(`<div class="lauf">${ico('foal')}<div class="timer"><div class="row"><span>Fohlen von ${m.name}</span><strong>am ${dayDate(f.due_day)}</strong></div></div></div>`)}
  return `<div class="card liste" id="laufend"><div class="kopf">${ico('stunde')}<h3>Läuft gerade</h3></div>${l.length?`<div class="laeufe">${l.join('')}</div>`:'<div class="leer">Gerade läuft nichts.</div>'}</div>`;
