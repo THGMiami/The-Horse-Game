@@ -111,11 +111,11 @@ body{min-height:100vh;display:flex;flex-direction:column}.wrap{flex:1 0 auto}
 .class{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.class button{white-space:nowrap}
 #spot{position:fixed;z-index:11;pointer-events:none;border:3px solid #f2b705;border-radius:14px;transition:left .4s,top .4s,width .4s,height .4s,box-shadow .4s;animation:beat 1.3s ease-in-out infinite}
 #spot.dim{box-shadow:0 0 0 200vmax rgba(10,16,12,.45)}@keyframes beat{50%{border-color:#ffe08a;outline:4px solid rgba(242,183,5,.35)}}
-#coach{position:fixed;z-index:12;width:min(330px,calc(100vw - 24px));padding:14px 16px;border-radius:14px;background:var(--card);border:2px solid #f2b705;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:left .4s,top .4s;animation:pop .25s ease-out}#coach p{margin:6px 0 0}#coach .acts{margin-top:10px}#coach button{padding:5px 10px}#coach .neben{border:0;background:none;color:var(--mut);text-decoration:underline;padding:5px 4px;font-size:14px}#coach.klein{display:flex;align-items:center;gap:10px;width:auto;max-width:calc(100vw - 24px);padding:8px 12px}#coach .ok{margin:0}
+#coach{position:fixed;z-index:12;width:min(330px,calc(100vw - 24px));padding:14px 16px;border-radius:14px;background:var(--card);border:2px solid #f2b705;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:left .4s,top .4s;animation:pop .25s ease-out}#coach{cursor:grab;touch-action:none;user-select:none}#coach.zieht{cursor:grabbing;transition:none}#coach p{margin:6px 0 0}#coach .acts{margin-top:10px}#coach button{padding:5px 10px}#coach .neben{border:0;background:none;color:var(--mut);text-decoration:underline;padding:5px 4px;font-size:14px}#coach.klein{display:flex;align-items:center;gap:10px;width:auto;max-width:calc(100vw - 24px);padding:8px 12px}#coach .ok{margin:0}
 .kette{margin-top:14px}.kette h4{display:flex;align-items:center;gap:4px;margin:0 0 6px}.kette h4 .mut{margin-left:auto;font-weight:400;font-size:13px}
 .kette ol,.grid .goals ol.start{list-style:none;margin:0;padding:0;display:grid;gap:6px}.kette ol{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kette li,ol.start li{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 10px;border:2px dashed var(--line);border-radius:10px;font-size:14px;overflow-wrap:anywhere}
-ol.start li{flex-direction:row;align-items:center;gap:10px}ol.start li strong{flex:1}
+ol.start>li{align-items:stretch;gap:4px}ol.start>li>.row{justify-content:flex-start;gap:10px;flex-wrap:nowrap}ol.start>li>.row strong{flex:1}ol.start ul{margin:0}.grid .goals ol.start ul li{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:10px;border:0;padding:3px 0}
 .zeichen{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--line);font-size:13px;font-weight:700}
 .kette li.da,ol.start li.da{border:2px solid var(--ok);background:var(--oksoft);color:var(--ink)}li.da>.zeichen{background:var(--ok);border-color:var(--ok);color:var(--card)}
 .kette li.jetzt,ol.start li.jetzt{border:2px solid var(--acc)}li.zu{color:var(--mut)}li .stand{font-size:12px;color:var(--mut)}li.da .stand{color:inherit}
@@ -141,6 +141,11 @@ ol.start li{flex-direction:row;align-items:center;gap:10px}ol.start li strong{fl
 @keyframes zeig{0%,49.9%{opacity:0}50%,100%{opacity:1}}@keyframes weg{0%,49.9%{opacity:1}50%,100%{opacity:0}}
 .kopfhilfe{display:flex;align-items:center;gap:12px}.frage{width:34px;height:34px;padding:0;border-radius:50%;font-weight:700;font-size:18px;border:2px solid var(--cta)}.hilfe{padding-left:20px}.hilfe li{margin:8px 0}
 .wahl{display:inline-flex;gap:4px}.wahl [aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:var(--on)}.einst>.row{margin-top:12px}.einst input{margin-bottom:8px}
+.leer-energie{position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 32px);padding:20px 30px;border-radius:18px;background:var(--card);border:3px solid #e8b53a;box-shadow:0 12px 40px rgba(0,0,0,.4);font-size:18px;animation:hopp .45s ease-out,weg-aus .4s ease-in 2.2s forwards}
+.leer-energie .blitz{width:38px;height:56px;background:#e8b53a;clip-path:polygon(60% 0,0 58%,42% 58%,30% 100%,100% 38%,56% 38%);animation:laden .7s ease-in-out 3}
+.blitze.ruettelt{animation:ruettel .5s ease-in-out 2}
+@keyframes hopp{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}60%{transform:translate(-50%,-50%) scale(1.1);opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes weg-aus{to{opacity:0;transform:translate(-50%,-70%)}}@keyframes ruettel{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .gewinn{text-align:center}.gewinn .item,.gewinn .ph{display:flex;width:96px;height:96px;margin:0 auto;animation:pop .5s ease-out}.gewinn .ph svg{width:60px;height:60px}.gewinn .item{display:block}.gewinn .acts{justify-content:center}
 .start-stufe{display:flex;flex-direction:column;align-items:center;text-align:center}.start-stufe>.item{width:64px;height:64px;object-fit:contain}
 .leiter{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
@@ -515,11 +520,19 @@ function goalBox(){
    return `<li class="${zust}"><span class="zeichen" aria-hidden="true">${zust==='da'?'✓':i+1}</span><strong>${t}</strong><span>${money(n)}</span><span class="stand">${zust==='da'?'Erreicht':zust==='jetzt'?`Noch offen: ${v} von ${ziel}`:'Noch offen'}</span>${zust==='jetzt'?`<span class="track"><i style="width:${v/ziel*100}%"></i></span>`:''}</li>`}).join('')}</ol></div>`};
  return `<div class="card goals" id="goals"><div class="kopf">${ico('win')}<h3>Erfolge</h3></div>${bonusOpen()?`<div class="row"><span>${ico('tour')}Rundgang geschafft</span>${bonusBtn()}</div>`:''}${CHAINS.map(chain).join('')}</div>`;
 }
-// Die ersten 7 Tage: ein Schritt pro Tag, am Ende der Wunschpferd-Token. Reihenfolge wie in der Datenbankfunktion zaehle.
-const START=[['Füttere dein Pferd',1,'mist'],['Miste eine Box aus',1,'mist'],['Erledige 2 Jobs',2,'job'],['Trainiere 2 Mal',2,'train'],['Starte bei einem Turnier',1,'turnier'],['Gib deinem Pferd einen Apfel',1,'foal'],['Säe ein Feld an',1,'felder']];
-const startBox=()=>{const{stufe,n,tag}=S.start,heute=tag===S.day;
- return `<div class="card goals" id="daily"><div class="kopf">${ico('days')}<h3>Deine ersten 7 Tage</h3></div><ol class="start">${START.map(([t,ziel],i)=>{const zust=i<stufe?'da':i===stufe&&!heute?'jetzt':'zu';
-  return `<li class="${zust}"><span class="zeichen" aria-hidden="true">${zust==='da'?'✓':i+1}</span><strong>${t}</strong><span class="stand">${zust==='da'?'Erledigt':zust==='jetzt'?(ziel>1?`${n} von ${ziel}`:'Heute'):i===stufe?'Ab morgen':'Noch offen'}</span></li>`}).join('')}</ol><div class="row"><span>${ico('token')}Belohnung: Wunschpferd-Token</span><span class="mut">${stufe} von 7</span></div></div>`};
+// Die ersten 7 Tage: je Tag mehrere Aufgaben, der nächste Tag öffnet erst am Folgetag. Gleiche Liste wie in der Datenbankfunktion start_pruefe.
+const START=[
+ [['feed','Füttere dein Pferd',1,'mist'],['groom','Putze dein Pferd',1,'horse'],['muck','Miste eine Box aus',1,'mist']],
+ [['job','Erledige 2 Jobs',2,'job'],['train','Trainiere 2 Mal',2,'train']],
+ [['turnier','Starte bei einem Turnier',1,'turnier'],['apple','Gib deinem Pferd einen Apfel',1,'foal'],['train','Trainiere 2 Mal',2,'train']],
+ [['feld','Säe ein Feld an',1,'felder'],['job','Erledige 3 Jobs',3,'job']],
+ [['tage','Melde dich an 5 Tagen an',5,'days'],['ernte','Ernte ein Feld',1,'felder'],['turnier','Starte bei einem Turnier',1,'turnier']],
+ [['job','Erledige 4 Jobs',4,'job'],['train','Trainiere 3 Mal',3,'train'],['turnier','Starte bei einem Turnier',1,'turnier']],
+ [['tage','Melde dich an 7 Tagen an',7,'days'],['stall','Baue deinen eigenen Stall',1,'stable']]];
+const startStand=k=>k==='tage'?S.start.tage:k==='ernte'?S.ernten:k==='stall'?S.boxes:S.start.zahl[k]||0;
+const startBox=()=>{const{stufe,tag}=S.start,heute=tag===S.day;
+ return `<div class="card goals" id="daily"><div class="kopf">${ico('days')}<h3>Deine ersten 7 Tage</h3></div><ol class="start">${START.map((liste,i)=>{const zust=i<stufe?'da':i===stufe&&!heute?'jetzt':'zu';
+  return `<li class="${zust}"><div class="row"><span class="zeichen" aria-hidden="true">${zust==='da'?'✓':i+1}</span><strong>Tag ${i+1}</strong><span class="stand">${zust==='da'?'Erledigt':zust==='jetzt'?'Offen':i===stufe?'Ab morgen':'Gesperrt'}</span></div>${zust==='jetzt'?`<ul>${liste.map(([k,t,n,sym])=>{const v=Math.min(n,startStand(k));return `<li class="${v>=n?'done':''}"><span>${ico(sym)}${v>=n?'✓ ':''}${t}</span><span>${v} von ${n}</span></li>`}).join('')}</ul>`:''}</li>`}).join('')}</ol><div class="row"><span>${ico('token')}Belohnung: Wunschpferd-Token</span><span class="mut">${stufe} von 7</span></div></div>`};
 // Tägliche Aufgaben: jeden Spieltag zwei aus dieser Liste. Belohnungen (Gegenstände) folgen später.
 const DAILY=[['train','Trainiere 2 Mal',2],['job','Erledige 2 Jobs',2],['turnier','Starte bei einem Turnier',1]];
 const dailyBox=()=>`<div class="card goals" id="daily"><div class="kopf">${ico('days')}<h3>Tägliche Aufgaben</h3></div><ul>${[0,1].map(i=>DAILY[(S.day+i)%DAILY.length]).map(([k,t,n])=>{const v=Math.min(n,S.daily[k]);return `<li class="${v===n?'done':''}"><span>${ico(k)}${v===n?'✓ ':''}${t}</span><span>${v} von ${n}</span></li>`}).join('')}</ul></div>`;
@@ -570,25 +583,23 @@ const againKey=()=>'rundgang-nochmal:'+user.id,replay=()=>{try{return !!localSto
 let lastKind='',memTour=-1,lastStep=-1,lastTarget=null,visited=-1;
 const setTour=n=>{memTour=n;try{n<0?localStorage.removeItem(tourKey()):localStorage.setItem(tourKey(),n)}catch(e){}};
 const rookieOnly=()=>!!(TOUR[tourAt()]||{}).rookie;
-// „Verkleinern“ lässt nur eine Leiste stehen; „Später“ blendet den Rundgang bis zum nächsten Besuch aus.
-let klein=-1,erledigt=null,erledigtUhr;
-const pauseKey=()=>'rundgang-pause:'+user.id,tourPause=()=>{try{return tourAt()>=0&&!!sessionStorage.getItem(pauseKey())}catch(e){return false}};
-const setPause=an=>{try{an?sessionStorage.setItem(pauseKey(),1):sessionStorage.removeItem(pauseKey())}catch(e){}};
-function tourCheck(action){let i=tourAt();if(i<0||!S||!S.horses.length||tourPause())return;const von=i;while(i<TOUR.length-1&&TOUR[i].done&&TOUR[i].done(action)){i++;action=null}
+// „Verkleinern“ lässt nur eine Leiste stehen. Der Spieler kann die Karte auch frei verschieben (gezogen).
+let klein=-1,erledigt=null,erledigtUhr,gezogen=null;
+function tourCheck(action){let i=tourAt();if(i<0||!S||!S.horses.length)return;const von=i;while(i<TOUR.length-1&&TOUR[i].done&&TOUR[i].done(action)){i++;action=null}
  // Wurde der gezeigte Schritt gerade geschafft, steht kurz „Erledigt“ da.
  if(i>von&&lastStep===von){erledigt={t:TOUR[von].t,bis:Date.now()+1500};clearTimeout(erledigtUhr);erledigtUhr=setTimeout(()=>{erledigt=null;if(S)tour()},1500)}setTour(i)}
 function tour(){
  // Ein Schritt, der beim Erscheinen schon erledigt ist, wird übersprungen.
  if(user&&S&&S.name&&S.tut&&S.horses.length&&!erledigt&&lastStep!==tourAt())tourCheck(null);
  const i=user&&S&&S.name&&S.tut&&S.horses.length?tourAt():-1,c=$('coach'),o=$('spot');
- if(i<0||i>=TOUR.length||$('pop').open||tourPause()){c.hidden=o.hidden=true;lastStep=-1;place();return}
+ if(i<0||i>=TOUR.length||$('pop').open){c.hidden=o.hidden=true;lastStep=-1;place();return}
  if(erledigt){o.hidden=true;lastTarget=null;lastKind='';c.hidden=false;c.classList.remove('klein');c.innerHTML=`<p class="ok">✓ Erledigt</p><h3>${erledigt.t}</h3>`;lastStep=i-1;place();return}
  const k=TOUR[i],sel_=k.at(),el=sel_&&q(sel_);
  // Spricht ein Schritt eine Seite an, erscheint „Weiter“ erst, wenn man sie selbst geöffnet hat.
  if(k.go&&view===k.go)visited=i;
  const stuck=!!(k.done&&k.stuck&&k.stuck()),ready=!k.go||visited===i,mini=klein===i,kind=i+':'+stuck+':'+ready+':'+mini+':'+(visited===i);
  const nr=`<span class="mut">Rundgang · ${i+1} von ${TOUR.length}</span>`,neben=(a,t)=>`<button type="button" class="neben" data-a="${a}" data-v="">${t}</button>`;
- if(lastStep!==i||lastKind!==kind){lastKind=kind;c.classList.toggle('klein',mini);c.innerHTML=mini?`${nr}<strong>${k.t}</strong>${btn('tourgross','','Zeigen')}`:`${nr}<h3>${k.t}</h3><p>${k.n&&visited===i?k.n:k.x}</p><div class="acts">${i===TOUR.length-1?(ready?btn('tourdone','','Fertig',0,1):''):ready&&(!k.done||stuck)?btn('tournext','','Weiter',0,1):''}${neben('tourklein','Verkleinern')}${i===TOUR.length-1?'':neben('tourspaeter','Später fortsetzen')}${replay()?neben('tourend','Beenden'):''}</div>`}
+ if(lastStep!==i||lastKind!==kind){lastKind=kind;c.classList.toggle('klein',mini);c.innerHTML=mini?`${nr}<strong>${k.t}</strong>${btn('tourgross','','Zeigen')}`:`${nr}<h3>${k.t}</h3><p>${k.n&&visited===i?k.n:k.x}</p><div class="acts">${i===TOUR.length-1?(ready?btn('tourdone','','Fertig',0,1):''):ready&&(!k.done||stuck)?btn('tournext','','Weiter',0,1):''}${neben('tourklein','Verkleinern')}${replay()?neben('tourend','Beenden'):''}</div>`}
  c.hidden=false;
  const move=el&&!mini&&(lastStep!==i||lastTarget!==sel_);
  lastStep=i;lastTarget=sel_;place();
@@ -615,7 +626,9 @@ function place(){
  if(c.hidden){clearToasts();return}
  const el=lastTarget&&q(lastTarget),w=c.offsetWidth,h=c.offsetHeight,W=document.documentElement.clientWidth,H=innerHeight,fit=(v,max)=>Math.max(12,Math.min(v,max-12));
  o.hidden=!el;if(TOUR[lastStep])o.classList.toggle('dim',!TOUR[lastStep].done&&!(TOUR[lastStep].go&&visited===lastStep));
- const park=()=>{c.style.left=(W-w)/2+'px';c.style.top=(W<700||klein===lastStep?H-h-12:fit((H-h)/2,H-h))+'px';clearToasts()};
+ // Vom Spieler verschoben: Dort bleibt die Karte, nur innerhalb des Fensters.
+ const fest=()=>{c.style.left=fit(gezogen.x,W-w)+'px';c.style.top=fit(gezogen.y,H-h)+'px';clearToasts()};
+ const park=()=>{if(gezogen)return fest();c.style.left=(W-w)/2+'px';c.style.top=(W<700||klein===lastStep?H-h-12:fit((H-h)/2,H-h))+'px';clearToasts()};
  if(klein===lastStep){o.hidden=true;park();return}
  if(!el||W<700)park();
  if(!el)return;
@@ -627,8 +640,15 @@ function place(){
  // Ziele aus der Kopfzeile: die Karte kommt unter das Menü.
  const n=$('nav').getBoundingClientRect();let x=r.left,y=r.bottom<=n.top?n.bottom+12:r.bottom+16;
  if(y+h>H-12){if(r.top-h-16>12)y=r.top-h-16;else{y=r.top;x=r.right+w+16<W?r.right+16:r.left-w-16}}
+ if(gezogen)return fest();
  c.style.left=fit(x,W-w)+'px';c.style.top=fit(y,H-h)+'px';clearToasts();
 }
+$('coach').addEventListener('pointerdown',e=>{
+ if(e.button||e.target.closest('button'))return;const c=$('coach'),r=c.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;
+ e.preventDefault();c.setPointerCapture(e.pointerId);c.classList.add('zieht');
+ const zieh=m=>{gezogen={x:m.clientX-dx,y:m.clientY-dy};place()},los=()=>{c.classList.remove('zieht');c.removeEventListener('pointermove',zieh);c.removeEventListener('pointerup',los);c.removeEventListener('pointercancel',los)};
+ c.addEventListener('pointermove',zieh);c.addEventListener('pointerup',los);c.addEventListener('pointercancel',los);
+});
 addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
 $('pop').addEventListener('close',()=>{if(S)tour()});
 const SPAN={1:'Heute',7:'7 Tage',30:'30 Tage'};
@@ -701,9 +721,9 @@ function profile(){return `<h2>${S.name}</h2><div class="card">${S.admin?'<p cla
 const wahl=(a,liste,an)=>`<span class="wahl">${liste.map(([v,t])=>`<button type="button" data-a="${a}" data-v="${v}" aria-pressed="${v===an}">${t}</button>`).join('')}</span>`;
 function settings(){
  const zeile=(t,x)=>`<div class="row"><span>${t}</span>${x}</div>`;
- return `<h2>Einstellungen</h2><div class="grid two"><div class="card einst"><h3>Aussehen</h3>${zeile('Farbe',wahl('farbe',[['blau','Blau'],['gruen','Grün']],gruen()?'gruen':'blau'))}${zeile('Design',wahl('design',[['dunkel','Dunkel'],['hell','Hell']],dark()?'dunkel':'hell'))}</div><div class="card einst"><h3>Spiel</h3>${zeile('Benachrichtigungen',!('Notification' in window)?'<span class="mut">Dein Browser kann das nicht</span>':btn('melden','',notifyOn()?'Ausschalten':'Einschalten'))}${tourPause()?zeile('Rundgang',btn('tourweiter','','Fortsetzen',0,1)):zeile('Rundgang',btn('showtut','','Ansehen'))}</div><form class="card einst" id="pwchange"><h3>Passwort ändern</h3>${field('pwalt','password','Bisheriges Passwort','current-password')}${field('pw','password','Neues Passwort (mind. 6 Zeichen)','new-password','minlength="6"')}${field('pw2','password','Neues Passwort wiederholen','new-password','minlength="6"')}<p id="match" role="status"></p><p class="err" id="pwerr" role="alert"></p><div class="acts"><button class="p">Speichern</button></div></form><div class="card einst"><h3>Konto</h3>${zeile('Angemeldet als',`<strong>${esc(user.email||S.name)}</strong>`)}<div class="acts">${btn('logout','','Abmelden')}${btn('wipe','','Konto zurücksetzen')}</div></div></div>`}
+ return `<h2>Einstellungen</h2><div class="grid two"><div class="card einst"><h3>Aussehen</h3>${zeile('Farbe',wahl('farbe',[['blau','Blau'],['gruen','Grün']],gruen()?'gruen':'blau'))}${zeile('Design',wahl('design',[['dunkel','Dunkel'],['hell','Hell']],dark()?'dunkel':'hell'))}</div><div class="card einst"><h3>Spiel</h3>${zeile('Benachrichtigungen',!('Notification' in window)?'<span class="mut">Dein Browser kann das nicht</span>':btn('melden','',notifyOn()?'Ausschalten':'Einschalten'))}${zeile('Rundgang',btn('showtut','','Ansehen'))}</div><form class="card einst" id="pwchange"><h3>Passwort ändern</h3>${field('pwalt','password','Bisheriges Passwort','current-password')}${field('pw','password','Neues Passwort (mind. 6 Zeichen)','new-password','minlength="6"')}${field('pw2','password','Neues Passwort wiederholen','new-password','minlength="6"')}<p id="match" role="status"></p><p class="err" id="pwerr" role="alert"></p><div class="acts"><button class="p">Speichern</button></div></form><div class="card einst"><h3>Konto</h3>${zeile('Angemeldet als',`<strong>${esc(user.email||S.name)}</strong>`)}<div class="acts">${btn('logout','','Abmelden')}${btn('wipe','','Konto zurücksetzen')}</div></div></div>`}
 function wipePop(n){
- popup(n===1?`<h2>Konto wirklich zurücksetzen?</h2><p>Gelöscht werden alle Pferde, das Lager, das Kassenbuch und die Turnierergebnisse. Du beginnst wieder mit 500 Taler und wählst eine neue Stute.</p><p>Name, Freunde und Nachrichten bleiben. Von anderen Spielern kannst du erst ab dem vierten Tag wieder kaufen.</p><div class="acts">${btn('wipe2','','Weiter')}<button type="button" data-close>Abbrechen</button></div>`
+ popup(n===1?`<h2>Konto wirklich zurücksetzen?</h2><p>Gelöscht werden alle Pferde, das Lager, das Kassenbuch, die Turnierergebnisse und dein Stand bei Aufgaben und Events. Du beginnst wieder mit 500 Taler und wählst eine neue Stute.</p><p>Name, Freunde und Nachrichten bleiben. Von anderen Spielern kannst du erst ab dem vierten Tag wieder kaufen.</p><div class="acts">${btn('wipe2','','Weiter')}<button type="button" data-close>Abbrechen</button></div>`
  :`<h2>Letzte Bestätigung</h2><form id="wipe"><label class="mut" for="wipepw">Dein Passwort</label><input id="wipepw" type="password" autocomplete="current-password" required><p class="err" id="wipeerr" role="alert"></p><div class="acts"><button class="p">Endgültig zurücksetzen</button><button type="button" data-close>Abbrechen</button></div></form>`);
 }
 const NAME=`<form class="auth card" id="name"><h2>Wähle deinen Namen</h2><input id="uname" placeholder="Nutzername" minlength="3" maxlength="20" required><p class="mut">Andere Spieler sehen ihn. Er lässt sich später nicht ändern.</p><div class="acts"><button class="p">Speichern</button></div></form>`;
@@ -718,7 +738,7 @@ function library(){
  const list=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
  const T=[
  ['Tage und Zeit',`<p>Ein echter Tag ist ein Monat im Spiel, zwölf Tage sind also ein Jahr. Um 0 Uhr deutscher Zeit beginnt der nächste Tag. Dann passiert Folgendes:</p>${list(['Hunger und Pflege stehen wieder auf 40, die Energie auf 100.','Die Laune sinkt, wenn du dein Pferd am Vortag nicht versorgt hast.','Alle Pferde werden einen Monat älter, und Fohlen werden geboren.'])}`],
- ['Aufgaben und Erfolge',`<p><b>Deine ersten 7 Tage:</b> Als neuer Spieler bekommst du unter Aufgaben eine Kette aus 7 Schritten, höchstens einen pro Spieltag. Verpasst du einen Tag, geht nichts verloren. Nach dem letzten Schritt liegt ein <b>Wunschpferd-Token</b> in deinem Lager.</p><p><b>Wunschpferd:</b> Im Lager wählst du Rasse, Farbe, Geschlecht und Name. Das Pferd ist 3 Jahre alt, hat die Anlage seiner Rasse und braucht eine freie Box.</p><p><b>Tägliche Aufgaben:</b> Nach der Start-Kette stehen jeden Spieltag zwei Aufgaben bereit. Als Belohnung kommen später Gegenstände.</p><p><b>Erfolge:</b> Sie bauen in Ketten aufeinander auf und zahlen einmal, sobald du eine Stufe erreichst:</p>${list(CHAINS.map(([n,,,l])=>`<b>${n}:</b> ${l.map(x=>`${x[1]} (${money(x[3])})`).join(', ')}`))}`],
+ ['Aufgaben und Erfolge',`<p><b>Deine ersten 7 Tage:</b> Als neuer Spieler und nach einem Neustart bekommst du unter Aufgaben 7 Tage mit je eigenen Aufgaben. Der nächste Tag schaltet erst am Folgetag nach dem vorigen frei, und nur dann zählen seine Aufgaben. Verpasst du einen Tag, geht nichts verloren. Nach dem letzten Tag liegt ein <b>Wunschpferd-Token</b> in deinem Lager.</p><p><b>Wunschpferd:</b> Im Lager wählst du Rasse, Farbe, Geschlecht und Name. Das Pferd ist 3 Jahre alt, hat die Anlage seiner Rasse und braucht eine freie Box.</p><p><b>Tägliche Aufgaben:</b> Nach der Start-Kette stehen jeden Spieltag zwei Aufgaben bereit. Als Belohnung kommen später Gegenstände.</p><p><b>Erfolge:</b> Sie bauen in Ketten aufeinander auf und zahlen einmal, sobald du eine Stufe erreichst:</p>${list(CHAINS.map(([n,,,l])=>`<b>${n}:</b> ${l.map(x=>`${x[1]} (${money(x[3])})`).join(', ')}`))}`],
  ['Memory-Event',`<p>Läuft ein Event, steht es mit der restlichen Zeit oben in der Kopfzeile. Das Memory-Event dauert 21 Tage und hat 20 Stufen: Stufe 1 ist 3×3 groß, Stufe 20 ist 8×8. Bei ungeraden Feldern liegt in der Mitte eine Freikarte.</p>${list(['Nur ein falsches Paar kostet 1 Event-Energie. Richtige Paare sind kostenlos.','Du hast höchstens 5 Energie, alle 30 Minuten kommt eine dazu.','Ohne Energie bleibt die Stufe liegen. Du spielst später an derselben Stelle weiter.','Jede Stufe zahlt einmal Gegenstände ins Lager, Stufe 20 einen Wunschpferd-Token.'])}`],
  ['Benachrichtigungen',`<p>Unter Einstellungen (Zahnrad oben rechts) schaltest du Benachrichtigungen ein. Dein Browser meldet sich dann, wenn Training, Turnier, Job oder Ernte fertig sind oder ein Fohlen da ist. Das geht, solange die Seite geöffnet ist, auch in einem anderen Tab. Manche Handy-Browser zeigen keine Benachrichtigungen.</p>`],
  ['Felder',`<p>Unter Mein Hof findest du die Felder. Bis zu 4 kannst du kaufen, für ${FELDPREIS.map(money).join(', ')}.</p>${list(Object.values(SAAT).map(a=>`<b>${a.name}:</b> Die Saat kostet ${money(a.kosten)}, nach ${a.min/60} Stunden erntest du ${a.menge}× ${a.name==='Heu'?'Heu':'Apfel'}.`))}<p>Die Ernte liegt in deinem Lager.</p>`],
@@ -800,7 +820,7 @@ const motiv=n=>{const m=MOTIVE[n-1];return !n?ico('token'):m[0]==='img'?`<img sr
 let zug=null,dreh=null,zu=null; // zug: aufgedecktes Paar, das noch zu sehen ist; dreh/zu: Karten, die sich gerade wenden
 const WENDE=650,pause=ms=>new Promise(r=>setTimeout(r,ms));
 function memoryBoard(g){
- const lauf=t=>`style="--d:-${Date.now()-t}ms"`,sperre=zug||zu||S.event.energie<1;
+ const lauf=t=>`style="--d:-${Date.now()-t}ms"`,sperre=zug||zu;
  return `<div class="memory" style="--sp:${g.breite}">${g.karten.map((v,i)=>{const n=i+1,w=zug&&(zug.a===n?zug.bild_a:zug.b===n?zug.bild_b:null),m=v??w;
   if(zu&&(zu.a===n||zu.b===n))return `<span class="karte auf zurueck" ${lauf(zu.seit)}>${motiv(zu.a===n?zu.bild_a:zu.bild_b)}</span>`;
   if(m===null||m===undefined)return `<button type="button" class="karte" data-a="flip" data-v="${n}" ${sperre?'disabled':''} aria-label="Karte ${n}, verdeckt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO.horse}</svg></button>`;
@@ -829,6 +849,14 @@ async function flip(pos){
   zug=data.zweite;S.event={...data,stufe:vorher.stufe,spiel:vorher.spiel};render();await pause(WENDE+500);
   zug=null;dreh=null;S.event=data;await load(true);if(S)gewonnen(data);
  }else S.event=data;
+}
+// Klick auf eine Karte ohne Energie: Meldung in der Mitte, die Blitze wackeln.
+function leer(){
+ document.querySelector('.leer-energie')?.remove();
+ const m=document.createElement('div');m.className='leer-energie';m.setAttribute('role','alert');
+ m.innerHTML=`<span class="blitz" aria-hidden="true"></span><strong>Keine Energie mehr!</strong>${S.event.naechste?`<span>Die nächste kommt in ${zeit(sek(S.event.naechste))}.</span>`:''}`;
+ document.body.append(m);m.addEventListener('click',()=>m.remove());setTimeout(()=>m.remove(),2600);
+ setTimeout(()=>q('.blitze')?.classList.add('ruettelt'),30);
 }
 function gewonnen({stufe,lohn}){
  popup(`<div class="gewinn">${lohnBild(EVENTLOHN[stufe-1])}<h2>Stufe ${stufe} geschafft</h2><p>${esc(lohn)} liegt in deinem Lager.</p><div class="acts">${stufe<STUFEN?btn('estart','','Nächstes Level',0,1):''}</div></div>`);
@@ -968,7 +996,7 @@ async function load(synced){
  const r=await Promise.all([db.from('profiles').select('*').single(),db.from('horses').select('*').order('id'),db.from('catalog').select('*').order('id'),loadUsers(),db.from('items').select('*').order('id'),db.from('inventory').select('*').order('item'),db.from('studs').select('*').order('id'),db.from('foaling').select('*').order('mare_id'),db.from('results').select('*').order('id',{ascending:false}).limit(100),db.from('breeds').select('*').order('name'),db.from('disciplines').select('*').order('pos'),db.rpc('class_levels'),db.rpc('dealer'),db.rpc('market'),db.rpc('mailbox'),db.from('goals').select('*').order('id'),db.rpc('beteiligungen'),db.rpc('schecken'),db.from('transactions').select('*').order('id',{ascending:false}).limit(60),db.from('ereignisse').select('*').order('id',{ascending:false}).limit(30),db.rpc('deckstation'),db.from('felder').select('*').order('nr'),db.rpc('event_stand')]);
  const fail=r.find(x=>x&&x.error);if(fail){S=null;bad=true;msg='Laden fehlgeschlagen: '+fail.error.message;return}
  if(view==='kasse')await loadLog();
- S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,items:r[4].data,inv:Object.fromEntries(r[5].data.map(x=>[x.item,x.quantity])),boxes:r[0].data.boxes,started:r[0].data.started_day,studs:r[6].data,foaling:r[7].data,results:r[8].data,breeds:r[9].data,disciplines:r[10].data,levels:r[11].data,dealer:r[12].data,market:r[13].data,mail:r[14].data,goals:r[15].data,offers:r[16].data,pay:r[18].data,events:r[19].data,deck:r[20].data,felder:r[21].data,event:r[22].data,ernten:r[0].data.ernten,wins:r[0].data.wins,foals:r[0].data.foals,start:{stufe:r[0].data.start_stufe,n:r[0].data.start_n,tag:r[0].data.start_tag},tut:r[0].data.tutorial_done,daily:(p=>p.aufgaben_tag===p.game_day?{train:p.n_train,job:p.n_job,turnier:p.n_turnier}:{train:0,job:0,turnier:0})(r[0].data),job:r[0].data.job?{id:r[0].data.job,horse:r[0].data.job_horse,bis:r[0].data.job_bis}:null};
+ S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,items:r[4].data,inv:Object.fromEntries(r[5].data.map(x=>[x.item,x.quantity])),boxes:r[0].data.boxes,started:r[0].data.started_day,studs:r[6].data,foaling:r[7].data,results:r[8].data,breeds:r[9].data,disciplines:r[10].data,levels:r[11].data,dealer:r[12].data,market:r[13].data,mail:r[14].data,goals:r[15].data,offers:r[16].data,pay:r[18].data,events:r[19].data,deck:r[20].data,felder:r[21].data,event:r[22].data,ernten:r[0].data.ernten,wins:r[0].data.wins,foals:r[0].data.foals,start:{stufe:r[0].data.start_stufe,zahl:r[0].data.start_zahl||{},tage:r[0].data.start_tage||1,tag:r[0].data.start_tag},tut:r[0].data.tutorial_done,daily:(p=>p.aufgaben_tag===p.game_day?{train:p.n_train,job:p.n_job,turnier:p.n_turnier}:{train:0,job:0,turnier:0})(r[0].data),job:r[0].data.job?{id:r[0].data.job,horse:r[0].data.job_horse,bis:r[0].data.job_bis}:null};
  schecken(r[17].data);
  if(S.name)listen();
 }
@@ -1045,7 +1073,7 @@ const local={async top(v){if(tourAt()>=0&&matchMedia('(hover:hover)').matches){$
  async closereport(id){const{data,error}=await db.rpc('close_report',{report:+id});await loadReports();await loadMail();say(error,data)},
  step(v){const l=inOrder(),h=horse(sel),i=l.findIndex(x=>x.id===(h.at_foot?h.mother_id:h.id));sel=l[(i+(v==='next'?1:l.length-1))%l.length].id;edit=null;showDisc=null;gearTab=null},disc(v){showDisc=v;setTimeout(()=>{const b=q('#turniere [data-a=show]');if(b){b.style.scrollMarginBottom=($('coach').hidden?16:$('coach').offsetHeight+24)+'px';b.scrollIntoView({block:'nearest',behavior:'smooth'})}},60)},angebot(v){const o=offerOf(v),h=offerHorse(o);popup(`<div class="angebot">${head(h)}</div><p class="mut">Gehört ${o.besitzer}. ${money(LOHN[o.art])} am Tag.</p>${genes(h)}<div class="acts">${takeBtn(o)}</div>`)},gear(v){gearTab=v},async togear(){view='markt';shopTab='markt';look=null;sel=null;stud=null;trail=[];await loadMarket()},pickbreed(v){pick.breed=v},pickcoat(v){pick.coat=v},
  player(n){view='spieler';sel=null;stud=null;trail=[];player=n},async talk(n){view='post';talk=n||null;text='';await openTalk()},
- befriend(n){return social('befriend',n)},unfriend(n){return social('unfriend',n)},tournext(){setTour(tourAt()+1)},tourklein(){klein=tourAt()},tourgross(){klein=-1},tourspaeter(){setPause(true);toast('Der Rundgang wartet. Du findest ihn unter Einstellungen.')},tourend(){setTour(-1)},tourdone(){setTour(-1);try{localStorage.setItem(bonusKey(),1)}catch(e){}if(bonusOpen())bonusPop()},showtut(){try{localStorage.setItem(againKey(),1)}catch(e){}setPause(false);klein=-1;setTour(0);view='stall';sel=null;stud=null;look=null;trail=[]},
+ befriend(n){return social('befriend',n)},unfriend(n){return social('unfriend',n)},tournext(){setTour(tourAt()+1)},tourklein(){klein=tourAt()},tourgross(){klein=-1},tourend(){setTour(-1)},tourdone(){setTour(-1);try{localStorage.setItem(bonusKey(),1)}catch(e){}if(bonusOpen())bonusPop()},showtut(){if(tourAt()<0)try{localStorage.setItem(againKey(),1)}catch(e){}klein=-1;gezogen=null;setTour(0);view='stall';sel=null;stud=null;look=null;trail=[]},
  async nextday(){const{data,error}=await db.rpc('next_day');await load(true);say(error,data)},
  edit(id){edit=+id;draft=horse(id).name},noedit(){edit=null},
  async dice(id){const h=horse(id);if(!names){const{data,error}=await db.from('horse_names').select('*').order('name');if(error){msg=error.message;return}names=data}
@@ -1053,8 +1081,8 @@ const local={async top(v){if(tourAt()>=0&&matchMedia('(hover:hover)').matches){$
  async event(){view='event';look=null;sel=null;stud=null;trail=[];await load(true)},
  async aevent(v){const{data,error}=await db.rpc('admin_event',{was:v});await load(true);if(S)say(error,data)},
  async estart(){$('pop').close();dreh=null;const{data,error}=await db.rpc('event_start');if(error){say(error);await load(true)}else S.event=data},
- async flip(v){await flip(+v)},
- tree(id){tree(id)},wunsch(){wishPop()},melden:toggleNotify,wetter(){toast(wetterArt().text)},hilfe(){popup(HILFE)},farbe(v){setFarbe(v)},design(v){setTheme(v==='dunkel')},tourweiter(){setPause(false);view='stall';sel=null;stud=null;look=null;trail=[]},
+ async flip(v){if(S.event.energie<1&&!(S.event.naechste&&!sek(S.event.naechste)))leer();else await flip(+v)},
+ tree(id){tree(id)},wunsch(){wishPop()},melden:toggleNotify,wetter(){toast(wetterArt().text)},hilfe(){popup(HILFE)},farbe(v){setFarbe(v)},design(v){setTheme(v==='dunkel')},
  async fkauf(v){await feldTu('kaufen',v.split('|')[1])},async fsaat(v){const[nr,k]=v.split('|');await feldTu('saeen',nr,k)},async fernte(v){await feldTu('ernten',v.split('|')[0])},result(id){resultPop(S.results.find(r=>r.id==id))},
  async go(v){view=v;look=null;sel=null;stud=null;trail=[];edit=null;player=null;talk=undefined;text='';if(v==='post')document.querySelectorAll('.toast.post').forEach(t=>t.remove());if(v==='markt')await loadMarket();if(v==='kasse')await loadLog();if(v==='admin')await loadReports();if(v==='post')await loadMail();if(v==='spieler'||v==='post'||v==='rang'){await db.rpc('ping',{online:true});await loadUsers()}},open(id){visit(+id,null)},stud(id){visit(null,+id)},trail(){[sel,stud]=trail.pop();edit=null},wipe(){wipePop(1)},wipe2(){wipePop(2)},retry:load,
  async logout(){$('coach').hidden=$('spot').hidden=true;lastStep=-1;place();await db.rpc('ping',{online:false});if(chan&&chan!==true)db.removeChannel(chan);chan=null;live=false;$('toasts').innerHTML='';document.title='The Horse Game';await db.auth.signOut();try{sessionStorage.removeItem('ort')}catch(e){}user=null;S=null;view='start';sel=null;stud=null;trail=[]}};
@@ -1080,9 +1108,11 @@ function confirmPop(a,v){
  const[t,l,ok]=question(a,v);
  popup(`<h2>${t}</h2>${l.map(x=>`<p>${x}</p>`).join('')}<div class="acts"><button type="button" class="p" data-a="${a}" data-v="${v}" data-ok="1">${ok}</button><button type="button" data-close>Abbrechen</button></div>`);
 }
+// Neues Spiel: Der Rundgang beginnt von vorn, ohne Abbrechen und ohne offenen Bonus vom letzten Mal.
+function tourNeu(){try{localStorage.removeItem(againKey());localStorage.removeItem(bonusKey())}catch(e){}klein=-1;gezogen=null;lastStep=-1;setTour(0)}
 // Bonus am Ende des Rundgangs: erscheint als Popup, bleibt bis zum Abholen auch bei den Zielen.
 const bonusKey=()=>'bonus:'+user.id;
-const bonusOpen=()=>{try{return !!localStorage.getItem(bonusKey())&&!S.goals.some(g=>g.goal==='tour')}catch(e){return false}};
+const bonusOpen=()=>{try{return tourAt()<0&&!!localStorage.getItem(bonusKey())&&!S.goals.some(g=>g.goal==='tour')}catch(e){return false}};
 const bonusBtn=()=>`<button type="button" class="p" data-a="tourbonus" data-v="" data-ok="1">Abholen</button>`;
 function bonusPop(){popup(`<div class="bonus"><img src="muenze.png" alt=""><h2>Rundgang geschafft</h2><strong>+${money(100)}</strong><div class="acts">${bonusBtn()}</div></div>`)}
 // Münzen fliegen aus der Mitte in den Geldbeutel.
@@ -1125,7 +1155,7 @@ async function submit(e){
   // Ein neues Konto bekommt mit der ersten Stute das Startguthaben.
   if(!S.tut){const t=await db.rpc('play',{action:'tutorial',horse:null,arg:null});if(t.error){say(t.error);busy=false;render();return}toast(t.data)}
   const{data,error}=await db.rpc('play',{action:'adopt',horse:null,arg:[pick.breed,pick.coat].join(';')});
-  await load(true);say(error,data);if(!error&&S&&S.horses[0]){view='stall';sel=S.horses[0].id;try{localStorage.removeItem(againKey())}catch(e){}setTour(0)}busy=false;render();if(!error)scrollTo(0,0);return}
+  await load(true);say(error,data);if(!error&&S&&S.horses[0]){view='stall';sel=S.horses[0].id;tourNeu()}busy=false;render();if(!error)scrollTo(0,0);return}
  if(e.target.id==='forgot'){
   const{error}=await db.auth.resetPasswordForEmail($('email').value,{redirectTo:location.origin});
   const m=$('sent');m.className=error?'err':'ok';m.textContent=error?'Das hat nicht geklappt. Versuche es später noch einmal.':'Wenn es ein Konto mit dieser Adresse gibt, ist jetzt eine E-Mail unterwegs.';busy=false;return}
@@ -1138,7 +1168,7 @@ async function submit(e){
   const{error}=await db.auth.signInWithPassword({email:user.email,password:$('wipepw').value});
   if(error){$('wipeerr').textContent='Das Passwort stimmt nicht.';busy=false;return}
   const x=await db.rpc('play',{action:'reset',horse:null,arg:null});$('pop').close();
-  if(!x.error){setTour(-1);view='stall';sel=null;stud=null;look=null;trail=[];await load(true)}
+  if(!x.error){tourNeu();view='stall';sel=null;stud=null;look=null;trail=[];await load(true)}
   say(x.error,x.data);busy=false;render();return}
  if(e.target.id==='report'){const{data,error}=await db.rpc('report_message',{msg:+e.target.dataset.m,reason:$('reason').value});await loadMail();$('pop').close();say(error,data);busy=false;render();return}
  if(e.target.id==='name'){const{data,error}=await db.rpc('set_username',{name:$('uname').value});if(!error)await load();say(error,data);busy=false;render();return}
