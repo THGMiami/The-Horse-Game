@@ -704,7 +704,9 @@ function tour(){
  if(lastStep!==i||lastKind!==kind){lastKind=kind;c.classList.toggle('klein',mini);c.innerHTML=mini?`${nr}<strong>${k.t}</strong>${btn('tourgross','','Zeigen')}`:`${nr}<h3>${k.t}</h3><p>${k.n&&visited===i?k.n:k.x}</p><div class="acts">${i===TOUR.length-1?(ready?btn('tourdone','','Fertig',0,1):''):ready&&(!k.done||stuck)?btn('tournext','','Weiter',0,1):''}${neben('tourklein','Verkleinern')}${replay()?neben('tourend','Beenden'):''}</div>`}
  c.hidden=false;
  const move=el&&!mini&&(lastStep!==i||lastTarget!==sel_);
- lastStep=i;lastTarget=sel_;place();
+ lastStep=i;lastTarget=sel_;
+ if(view==='hof')hofPasst();
+ place();
  if(move)reveal(el);
 }
 // Am Handy liegt die Karte unten: Die Seite bekommt darunter Platz, damit sich alles über sie schieben lässt.
@@ -935,7 +937,9 @@ function farm(){
 // Das Hofbild wird nur so breit, dass es ohne Scrollen auf den Bildschirm passt.
 function hofPasst(){const g=q('.hofgross');if(!g||!g.offsetParent)return;
  const f=$('foot'),unten=(f.hidden?0:f.offsetHeight+parseFloat(getComputedStyle(f).marginTop))+18,oben=g.getBoundingClientRect().top+scrollY;
- g.style.maxWidth=Math.max(640,Math.floor((innerHeight-oben-unten)*16/9))+'px'}
+ g.style.maxWidth=Math.max(640,Math.floor((innerHeight-oben-unten)*16/9))+'px';
+ // Der Rahmen des Rundgangs muss dem verkleinerten Bild folgen.
+ place()}
 addEventListener('resize',hofPasst);
 function home(){const tile=(v,t,d,a='go')=>`<div class="card tile"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `<p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('hof','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>${laufend()}`}
 const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Aufgaben und Erfolge','Memory-Event','Benachrichtigungen','Kopfzeile und Meldungen']],
