@@ -120,7 +120,7 @@ body{min-height:100vh;display:flex;flex-direction:column}.wrap{flex:1 0 auto}
 .felder{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.feld{display:flex;flex-direction:column}.feld .acts button{width:100%}.feld.zu{border-style:dashed}.feldbild{width:100%;height:auto;margin:4px 0}
 .start+.row{margin-top:14px}.feldbild,.feld .timer{flex:none}.feld .timer{margin:10px 0 0}#wishform{display:flex;flex-direction:column;gap:4px}#wishform select,#g-art{margin-bottom:8px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}#wishimg .stage{margin:0 auto;max-width:320px}
 #event{flex:1;display:flex;justify-content:center;min-width:0}@media(min-width:701px){#event{min-width:max-content}}#event .ph{width:24px;height:24px;background:none;color:inherit;animation:wackel 3s ease-in-out infinite}#event .ph svg{width:20px;height:20px}@media(max-width:700px){#event{order:3;flex-basis:100%}}
-#head button.banner{position:relative;overflow:hidden;gap:10px;font-weight:600;color:#3a1d00;border:2px solid #ffd773;background:linear-gradient(100deg,#f4a321,#ffcf4d,#f4772e,#f4a321);background-size:300% 100%;animation:fluss 5s linear infinite,glueh 2.4s ease-in-out infinite}#head button.banner:hover{filter:brightness(1.08)}
+#head button.banner{position:relative;overflow:hidden;gap:10px;font-weight:600;color:#3a1d00;border:2px solid #ffd773;background:linear-gradient(100deg,#f4a321,#ffcf4d,#f4772e,#f4a321);background-size:300% 100%;animation:fluss 5s linear infinite,glueh 2.4s ease-in-out infinite}#head button.banner:hover{filter:brightness(1.08)}.banner .rest{display:inline-block;min-width:13ch}.banner .rest .b1{background:currentColor}.banner .rest.wechsel[data-art=energie]{animation:einblenden .5s ease-out}.banner .rest.wechsel[data-art=zeit]{animation:einblenden2 .5s ease-out}@keyframes einblenden{from{opacity:0;transform:translateY(6px)}}@keyframes einblenden2{from{opacity:0;transform:translateY(6px)}}
 #head .banner::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 47.5%,rgba(255,255,255,.75) 50%,transparent 52.5%) no-repeat;background-size:300% 100%;animation:glanz 3.2s ease-in-out infinite}#head .banner[aria-current=true]{border-color:#fff}
 @keyframes fluss{to{background-position:-300% 0}}@keyframes glueh{50%{box-shadow:inset 0 0 12px 3px rgba(255,255,255,.7)}}@keyframes glanz{0%,45%{background-position:100% 0}85%,100%{background-position:0 0}}@keyframes wackel{0%,70%,100%{transform:none}76%{transform:rotate(-16deg) scale(1.15)}84%{transform:rotate(14deg) scale(1.15)}92%{transform:rotate(-6deg)}}
 .eventseite{display:grid;gap:12px;grid-template-columns:minmax(220px,1fr) minmax(0,2.4fr);align-items:start}.eventseite>:nth-child(3){grid-column:1/-1}.eventseite>*{margin:0}@media(max-width:760px){.eventseite{grid-template-columns:1fr}}
@@ -204,7 +204,7 @@ nav{width:fit-content;max-width:100%;margin:0 auto 20px;padding:6px 8px;backgrou
 @media(max-width:860px){.held{height:220px}.held h2{font-size:21px}.held p{font-size:14px}.held div{left:8px;bottom:8px;max-width:calc(100% - 16px);padding:10px 14px}.startseite{display:flex;flex-direction:column}.startseite .vorteile{order:1;width:100%;margin:0;grid-template-columns:minmax(0,1fr);gap:10px}}
 .gast{display:grid;gap:20px;grid-template-columns:360px minmax(0,640px);justify-content:center;align-items:start}.gast h2{margin:0}.gast .scene{padding-top:8px}.gast .scene .stage{max-width:400px}.gast .tabs{gap:6px;margin-bottom:8px}.gast .tabs button{padding:5px 10px;font-size:14px}.gast .sub{margin:6px 0 4px}.gast .info .mut{margin:0}.gast .info .sub:first-child{margin-top:0}.dot.scheck{background:linear-gradient(135deg,var(--f) 50%,#f4f1ea 50%)}@media(max-width:860px){.gast{grid-template-columns:minmax(0,640px)}.gast .auth{max-width:none}}#foot a{color:var(--mut)}#foot.nur{justify-content:center}#foot.nur .recht{margin:0}.auth a,.legal a,#main>p>a{color:var(--acc)}.legal{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.legal p{margin:8px 0 0}.legal h3+h3{margin-top:12px}
 #foot{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;margin-top:24px;padding:5px 20px;background:var(--card);border-top:1px solid var(--line);color:var(--mut);font-size:13px}#foot .wer{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}#foot strong{font-weight:600}#foot .link{color:var(--mut)}#foot>button{font-size:13px;padding:1px 10px;background:none;color:var(--mut)}.punkt{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6fae7c;margin-right:5px}
-.neuzeile{display:flex;gap:8px;align-items:stretch}.neuzeile>button:first-child{flex:1;min-width:0}.liste .neuzeile .neuweg{width:auto;flex:none;justify-content:center;padding:0 12px;color:var(--mut)}
+.neuliste{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:8px;max-height:240px;overflow-y:auto;padding:3px}.neuzeile{display:flex;flex:none;align-items:stretch;width:min(360px,100%);border:1px solid var(--line);border-radius:10px}.liste .neuzeile button{width:auto;min-width:0;margin:0;border:0;background:none;box-shadow:none}.liste .neuzeile>button:first-child{flex:1;justify-content:flex-start;padding:6px 4px 6px 12px}.liste .neuzeile .neuweg{flex:none;justify-content:center;padding:6px 10px;color:var(--mut)}
 #laufend{margin-top:12px}.laeufe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 24px}.lauf{display:flex;align-items:center;gap:10px}.lauf .ph{width:30px;height:30px;flex:none}.lauf .ph svg{width:20px;height:20px}.lauf .timer{flex:1;min-width:0;margin:8px 0}.liste .lauf button{width:auto;flex:none;margin:0}
 .status{width:10px;height:10px;flex:none;border-radius:50%}.status.offen{background:#e3a43b}.status.gut{background:#6fae7c}.liste .was{flex:1}.liste .geld{align-self:stretch;display:flex;align-items:center;gap:4px;padding-left:14px;border-left:1px solid var(--line)}
 #himmel{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}#himmel[data-art]::before,#himmel[data-art]::after{content:'';position:absolute}
@@ -788,9 +788,13 @@ function markRect(el){
 }
 // Meldungen rücken über die Karte, statt sie zu verdecken.
 function clearToasts(){
- const c=$('coach'),t=$('toasts');t.style.bottom='';if(c.hidden)return;
+ const c=$('coach'),t=$('toasts'),f=$('foot');t.style.bottom='';
+ // Ist die Fußleiste zu sehen, stehen die Meldungen darüber.
+ const fuss=f.hidden?0:innerHeight-f.getBoundingClientRect().top;
+ if(fuss>0)t.style.bottom=Math.max(parseFloat(getComputedStyle(t).bottom),fuss+8)+'px';
+ if(c.hidden)return;
  const a=c.getBoundingClientRect(),b=t.getBoundingClientRect();
- if(a.right>b.left&&a.left<b.right&&a.bottom>Math.min(b.top,innerHeight-140)&&a.top>innerHeight*.3)t.style.bottom=innerHeight-a.top+8+'px';
+ if(a.right>b.left&&a.left<b.right&&a.bottom>Math.min(b.top,innerHeight-140)&&a.top>innerHeight*.3)t.style.bottom=Math.max(parseFloat(getComputedStyle(t).bottom),innerHeight-a.top+8)+'px';
 }
 function place(){
  const c=$('coach'),o=$('spot');document.body.style.paddingBottom=!c.hidden&&document.documentElement.clientWidth<700?c.offsetHeight+24+'px':'';
@@ -850,6 +854,7 @@ function footer(){
  const f=$('foot'),show=!!(user&&S&&S.name);f.hidden=!show&&!LINKS;f.classList.toggle('nur',!show);if(!show){f.innerHTML=LINKS;return}
  const on=users.filter(u=>u.online);
  f.innerHTML=`<div class="wer"><strong>Gerade online (${on.length})</strong>${on.map(u=>`<span><span class="punkt" aria-hidden="true"></span>${playerLink(u.username)}</span>`).join('')||'<span>niemand</span>'}</div>${LINKS}<button type="button" data-a="go" data-v="spieler">Spielerverzeichnis</button>`;
+ clearToasts();
 }
 const stats=(u,line)=>line('Spieltage',u.days)+line('Pferde',Number(u.horses))+line('Turniersiege',u.wins)+line('Gezüchtete Fohlen',u.foals);
 function playerPage(u){
@@ -1023,7 +1028,7 @@ function library(){
  const T=[
  ['Tage und Zeit',`<p>Ein echter Tag sind 3 Monate im Spiel, vier Tage sind also ein Jahr. Um 0 Uhr deutscher Zeit beginnt der nächste Tag. Dann passiert Folgendes:</p>${list(['Der Hunger steht wieder auf 40, die Energie auf 100. Box und Fell sind wieder schmutzig.','Die Laune sinkt, wenn du dein Pferd am Vortag nicht versorgt hast.','Alle Pferde werden 3 Monate älter, und Fohlen werden geboren.'])}`],
  ['Aufgaben und Erfolge',`<p><b>Deine ersten 7 Tage:</b> Als neuer Spieler und nach einem Neustart bekommst du unter Aufgaben 7 Tage mit je eigenen Aufgaben. Du siehst den laufenden und schon den nächsten Tag, am Ende der Leiste wartet der Token. Der nächste Tag schaltet erst am Folgetag nach dem vorigen frei, und nur dann zählen seine Aufgaben. Verpasst du einen Tag, geht nichts verloren. Nach dem letzten Tag liegt ein <b>Wunschpferd-Token</b> in deinem Lager.</p><p><b>Wunschpferd:</b> Im Lager wählst du Rasse, Farbe, Geschlecht und Name. Das Pferd ist 3 Jahre alt, hat die Anlage seiner Rasse und braucht eine freie Box.</p><p><b>Tägliche Aufgaben:</b> Nach der Start-Kette stehen jeden Spieltag zwei Aufgaben bereit. Sind beide erledigt, bekommst du 1 Gutschein ${GUT}.</p><p><b>Gutscheine:</b> Du hast sie oben neben den Talern. Damit kaufst du die besonderen Profilrahmen, später noch mehr.</p><p><b>Erfolge:</b> Sie bauen in Ketten aufeinander auf und zahlen einmal, sobald du eine Stufe erreichst. Unter Aufgaben steht je Kette der nächste Meilenstein:</p>${list(CHAINS.map(([n,,,l])=>`<b>${n}:</b> ${l.map(x=>`${x[1]} (${money(x[3])})`).join(', ')}`))}`],
- ['Memory-Event',`<p>Läuft ein Event, steht es mit der Restzeit oben in der Kopfzeile, auf der Event-Seite mit dem Enddatum. Es endet immer um 0 Uhr deutscher Zeit. Das Memory-Event dauert 21 Tage und hat 20 Stufen: Stufe 1 ist 3×3 groß, Stufe 20 ist 8×8. Bei ungeraden Feldern liegt in der Mitte eine Freikarte.</p>${list(['Nur ein falsches Paar kostet 1 Event-Energie. Richtige Paare sind kostenlos.','Du hast höchstens 5 Energie, alle 15 Minuten kommt eine dazu.','Ohne Energie bleiben die Karten liegen. Du spielst später an derselben Stelle weiter.','Jede Stufe zahlt einmal Gegenstände ins Lager, Stufe 20 einen Wunschpferd-Token.','Beim ersten Mal erklärt dir eine Übungsrunde das Spiel. Sie kostet nichts.'])}`],
+ ['Memory-Event',`<p>Läuft ein Event, steht es oben in der Kopfzeile, abwechselnd mit der Restzeit und deiner Event-Energie, auf der Event-Seite mit dem Enddatum. Es endet immer um 0 Uhr deutscher Zeit. Das Memory-Event dauert 21 Tage und hat 20 Stufen: Stufe 1 ist 3×3 groß, Stufe 20 ist 8×8. Bei ungeraden Feldern liegt in der Mitte eine Freikarte.</p>${list(['Nur ein falsches Paar kostet 1 Event-Energie. Richtige Paare sind kostenlos.','Du hast höchstens 5 Energie, alle 15 Minuten kommt eine dazu.','Ohne Energie bleiben die Karten liegen. Du spielst später an derselben Stelle weiter.','Jede Stufe zahlt einmal Gegenstände ins Lager, Stufe 20 einen Wunschpferd-Token.','Beim ersten Mal erklärt dir eine Übungsrunde das Spiel. Sie kostet nichts.'])}`],
  ['Benachrichtigungen',`<p>Unter Einstellungen (Zahnrad oben rechts) schaltest du Benachrichtigungen ein. Dein Browser meldet sich dann, wenn Training, Turnier, Job oder Ernte fertig sind, ein Feld wieder gegossen werden kann oder ein Fohlen da ist. Das geht, solange die Seite geöffnet ist, auch in einem anderen Tab. Manche Handy-Browser zeigen keine Benachrichtigungen.</p><p>Die Meldung unten rechts, was fertig ist, bleibt stehen, bis du sie anklickst oder mit ✕ schließt. Ein Klick führt dich dorthin. Auch alle anderen Meldungen dort schließt du mit ✕, ohne die Seite zu wechseln.</p><p>Unter Einstellungen bei „Töne“ wählst du für Training, Turnier, Job, Ernte, Gießen und Fohlen je einen eigenen Ton oder keinen. Du kannst auch alle Töne ausschalten. Die Töne spielen auch ohne Browser-Benachrichtigungen, nachdem du einmal auf die Seite geklickt hast.</p>`],
  ['Felder',`<p>Auf Mein Hof klickst du auf die Felder. Bis zu 4 kannst du kaufen, für ${FELDPREIS.map(money).join(', ')}.</p>${list(Object.values(SAAT).map(a=>`<b>${a.name}:</b> Die Saat kostet ${money(a.kosten)}, nach ${a.min} Minuten erntest du ${a.menge}× ${a.name==='Heu'?'Heu':'Apfel'}.`))}<p>Ein laufender Anbau lässt sich abbrechen. Dann sind Ernte und Saatgeld verloren.</p><p>Die Ernte liegt in deinem Lager. Wächst etwas, kannst du jedes Feld alle 2 Minuten gießen: Das spart 5 % der Zeit.</p>`],
  ['Taler verdienen und ausgeben',`<p>Der Taler ${COIN} ist die Währung des Spiels. Zum Start bekommst du 500. Du verdienst ihn mit Preisgeld, verkauften Pferden, Jobs und den Erfolgen unter Aufgaben und gibst ihn für Pferde, Futter, Boxen, Startgeld, Decktaxen, Einstreu, Hufschmied und Tierarzt aus. Das Kassenbuch zeigt alle Buchungen der letzten 30 Tage.</p><p><b>Rundgang:</b> Am Ende des Rundgangs holst du dir einen Bonus von 100 Talern ab.</p><p><b>Jobs:</b> Du machst immer einen Job zur Zeit, so oft du willst. Kurze Jobs bringen pro Stunde etwas mehr, lange laufen auch, wenn du nicht da bist. Für Jobs brauchst du kein Pferd, sie kosten keine Energie.</p>${list(JOBS.map(([,t,pay,min])=>`<b>${t}:</b> ${dauer(min)}, ${money(pay)}`))}`],
@@ -1111,9 +1116,14 @@ const LINKS=BETREIBER.name?'<span class="recht"><a href="#impressum">Impressum</
 const STUFEN=20,evLaeuft=()=>!!(S&&S.event&&sek(S.event.bis));
 function eventSlot(){const e=$('event'),on=!!(user&&S&&S.tut&&evLaeuft()),key=on?view==='event'?'an':'aus':'';e.hidden=!on;
  if(e.dataset.key!==key){e.dataset.key=key;e.innerHTML=on?`<button type="button" class="chip banner" data-a="event" data-v="" aria-current="${view==='event'}">${ico('best')}<strong>Memory-Event</strong><span class="rest"></span></button>`:''}
- if(on)e.querySelector('.rest').textContent=restzeit(sek(S.event.bis))}
+ if(on)bannerText()}
 const restzeit=s=>{const d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;return 'noch '+(d?`${d} T ${h} Std ${m} Min`:h?`${h} Std ${m} Min`:`${Math.max(1,m)} Min`)};
-setInterval(()=>{const r=evLaeuft()&&$('event').querySelector('.rest');if(r)r.textContent=restzeit(sek(S.event.bis))},1000);
+// Das Banner zeigt abwechselnd 5 Sekunden die Restzeit und 3 Sekunden die eigene Event-Energie.
+function bannerText(){const r=evLaeuft()&&$('event').querySelector('.rest');if(!r)return;
+ const energie=Date.now()%8000>=5000,art=energie?'energie':'zeit';
+ if(r.dataset.art!==art){r.classList.toggle('wechsel',!!r.dataset.art);r.dataset.art=art}
+ const html=energie?`${S.event.energie}/5 ${BLITZ}`:restzeit(sek(S.event.bis));if(r.innerHTML!==html)r.innerHTML=html}
+setInterval(bannerText,1000);
 const endet=()=>{const d=new Date(S.event.bis),f=o=>d.toLocaleString('de-DE',{timeZone:'Europe/Berlin',...o}),uhrzeit=f({hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  return `am ${f({day:'2-digit',month:'2-digit'})}. um ${uhrzeit==='00:00'?'0':uhrzeit} Uhr`.replace('..','.')};
 // Belohnungen je Stufe, wie in der Datenbankfunktion memory_lohn.
@@ -1257,7 +1267,7 @@ function toast(text,{bad,action,value,title,bleibt,key,bild}={}){
  $('toasts').append(t);
  // Fertig-Meldungen werden nicht von kurzen Erfolgsmeldungen verdrängt.
  for(const[sel,max]of[['.toast:not(.fertig)',3],['.toast.fertig',innerWidth<=480?3:6]]){const l=$('toasts').querySelectorAll(sel);for(let n=0;n<l.length-max;n++)l[n].remove()}
- start();
+ clearToasts();start();
 }
 // Ergebnisse von Job, Training und Turnier bleiben stehen und führen mit einem Klick zur passenden Seite.
 function meldung(text,bad){
@@ -1292,7 +1302,7 @@ function news(){
   else if(m.unread)unreadFrom.set(m.who,m.id)}
  for(const[who,id]of unreadFrom)add(`msg:${id}`,`Neue Nachricht von ${nm(esc(who))}`,'talk',esc(who));
  for(const f of S.mail.friends)if(f.state==='anfrage')add(`friend:${f.name}`,`${nm(esc(f.name))} möchte mit dir befreundet sein`,'go','post');
- return `<div class="card liste" id="news"><div class="kopf">${ico('neu')}<h3>Neuigkeiten</h3></div>${l.join('')||'<div class="leer">Nichts Neues …</div>'}</div>`;
+ return `<div class="card liste" id="news"><div class="kopf">${ico('neu')}<h3>Neuigkeiten</h3></div>${l.length?`<div class="neuliste">${l.join('')}</div>`:'<div class="leer">Nichts Neues …</div>'}</div>`;
 }
 // Was die Pferde heute noch brauchen; dieselben Schwellen wie beim Lohn der Beteiligungen.
 function todos(){

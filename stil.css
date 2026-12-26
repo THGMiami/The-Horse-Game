@@ -47,7 +47,7 @@ dialog{background-color:var(--bg)}
 /* 4. Kopf- und Fußzeile */
 #head{background:var(--leiste);border-bottom:1px solid rgba(224,190,112,.55);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 4px 14px rgba(0,0,0,.18)}
 #head button{border-color:rgba(236,208,140,.34)}
-#head button:hover{background:rgba(236,208,140,.14)}
+#head button:not(:where(.banner)):hover{background:rgba(236,208,140,.14)}
 #head .home{color:#f3dfae;text-shadow:0 1px 2px rgba(0,0,0,.45)}#head .home:hover{background:none}
 #head #wetter{border-color:transparent}#head #purse{border-color:rgba(236,208,140,.22)}
 #foot{background:linear-gradient(180deg,var(--schimmer),transparent),var(--card);border-top-color:var(--rand-oben)}
@@ -108,8 +108,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .tile[class*=k-]:has(>button:focus-visible){outline:2px solid var(--brass);outline-offset:2px}
 
 /* 9. To-dos und Neuigkeiten als Zettel mit Lederkante */
-.liste .neuzeile>button:first-child,#todos>button{border-radius:10px;box-shadow:inset 3px 0 0 var(--brass);background-image:linear-gradient(90deg,var(--schimmer),transparent 60%)}
-.liste .neuzeile>button:first-child:hover,#todos>button:hover{box-shadow:inset 3px 0 0 var(--brass),0 0 0 3px var(--schimmer)}
+.liste .neuzeile,#todos>button{border-radius:10px;box-shadow:inset 3px 0 0 var(--brass);background-image:linear-gradient(90deg,var(--schimmer),transparent 60%)}
+.liste .neuzeile:hover,#todos>button:hover{box-shadow:inset 3px 0 0 var(--brass),0 0 0 3px var(--schimmer)}
 #todos>button:has(.status.offen){box-shadow:inset 3px 0 0 #d58a2c}#todos>button:has(.status.gut){box-shadow:inset 3px 0 0 #5d9663}
 .status.offen{box-shadow:0 0 0 3px rgba(227,164,59,.22)}.status.gut{box-shadow:0 0 0 3px rgba(111,174,124,.22)}
 .kopf{padding-bottom:6px;border-bottom:1px solid;border-image:linear-gradient(90deg,var(--rand-oben),transparent) 1}
