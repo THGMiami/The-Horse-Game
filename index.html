@@ -217,6 +217,7 @@ nav{width:fit-content;max-width:100%;margin:0 auto 20px;padding:6px 8px;backgrou
 .feldbild .pflanze{transform-box:fill-box;transform-origin:50% 100%;transition:scale 1.2s ease-out;animation:wedeln 3.2s ease-in-out infinite alternate}.feldbild .pflanze:nth-of-type(odd){animation-delay:-1.6s}.feldbild .baum{animation-name:wiegen;animation-duration:4.5s}@keyframes wedeln{from{rotate:-5deg}to{rotate:5deg}}@keyframes wiegen{from{rotate:-2deg}to{rotate:2deg}}.feldbild[data-wuchs='0'] .pflanze{scale:.35}.feldbild[data-wuchs='1'] .pflanze{scale:.65}.feldbild[data-wuchs='2'] .pflanze{scale:.85}
 @media(prefers-reduced-motion:reduce){#himmel::before,#himmel::after,.feldbild .pflanze,#lernpfeil .lauf{animation:none!important}}
 </style>
+<link rel="stylesheet" href="stil.css">
 <script>try{if(localStorage.getItem('theme')!=='light')document.documentElement.dataset.theme='dark';if(localStorage.getItem('farbe')==='gruen')document.documentElement.dataset.farbe='gruen'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
 <body>
@@ -1007,7 +1008,7 @@ function hofPasst(){const g=q('.hofgross');if(!g||!g.offsetParent)return;
  // Der Rahmen des Rundgangs muss dem verkleinerten Bild folgen.
  place()}
 addEventListener('resize',hofPasst);
-function home(){const tile=(v,t,d,a='go')=>`<div class="card tile"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `<p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('hof','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>${laufend()}`}
+function home(){const tile=(v,t,d,a='go')=>`<div class="card tile k-${v.split(':')[0]}"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `<div class="grid">${tile('hof','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>${laufend()}`}
 const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Aufgaben und Erfolge','Memory-Event','Benachrichtigungen','Kopfzeile und Meldungen']],
  pferde:['Pferde',['Pflege und Wohlbefinden','Reitbeteiligung','Futter','Ausrüstung','Hufschmied, Tierarzt und Einstreu','Krankheiten und Verletzungen','Basiswerte und Training','Rassen','Boxen','Felder','Namen und Notizen']],
  zucht:['Zucht',['Zucht','Stammbaum, Linien und Inzucht','Deckstation','Vom Fohlen zum Reitpferd','Fohlen-ABC und Wesen','Genetik, Hochzucht und Fellfarben']],
@@ -1253,6 +1254,8 @@ function toast(text,{bad,action,value,title,bleibt,key,bild}={}){
 }
 const weg=key=>document.querySelectorAll('.toast[data-k]').forEach(x=>{if(x.dataset.k===key)x.remove()});
 // Was heute passiert ist, jede Zeile führt dorthin
+// Namen stehen etwas kräftiger da als der Rest der Zeile.
+const nm=n=>`<b class="nm">${n}</b>`;
 // Was neu ist. Angeklickte Einträge verschwinden und bleiben weg (je Konto im Browser gemerkt).
 const seenKey=()=>'gesehen:'+user.id;
 let memSeen=[];
@@ -1262,20 +1265,20 @@ function news(){
  const fresh=d=>[0,1].some(n=>date(d)===date(Date.now()-n*864e5));
  const l=[],seen=new Set(seenList()),add=(id,t,a,v)=>{if(!seen.has(id))l.push(`<div class="neuzeile"><button type="button" data-a="${a}" data-v="${v}" data-n="${esc(id)}"><span>${t}</span></button><button type="button" class="neuweg" data-a="neuweg" data-v="${esc(id)}" title="Entfernen" aria-label="Neuigkeit entfernen">✕</button></div>`)};
  for(const h of S.horses){const m=horse(h.mother_id),months_=spielmonat()-h.born_day;
-  if(h.mother_id&&months_===0)add(`born:${h.id}`,`${m?m.name:h.dam} hat ein Fohlen geboren: ${h.name}`,'open',h.id);
-  if(months_>=24&&months_<27)add(`train:${h.id}`,`${h.name} ist 2 Jahre alt und darf jetzt trainieren`,'open',h.id);
-  if(months_>=36&&months_<39)add(`show:${h.id}`,`${h.name} ist 3 Jahre alt und darf jetzt zu Turnieren`,'open',h.id);
+  if(h.mother_id&&months_===0)add(`born:${h.id}`,`${nm(m?m.name:h.dam)} hat ein Fohlen geboren: ${nm(h.name)}`,'open',h.id);
+  if(months_>=24&&months_<27)add(`train:${h.id}`,`${nm(h.name)} ist 2 Jahre alt und darf jetzt trainieren`,'open',h.id);
+  if(months_>=36&&months_<39)add(`show:${h.id}`,`${nm(h.name)} ist 3 Jahre alt und darf jetzt zu Turnieren`,'open',h.id);
  }
- for(const f of S.foaling){const m=horse(f.mare_id);if(m&&f.due_day-S.day===1)add(`soon:${m.id}:${f.due_day}`,`Morgen kommt das Fohlen von ${m.name}`,'open',m.id)}
+ for(const f of S.foaling){const m=horse(f.mare_id);if(m&&f.due_day-S.day===1)add(`soon:${m.id}:${f.due_day}`,`Morgen kommt das Fohlen von ${nm(m.name)}`,'open',m.id)}
  for(const t of S.pay){const j=JOBS.find(j=>j[1]===t.reason);if(j&&fresh(t.created_at))add(`job:${t.id}`,`${j[1]} erledigt: +${money(t.amount)}`,'go','jobs')}
- for(const e of S.events)if(fresh(e.created_at))add(`learn:${e.id}`,esc(e.text),'open',e.horse_id);
- for(const x of S.results){const h=horse(x.horse_id);if(h&&fresh(x.created_at))add(`result:${x.id}`,`${h.name}: ${x.place}. Platz im Turnier ${discip(x.disc).name}`,'result',x.id)}
+ for(const e of S.events)if(fresh(e.created_at)){const h=horse(e.horse_id);add(`learn:${e.id}`,h?esc(e.text).replace(esc(h.name),nm(esc(h.name))):esc(e.text),'open',e.horse_id)}
+ for(const x of S.results){const h=horse(x.horse_id);if(h&&fresh(x.created_at))add(`result:${x.id}`,`${nm(h.name)}: ${x.place}. Platz im Turnier ${discip(x.disc).name}`,'result',x.id)}
  const now=date(new Date()),unreadFrom=new Map();
  for(const m of S.mail.messages){
   if(!m.mine&&!m.who){if(date(m.at)===now)add(`sys:${m.id}`,esc(m.body),'talk','')}
   else if(m.unread)unreadFrom.set(m.who,m.id)}
- for(const[who,id]of unreadFrom)add(`msg:${id}`,`Neue Nachricht von ${esc(who)}`,'talk',esc(who));
- for(const f of S.mail.friends)if(f.state==='anfrage')add(`friend:${f.name}`,`${esc(f.name)} möchte mit dir befreundet sein`,'go','post');
+ for(const[who,id]of unreadFrom)add(`msg:${id}`,`Neue Nachricht von ${nm(esc(who))}`,'talk',esc(who));
+ for(const f of S.mail.friends)if(f.state==='anfrage')add(`friend:${f.name}`,`${nm(esc(f.name))} möchte mit dir befreundet sein`,'go','post');
  return `<div class="card liste" id="news"><div class="kopf">${ico('neu')}<h3>Neuigkeiten</h3></div>${l.join('')||'<div class="leer">Nichts Neues …</div>'}</div>`;
 }
 // Was die Pferde heute noch brauchen; dieselben Schwellen wie beim Lohn der Beteiligungen.
@@ -1288,7 +1291,7 @@ function todos(){
 }
 // Alles, was gerade läuft, mit Countdown; Training und Anbau lassen sich abbrechen.
 function laufend(){
- const l=[],zeile=(bild,timer,stopp='')=>l.push(`<div class="lauf">${ico(bild)}${timer}${stopp}</div>`),stopp=(a,v)=>btn(a,v,'Abbrechen');
+ const l=[],zeile=(bild,timer,stopp='',symbol=bild)=>l.push(`<div class="lauf l-${bild}">${ico(symbol)}${timer}${stopp}</div>`),stopp=(a,v)=>btn(a,v,'Abbrechen');
  for(const h of S.horses){
   if(h.lernt&&sek(h.pause_bis))zeile('train',uhr(h.pause_bis,5,`${h.name} trainiert`),stopp('abbruch',h.id+'|'));
   if(sek(h.turnier_bis))zeile('turnier',uhr(h.turnier_bis,15,`${h.name} beim Turnier`));
@@ -1296,7 +1299,7 @@ function laufend(){
  for(const a of S.beritt.meine){const h=horse(a.horse_id);if(h)l.push(`<div class="lauf">${ico('train')}<div class="timer"><strong>${h.name}</strong>${berittStand(a)}</div></div>`)}
  for(const a of S.beritt.auftraege)if(a.bis&&sek(a.bis))zeile('train',uhr(a.bis,5,`Beritt: ${esc(a.pferd)}`));
  const j=S.job&&JOBS.find(x=>x[0]===S.job.id);
- if(j&&sek(S.job.bis))zeile('job',uhr(S.job.bis,j[3],j[1]));
+ if(j&&sek(S.job.bis))zeile('job',uhr(S.job.bis,j[3],j[1]),'',j[0]);
  for(const f of S.felder)if(f.frucht&&sek(f.bis))zeile('felder',uhr(f.bis,SAAT[f.frucht].min,`Feld ${f.nr}: ${f.frucht==='heu'?'Heu':'Äpfel'}`),stopp('fstopp',f.nr+'|'));
  for(const f of S.foaling){const m=horse(f.mare_id);if(m)l.push(`<div class="lauf">${ico('foal')}<div class="timer"><div class="row"><span>Fohlen von ${m.name}</span><strong>am ${dayDate(f.due_day)}</strong></div></div></div>`)}
  return `<div class="card liste" id="laufend"><div class="kopf">${ico('stunde')}<h3>Läuft gerade</h3></div>${l.length?`<div class="laeufe">${l.join('')}</div>`:'<div class="leer">Gerade läuft nichts.</div>'}</div>`;
