@@ -130,6 +130,7 @@ body{background-image:radial-gradient(ellipse 75% 520px at 50% 260px,var(--glow)
 .fortschritt{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}.fortschritt span:last-child{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.fortschritt i{display:block;height:100%;background:var(--acc)}
 .leer{display:flex;align-items:center;gap:10px;padding:10px 0;color:var(--mut);font-style:italic}
 #foot{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;margin-top:24px;padding:5px 20px;background:var(--card);border-top:1px solid var(--line);color:var(--mut);font-size:13px}#foot .wer{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}#foot strong{font-weight:600}#foot .link{color:var(--mut)}#foot>button{font-size:13px;padding:1px 10px;background:none;color:var(--mut)}.punkt{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6fae7c;margin-right:5px}
+.status{width:10px;height:10px;flex:none;border-radius:50%}.status.offen{background:#e3a43b}.status.gut{background:#6fae7c}.liste .was{flex:1}.liste .geld{align-self:stretch;display:flex;align-items:center;gap:4px;padding-left:14px;border-left:1px solid var(--line)}
 </style>
 <script>try{if(localStorage.getItem('theme')!=='light')document.documentElement.dataset.theme='dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
@@ -574,7 +575,7 @@ function wipePop(n){
  :`<h2>Letzte Bestätigung</h2><form id="wipe"><label class="mut" for="wipepw">Dein Passwort</label><input id="wipepw" type="password" autocomplete="current-password" required><p class="err" id="wipeerr" role="alert"></p><div class="acts"><button class="p">Endgültig zurücksetzen</button><button type="button" data-close>Abbrechen</button></div></form>`);
 }
 const NAME=`<form class="auth card" id="name"><h2>Wähle deinen Namen</h2><input id="uname" placeholder="Nutzername" minlength="3" maxlength="20" required><p class="mut">Andere Spieler sehen ihn. Er lässt sich später nicht ändern.</p><div class="acts"><button class="p">Speichern</button></div></form>`;
-function home(){const tile=(v,t,d)=>`<div class="card tile"><div class="kopf">${ico(v)}<h3>${t}</h3></div><p class="mut">${d}</p>${btn('go',v,'Öffnen')}</div>`;return `<h2>Willkommen, ${S.name}</h2><p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('stall','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt','Markt','Finde ein neues Pferd.')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>`}
+function home(){const tile=(v,t,d,a='go')=>`<div class="card tile"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `<h2>Willkommen, ${S.name}</h2><p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('stall','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>`}
 const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Kopfzeile und Meldungen']],
  pferde:['Pferde',['Pflege und Wohlbefinden','Reitbeteiligung','Futter','Ausrüstung','Ausmisten und Verletzungen','Basiswerte und Training','Rassen','Boxen','Namen und Notizen']],
  zucht:['Zucht',['Zucht','Vom Fohlen zum Reitpferd','Fohlen-ABC und Wesen','Genetik, Hochzucht und Fellfarben']],
@@ -601,7 +602,7 @@ function library(){
  ['Fohlen-ABC und Wesen',`<p>Eine Übung kostet 20 Energie und dauert 1 Stunde. Danach gibt es eine Stufe, höchstens 5 je Übung. Der Erfolg bleibt ein Leben lang:</p>${list(['<b>Führen</b> macht lernwillig: Training kostet je Stufe 1 Energie weniger.','<b>Hufe geben</b> macht geduldig: Putzen hebt die Laune je Stufe um 1 Punkt mehr.','<b>Gelassenheit</b> macht nervenstark: Eine schlechte Tagesform im Turnier kostet je Stufe 1 Punkt weniger.','<b>Verladen</b> macht reisefreudig: Turniere kosten je Stufe 2 Energie weniger.'])}<p>Ab Stufe 3 prägt eine Übung das Wesen des Pferdes.</p>`],
  ['Genetik, Hochzucht und Fellfarben',`<p>Die Anlage eines Fohlens ist je Basiswert das Mittel der Eltern, plus oder minus bis zu 5 Punkte Zufall. Dazu kommen bis zu 10 Punkte, je besser beide Eltern diesen Wert trainiert haben. So bestimmst du die Richtung: Aus trainierten Eltern wird über Generationen auch ein Hannoveraner zum Galopper. Eine Obergrenze gibt es nicht.</p><p>Haben die Eltern verschiedene Rassen, ist das Fohlen ein Mix.</p><p>Vier Gene bestimmen die Fellfarbe. Von jedem Gen gibt jeder Elternteil zufällig eine Hälfte weiter:</p>${list(['<b>To</b> macht beim Hannoveraner einen Schecken (Tobiano). Ein Elternteil mit To genügt für die Chance darauf. Ein Schimmel bleibt trotzdem weiß, und Fohlen zeigen die Flecken erst mit 18 Monaten.','<b>G</b> macht einen Schimmel, egal was sonst vererbt wird.','<b>ee</b> ohne G ergibt einen Fuchs.','<b>E</b> und <b>A</b> ohne G ergeben einen Braunen.','<b>E</b> und <b>aa</b> ohne G ergeben einen Rappen.'])}`],
  ['Postfach und Freunde',`<p>Unten auf jeder Seite stehen die Spieler, die gerade online sind, und der Weg zum Spielerverzeichnis. Ein Klick auf einen Namen öffnet das Profil. Dort kannst du schreiben und eine Freundschaftsanfrage schicken. Antworten, Anfragen und Neuigkeiten von deinem Hof landen im Postfach oben rechts.</p><p>Zwei Haken an deiner Nachricht heißen zugestellt, blaue Haken heißen gelesen.</p>`],
- ['Kopfzeile und Meldungen',`${list(['<b>Oben rechts</b> stehen Datum, Uhrzeit, deine Taler, das Postfach und dein Profil. Ein Klick auf die Taler öffnet das Kassenbuch. Der letzte Knopf wechselt zwischen hellem und dunklem Design.','<b>Rotes Postfach:</b> Du hast neue Nachrichten oder Anfragen.','<b>Menü:</b> Mein Hof führt in den Stall. Die Unterpunkte klappen auf, wenn du darüberfährst oder tippst.','<b>Startseite:</b> Ein Klick auf „The Horse Game“ führt dorthin. Unter <b>To-dos</b> stehen die Pferde, die noch gefüttert, geputzt oder ausgemistet werden wollen. Unter <b>Neuigkeiten</b> steht, was fertig oder passiert ist. Ein Klick führt hin, danach ist der Eintrag weg.','<b>Konto zurücksetzen:</b> im Profil, mit doppelter Bestätigung und Passwort.','<b>Vor Käufen, Verkäufen und dem Decken</b> fragt das Spiel noch einmal nach.','<b>Unten rechts</b> erscheint nach jeder Aktion kurz das Ergebnis. Neue Nachrichten kannst du dort direkt anklicken.'])}`],
+ ['Kopfzeile und Meldungen',`${list(['<b>Oben rechts</b> stehen Datum, Uhrzeit, deine Taler, das Postfach und dein Profil. Ein Klick auf die Taler öffnet das Kassenbuch. Der letzte Knopf wechselt zwischen hellem und dunklem Design.','<b>Rotes Postfach:</b> Du hast neue Nachrichten oder Anfragen.','<b>Menü:</b> Mein Hof führt in den Stall. Die Unterpunkte klappen auf, wenn du darüberfährst oder tippst.','<b>Startseite:</b> Ein Klick auf „The Horse Game“ führt dorthin. Unter <b>To-dos</b> stehen deine Pferde, zuerst die, die noch gefüttert, geputzt oder ausgemistet werden wollen. Ein gelber Punkt heißt offen, ein grüner versorgt. Unter <b>Neuigkeiten</b> steht, was fertig oder passiert ist. Ein Klick führt hin, danach ist der Eintrag weg.','<b>Konto zurücksetzen:</b> im Profil, mit doppelter Bestätigung und Passwort.','<b>Vor Käufen, Verkäufen und dem Decken</b> fragt das Spiel noch einmal nach.','<b>Unten rechts</b> erscheint nach jeder Aktion kurz das Ergebnis. Neue Nachrichten kannst du dort direkt anklicken.'])}`],
  ['Nachrichten melden',`<p>An jeder Nachricht, die du bekommst, ist eine kleine Fahne. Damit meldest du die Nachricht an die Admins. Sie sehen dann euren Chatverlauf, höchstens die letzten 100 Nachrichten. Andere Chats sehen sie nicht. Du bekommst Bescheid, sobald die Meldung geprüft ist.</p><p>Admins können einen Spieler für eine Zeit vom Postfach sperren. So lange kann er keine Nachrichten lesen oder schreiben.</p>`],
  ['Rangliste',`<p>Alle Ranglisten stehen auf einer Seite, jeweils die besten zehn und dein eigener Platz.</p>${list(['<b>Spieltage:</b> an wie vielen Tagen du angemeldet warst.','<b>Pferde:</b> alle Pferde auf deinem Hof, auch Fohlen.','<b>Turniersiege</b> und <b>gezüchtete Fohlen:</b> zählen seit deinem letzten Neuanfang.','<b>Bestes Pferd:</b> die höchste Anlage auf deinem Hof.'])}`],
  ['Namen und Notizen',`<p>Auf der Seite eines Pferdes blätterst du mit den Pfeilen links und rechts vom Bild durch deinen Stall.</p><p>Das Symbol vor dem Namen zeigt das Geschlecht: Stute, Hengst oder Wallach. Fahre mit der Maus darüber, um es zu lesen.</p><p>Jedes Pferd kannst du jederzeit umbenennen: Klicke auf seiner Seite auf den Stift neben dem Namen. „Zufallsname“ schlägt dir einen vor. Fohlen bekommen bei der Geburt einen zufälligen Namen.</p><p>Unter den Eigenschaften ist Platz für eine Notiz. Nur du siehst sie, und beim Verkauf wird sie gelöscht.</p>`]];
@@ -669,10 +670,10 @@ function news(){
 // Was die Pferde heute noch brauchen; dieselben Schwellen wie beim Lohn der Beteiligungen.
 function todos(){
  let offen=0;const n=S.horses.length,l=S.horses.map(h=>{
-  const need=[h.satt<70&&'füttern',h.pflege<80&&'putzen',!h.at_foot&&!clean(h)&&'ausmisten'].filter(Boolean);
+  const need=[h.satt<70&&'füttern',h.pflege<80&&'putzen',!h.at_foot&&!clean(h)&&'ausmisten'].filter(Boolean),lohn=need.length&&h.beteiligung&&h.lohn_day!==S.day;
   offen+=need.length>0;
-  return need.length?`<button type="button" data-a="open" data-v="${h.id}"><span><strong>${h.name}</strong><br><span class="mut">${need.join(', ')}</span></span>${h.beteiligung&&h.lohn_day!==S.day?`<span>${money(LOHN[h.beteiligung])}</span>`:''}</button>`:''}).join('');
- return `<div class="card liste" id="todos"><div class="kopf">${ico('todo')}<h3>To-dos</h3></div><div class="fortschritt"><span>${n-offen} von ${n} versorgt</span><span><i style="width:${n?(n-offen)/n*100:0}%"></i></span></div>${l||'<div class="leer">Alle Pferde sind versorgt.</div>'}</div>`;
+  return [need.length?0:1,`<button type="button" data-a="open" data-v="${h.id}"><span class="status ${need.length?'offen':'gut'}" aria-hidden="true"></span><span class="was"><strong>${h.name}</strong><br><span class="mut">${need.join(', ')||'versorgt'}</span></span>${lohn?`<span class="geld">${money(LOHN[h.beteiligung])}</span>`:''}</button>`]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
+ return `<div class="card liste" id="todos"><div class="kopf">${ico('todo')}<h3>To-dos</h3></div><div class="fortschritt"><span>${n-offen} von ${n} versorgt</span><span><i style="width:${n?(n-offen)/n*100:0}%"></i></span></div>${l}</div>`;
 }
 // Hauptmenü mit Unterpunkten
 const subMenu=k=>({stall:[['inventar','Lager'],['','Felder · bald'],['','Tiere · bald']],
@@ -694,6 +695,18 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
 $('nav').addEventListener('mouseleave',()=>{$('nav').classList.remove('shut');closeMenus()});
+// Wo man gerade ist, überlebt ein Neuladen. Ein neuer Tab beginnt auf der Startseite.
+const saveOrt=()=>{try{sessionStorage.setItem('ort',JSON.stringify({u:user.id,view,sel,stud,shopTab,libTab,player,talk,look}))}catch(e){}};
+function readOrt(){
+ try{const o=JSON.parse(sessionStorage.getItem('ort'));if(!o||o.u!==user.id||!(o.view in VIEWS||['start','profil','post','inventar'].includes(o.view)))return;
+  ({view,sel,stud,shopTab,libTab,player,look}=o);talk='talk' in o?o.talk:undefined}catch(e){}
+}
+async function checkOrt(){
+ if(!S)return;
+ if(stud&&!S.studs.some(s=>s.id===stud))stud=null;
+ if(view==='admin'){if(S.admin)await loadReports();else view='start'}
+ if(view==='post'&&talk!==undefined)await openTalk();
+}
 function render(){
  const typing=document.activeElement&&document.activeElement.id==='text';
  setTimeout(()=>{footer();const h=$('main').querySelector('h2'),k=view==='stall'&&horse(sel)?'':view;if(user&&h&&!h.querySelector('.ph')&&!h.closest('form'))h.insertAdjacentHTML('afterbegin',ico(k))});
@@ -716,6 +729,7 @@ function render(){
  else{const now=bars();if(now.length===old.length){const moved=now.map((b,i)=>[b,old[i],b.style.width]).filter(x=>x[1]!==x[2]);moved.forEach(([b,o])=>b.style.width=o);void main.offsetWidth;moved.forEach(([b,o,w])=>{b.style.width=w;if(parseFloat(w)>parseFloat(o))b.closest('.stat').classList.add('up')})}}
  if(act.a){const again=[...main.querySelectorAll('[data-a]')].find(b=>b.dataset.a===act.a&&b.dataset.v===act.v);if(again)again.focus({preventScroll:true})}
  lastKey=key;
+ saveOrt();
  tour();
 }
 // Nach einer Aktion ist der Tag schon abgeglichen, dann entfällt der Abgleich (synced).
@@ -787,7 +801,7 @@ const local={async top(v){if(tourAt()>=0&&matchMedia('(hover:hover)').matches){$
   const pool=names.filter(n=>n.weiblich===(h.sex==='Stute')&&!S.horses.some(x=>x.name===n.name));draft=pool[Math.floor(Math.random()*pool.length)].name},
  tree(id){tree(id)},result(id){resultPop(S.results.find(r=>r.id==id))},
  async go(v){view=v;look=null;sel=null;stud=null;trail=[];edit=null;player=null;talk=undefined;text='';if(v==='post')document.querySelectorAll('.toast.post').forEach(t=>t.remove());if(v==='markt')await loadMarket();if(v==='kasse')await loadLog();if(v==='admin')await loadReports();if(v==='post')await loadMail();if(v==='spieler'||v==='post'||v==='rang'){await db.rpc('ping',{online:true});await loadUsers()}},open(id){visit(+id,null)},stud(id){visit(null,+id)},trail(){[sel,stud]=trail.pop();edit=null},wipe(){wipePop(1)},wipe2(){wipePop(2)},retry:load,
- async logout(){$('coach').hidden=$('spot').hidden=true;lastStep=-1;place();await db.rpc('ping',{online:false});if(chan&&chan!==true)db.removeChannel(chan);chan=null;live=false;$('toasts').innerHTML='';document.title='The Horse Game';await db.auth.signOut();user=null;S=null;view='start';sel=null;stud=null;trail=[]}};
+ async logout(){$('coach').hidden=$('spot').hidden=true;lastStep=-1;place();await db.rpc('ping',{online:false});if(chan&&chan!==true)db.removeChannel(chan);chan=null;live=false;$('toasts').innerHTML='';document.title='The Horse Game';await db.auth.signOut();try{sessionStorage.removeItem('ort')}catch(e){}user=null;S=null;view='start';sel=null;stud=null;trail=[]}};
 // Dauert eine Aktion spürbar, zeigt ihr Knopf einen Kreis. Gibt die Funktion zum Beenden zurück.
 const wait=b=>{const k=setTimeout(()=>b.classList.add('wait'),120);return()=>{clearTimeout(k);b.classList.remove('wait')}};
 // Rückfrage vor Aktionen, die Geld kosten oder sich nicht zurücknehmen lassen
@@ -872,7 +886,7 @@ document.addEventListener('input',e=>{if(e.target.id==='text')text=e.target.valu
 document.addEventListener('change',async e=>{if(e.target.id!=='note')return;const h=horse(e.target.dataset.h),v=e.target.value.trim();h.note=v;const{error}=await db.rpc('play',{action:'note',horse:h.id,arg:v}).then(x=>x,x=>({error:x}));toast(error?'Die Notiz wurde nicht gespeichert.':'Notiz gespeichert.',{bad:!!error})});
 document.addEventListener('keydown',e=>{if(e.target.id==='note'&&e.key==='Enter')e.target.blur()});
 addEventListener('hashchange',()=>{if(!user){msg='';render()}});
-(async()=>{const{data}=await db.auth.getSession();if(data.session){user=data.session.user;await load()}render()})();
+(async()=>{const{data}=await db.auth.getSession();if(data.session){user=data.session.user;readOrt();await load();await checkOrt()}render()})();
 </script>
 </body>
 </html>
