@@ -47,7 +47,7 @@ dialog{background-color:var(--bg)}
 /* 4. Kopf- und Fußzeile */
 #head{background:var(--leiste);border-bottom:1px solid rgba(224,190,112,.55);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 4px 14px rgba(0,0,0,.18)}
 #head button{border-color:rgba(236,208,140,.34)}
-#head button:hover{background:rgba(236,208,140,.14)}
+#head button:not(:where(.banner)):hover{background:rgba(236,208,140,.14)}
 #head .home{color:#f3dfae;text-shadow:0 1px 2px rgba(0,0,0,.45)}#head .home:hover{background:none}
 #head #wetter{border-color:transparent}#head #purse{border-color:rgba(236,208,140,.22)}
 #foot{background:linear-gradient(180deg,var(--schimmer),transparent),var(--card);border-top-color:var(--rand-oben)}
