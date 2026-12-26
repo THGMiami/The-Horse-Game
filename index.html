@@ -245,7 +245,7 @@ const ABC={fuehren:['Führen','lernwillig'],hufe:['Hufe geben','geduldig'],ruhe:
 const SCHECKE={Brauner:'Braunschecke',Rappe:'Rappschecke',Fuchs:'Fuchsschecke'};
 const SCHECKRASSEN=['Hannoveraner','Araber'];
 const coatName=h=>(h.gen_to||'').includes('T')&&SCHECKRASSEN.includes(h.breed)&&SCHECKE[h.coat]||h.coat;
-const art=h=>{const foal=months(h)<18;return `<div class="stage${foal?' foal':isAdult(h)?'':' young'}"><img class="art" src="pferde/${foal?'fohlen':h.breed.toLowerCase().replace(/ /g,'-')}-${(foal?h.coat:coatName(h)).toLowerCase()}.png" alt="${foal?'Fohlen, ':''}${h.breed}, ${coatName(h)}" onerror="this.parentNode.remove()"></div>`};
+const art=h=>{const foal=months(h)<18;return `<div class="stage${foal?' foal':isAdult(h)?'':' young'}"><img class="art" src="pferde/${foal?'fohlen':h.breed.toLowerCase().replace(/ /g,'-')}-${coatName(h).toLowerCase()}.png" alt="${foal?'Fohlen, ':''}${h.breed}, ${coatName(h)}" onerror="this.parentNode.remove()"></div>`};
 const dayDate=d=>new Date(Date.UTC(2026,0,1)+d*864e5).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
 // Basiswerte in der Reihenfolge der Felder anlage und koennen
 const WERT={tempo:'Tempo',ausdauer:'Ausdauer',kraft:'Kraft',sprung:'Sprungkraft',wendigkeit:'Wendigkeit',gang:'Gang'};
@@ -1006,11 +1006,11 @@ const authPage=up=>`<form class="auth card" id="auth" data-up="${up?1:''}"><h2>$
 const RASSEN=['Hannoveraner','Araber','Englisches Vollblut','Quarter Horse','Traber'];
 let demo={breed:'Hannoveraner',coat:'Brauner',scheck:false,fohlen:false};
 function creator(){
- const {breed,coat,fohlen}=demo,mitSchecken=SCHECKRASSEN.includes(breed)&&!fohlen,scheck=mitSchecken&&demo.scheck;
+ const {breed,coat,fohlen}=demo,mitSchecken=SCHECKRASSEN.includes(breed),scheck=mitSchecken&&demo.scheck;
  const h={breed,coat,gen_to:scheck?'Tt':'',age:fohlen?0:6};
  const choice=(k,v,t,on)=>`<button type="button" data-demo="${k}" data-v="${v}" aria-pressed="${on}" aria-current="${on}">${t}</button>`;
  const farben=[...Object.keys(COAT).map(c=>choice('coat',c,`<span class="dot" style="background:${COAT[c]}"></span>${c}`,c===coat&&!scheck)),...(mitSchecken?Object.entries(SCHECKE).map(([c,n])=>choice('scheck',c,`<span class="dot scheck" style="--f:${COAT[c]}"></span>${n}`,c===coat&&scheck)):[])];
- return `<div class="scene">${art(h)}</div><div class="info"><p class="sub">Rasse</p><div class="tabs">${RASSEN.map(r=>choice('breed',r,r,r===breed)).join('')}</div><p class="sub">Farbe</p><div class="tabs">${farben.join('')}</div><p class="sub">Alter</p><div class="tabs">${choice('fohlen','','Ausgewachsen',!fohlen)}${choice('fohlen','1','Fohlen',fohlen)}</div><p class="mut">${fohlen?'Fohlen sehen bei allen Rassen gleich aus. Rasse und Schecken zeigen sich, wenn sie groß sind.':'Nur zum Ansehen: Dieses Pferd wird nicht gespeichert.'}</p></div>`;
+ return `<div class="scene">${art(h)}</div><div class="info"><p class="sub">Rasse</p><div class="tabs">${RASSEN.map(r=>choice('breed',r,r,r===breed)).join('')}</div><p class="sub">Farbe</p><div class="tabs">${farben.join('')}</div><p class="sub">Alter</p><div class="tabs">${choice('fohlen','','Ausgewachsen',!fohlen)}${choice('fohlen','1','Fohlen',fohlen)}</div><p class="mut">${fohlen?'Fohlen sehen bei allen Rassen gleich aus. Die Rasse zeigt sich, wenn sie groß sind.':'Nur zum Ansehen: Dieses Pferd wird nicht gespeichert.'}</p></div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if(!b)return;const k=b.dataset.demo,v=b.dataset.v;
  if(k==='breed')demo.breed=v;else if(k==='fohlen')demo.fohlen=!!v;else{demo.coat=v;demo.scheck=k==='scheck'}
