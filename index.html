@@ -118,7 +118,7 @@ ol.start li{flex-direction:row;align-items:center;gap:10px}ol.start li strong{fl
 .kette li.jetzt,ol.start li.jetzt{border:2px solid var(--acc)}li.zu{color:var(--mut)}li .stand{font-size:12px;color:var(--mut)}li.da .stand{color:inherit}
 .kette .track{width:100%}
 .felder{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.feld{display:flex;flex-direction:column}.feld .acts button{width:100%}.feld.zu{border-style:dashed}.feldbild{width:100%;height:auto;margin:4px 0}
-.start+.row{margin-top:14px}.feldbild,.feld .timer{flex:none}.feld .timer{margin:10px 0 0}#wishform{display:flex;flex-direction:column;gap:4px}#wishform select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}#wishimg .stage{margin:0 auto;max-width:320px}
+.start+.row{margin-top:14px}.feldbild,.feld .timer{flex:none}.feld .timer{margin:10px 0 0}#wishform{display:flex;flex-direction:column;gap:4px}#wishform select,#g-art{margin-bottom:8px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}#wishimg .stage{margin:0 auto;max-width:320px}
 [hidden]{display:none!important}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--line);margin-right:6px;vertical-align:-2px}
 select#studbreed{margin-bottom:6px}
@@ -641,7 +641,8 @@ async function ban(report,stunden){openRep=+report;const{data,error}=await db.rp
 function adminPage(){
  const open=reports.filter(x=>!x.closed_at),done=reports.filter(x=>x.closed_at);
  const item=x=>`<details class="card" ${x.id==openRep?'open':''}><summary>${x.reporter_name} meldet ${x.reported_name} <span class="mut">· ${stamp(x.created_at)}</span></summary><p>${x.reason?`Grund: ${esc(x.reason)}`:'<span class="mut">Kein Grund angegeben.</span>'}</p><div class="talk" tabindex="0" style="margin-top:12px">${x.chat.map(m=>`<p class="${m.id===x.message_id?'hit':''}"><b>${m.who}</b><br>${esc(m.body)}<br><span class="mut">${stamp(m.at)}${m.id===x.message_id?' · gemeldete Nachricht':''}</span></p>`).join('')}</div><div class="acts">${x.closed_at?`<span class="mut">Erledigt am ${stamp(x.closed_at)}</span>`:btn('closereport',x.id,'Als erledigt markieren',0,1)}</div>${banBox(x)}</details>`;
- return `<h2>Admin</h2><h3 style="margin-bottom:12px">Offene Meldungen (${open.length})</h3>${open.map(item).join('')||'<div class="card">Keine offenen Meldungen.</div>'}${done.length?`<h3 style="margin:20px 0 12px">Erledigt</h3>${done.map(item).join('')}`:''}`;
+ const geben=`<div class="card" style="margin-bottom:20px"><h3>Mir geben</h3><div class="grid two"><form data-geben><label class="mut" for="g-taler">Taler</label><input id="g-taler" type="number" min="1" max="100000" value="1000" required><div class="acts"><button class="p">Taler gutschreiben</button></div></form><form data-geben><label class="mut" for="g-art">Gegenstand</label><select id="g-art">${S.items.map(i=>`<option value="${i.id}">${i.name}</option>`).join('')}</select><label class="mut" for="g-menge">Menge</label><input id="g-menge" type="number" min="1" max="100" value="1" required><div class="acts"><button class="p">Ins Lager legen</button></div></form></div></div>`;
+ return `<h2>Admin</h2>${geben}<h3 style="margin-bottom:12px">Offene Meldungen (${open.length})</h3>${open.map(item).join('')||'<div class="card">Keine offenen Meldungen.</div>'}${done.length?`<h3 style="margin:20px 0 12px">Erledigt</h3>${done.map(item).join('')}`:''}`;
 }
 async function loadReports(){const{data,error}=await db.rpc('admin_reports');if(!error)reports=data}
 function post(){
@@ -1011,6 +1012,7 @@ async function submit(e){
  if(e.target.id==='name'){const{data,error}=await db.rpc('set_username',{name:$('uname').value});if(!error)await load();say(error,data);busy=false;render();return}
  if(e.target.id==='rename'){draft=$('hname').value;const{data,error}=await db.rpc('play',{action:'rename',horse:edit,arg:draft});await load(true);if(!error)edit=null;say(error,data);busy=false;render();return}
  if(e.target.id==='deckform'){const{data,error}=await db.rpc('play',{action:'deck',horse:+e.target.dataset.h,arg:$('deckfee').value});await load(true);say(error,data);busy=false;render();return}
+ if('geben' in e.target.dataset){const ding=e.target.querySelector('select'),n=e.target.querySelector('input[type=number]').value;const{data,error}=await db.rpc('admin_geben',{art:ding?ding.value:'taler',menge:+n});await load(true);say(error,data);busy=false;render();return}
  if(e.target.id==='wishform'){const{data,error}=await db.rpc('wunschpferd',{arg:[$('wbreed').value,$('wcoat').value,$('wsex').value,$('wname').value.trim()].join(';')});if(error){$('werr').textContent=error.message;busy=false;return}$('pop').close();await load(true);say(error,data);busy=false;render();return}
  if(e.target.id==='offer'){const{data,error}=await db.rpc('play',{action:'offer',horse:+e.target.dataset.h,arg:$('price').value});await load(true);say(error,data);busy=false;render();return}
  if(e.target.id==='write'){text=$('text').value;const{error}=await db.rpc('social',{action:'send',player:talk,body:text});await loadMail();if(!error)text='';say(error);busy=false;render();return}
