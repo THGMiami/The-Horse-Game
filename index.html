@@ -13,7 +13,7 @@
 .wrap{padding:16px 20px}main{position:relative;min-width:0}
 h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0}h1{font-size:22px}h2{font-size:28px;margin:8px 0 16px}h3{font-size:20px}
 header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-nav:empty{display:none}nav{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 20px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.1);position:relative;z-index:10}
+nav:empty{display:none}nav{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 20px;padding:6px;justify-content:center;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.1);position:relative;z-index:10}
 .menu{position:relative}nav>button,.menu>button{border:0;background:none;border-radius:9px;padding:9px 18px;font-weight:600;font-size:17px;white-space:nowrap}
 nav>button[aria-current=true],.menu>button[aria-current=true]{background:var(--fill);color:var(--on)}
 .drop{display:none;position:absolute;left:0;top:100%;min-width:220px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -22,7 +22,7 @@ nav>button[aria-current=true],.menu>button[aria-current=true]{background:var(--f
 @media(max-width:700px){.menu{position:static}.drop{left:6px;right:6px}nav>button,.menu>button{padding:7px 10px;font-size:15px}}
 button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
 button.p{background:var(--fill);border-color:var(--fill);color:var(--on)}button:disabled{opacity:.4;cursor:default}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.herd .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),440px));justify-content:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .mut{color:var(--mut);font-size:14px}.sx{display:inline-flex;flex:none;position:relative;vertical-align:-4px}.sx svg{width:24px;height:24px}.sx.w{color:var(--w)}.sx.m{color:var(--m)}.sx.g{color:var(--g)}.sx:hover::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 6px);padding:3px 8px;border-radius:6px;background:var(--ink);color:var(--bg);font:13px/1.4 system-ui,sans-serif;white-space:nowrap;pointer-events:none;z-index:5}
 .stat{display:grid;grid-template-columns:90px 1fr 32px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
@@ -39,7 +39,7 @@ input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(
 .pair{position:relative;aspect-ratio:1.27;max-width:340px;margin:0 auto 12px}.pair .stage{position:absolute;left:0;bottom:4%;width:100%;margin:0;max-width:none}.pair .stage.foal{width:76%;left:5%;bottom:0;pointer-events:none}.pair .foal .art{filter:drop-shadow(0 0 2px rgba(0,0,0,.4))}.young .art{transform:scale(.88);transform-origin:50% 97%}
 .detail{padding:0;overflow:hidden}.scene{padding:16px 16px 20px;background:var(--scene)}.scene .stage,.scene .pair{margin-bottom:0}.scene .pair{max-width:640px}.info{padding:14px 16px;background:var(--soft);border-top:1px solid var(--softline)}.info .mut{color:var(--softmut)}
 .hot{position:absolute;border:0;background:none;padding:0;border-radius:12px}.hot:hover{background:var(--hover)}
-.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
 .icon{border:0;background:none;padding:6px;line-height:0;color:var(--acc)}.icon:hover{background:var(--hover)}.name{display:flex;align-items:center;gap:4px}
 .rename{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rename input{width:200px;margin:0}
 .link{border:0;background:none;padding:0;color:var(--acc);text-decoration:underline}.sub{margin:12px 0 4px;font-weight:600;font-size:14px}
@@ -75,14 +75,12 @@ button.purse{font:inherit;font-weight:700;cursor:pointer}
 .horse{display:grid;gap:12px;margin-top:12px}.horse .col{display:contents}.horse .card h3{margin-bottom:4px}.horse .zu button{white-space:nowrap}
 .horse .pic{order:1}.horse .z{order:2}.horse .a{order:3}.horse .t{order:3}.horse .zu{order:4}.horse .u{order:5}.horse .g{order:6}.horse .v{order:7}
 @media(min-width:700px){.horse{grid-template-columns:1fr 1fr}.horse .pic{grid-column:1/-1}}
-@media(min-width:1360px){.horse{max-width:1500px;grid-template-columns:280px minmax(0,1fr) 300px}.horse .col{display:flex;flex-direction:column;gap:12px}.horse .pic{grid-column:auto}.horse .col>.card:last-child{flex:1}}
-.news{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}.news h3{margin-right:4px}.herd{margin-bottom:24px}.herd>h3,.herd>.row{margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--line)}.herd>.row h3{margin:0}.news button{text-align:left}
-.news.none{background:none;border-color:transparent;opacity:.7}.news.none h3{font-size:15px;color:var(--mut)}
-@media(min-width:1100px){.wrap:has(#side>*){display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:24px;align-items:start}.wrap:has(#side>*)>*{grid-column:2}.wrap:has(#side>*)>#side{grid-column:1;grid-row:1/4}.news{display:block;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:12px}.news button{display:block;width:100%;margin-top:8px}}
+@media(min-width:1360px){.horse{max-width:1500px;margin-inline:auto;grid-template-columns:280px minmax(0,1fr) 300px}.horse .col{display:flex;flex-direction:column;gap:12px}.horse .pic{grid-column:auto}.horse .col>.card:last-child{flex:1}}
+.herd{margin-bottom:24px}.herd>h3,.herd>.row{margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--line)}.herd>.row h3{margin:0}
 .angebot .stage{margin-bottom:8px}.steck{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 12px}.gene{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 6px;font-size:14px;text-align:center}.gene span{color:var(--mut);overflow-wrap:anywhere}
 .shows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}.shows button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:13px;line-height:1.3}.shows button[aria-pressed=true]{border:2px solid var(--fill);padding:7px 3px}.shows .ico{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--soft);font-weight:700;object-fit:contain}
-.shows button,.train{transition:background .25s,box-shadow .25s}.shows button.lit,.train.lit{background:var(--hover);box-shadow:0 0 0 4px var(--hover);border-radius:8px}.scene{position:relative}.step{position:absolute;top:0;bottom:0;width:44px;z-index:3;border:0;border-radius:0;padding:0;background:none;color:#fff;font-size:34px;line-height:1;opacity:.55;text-shadow:0 1px 4px rgba(0,0,0,.7)}.step.prev{left:0}.step.next{right:0}.step:hover,.step:focus-visible{opacity:1;background:rgba(0,0,0,.12)}.ware{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(165px,220px))}
-.offers{display:flex;flex-direction:column;gap:10px;max-width:1100px}.offer{display:grid;grid-template-columns:180px minmax(0,1fr) 210px;gap:16px;align-items:center;padding:12px}.offer .stage{margin:0}.offer .what{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;background:none;padding:6px 8px}.offer .what:hover{background:var(--hover)}.offer .who{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.shows button,.train{transition:background .25s,box-shadow .25s}.shows button.lit,.train.lit{background:var(--hover);box-shadow:0 0 0 4px var(--hover);border-radius:8px}.scene{position:relative}.step{position:absolute;top:0;bottom:0;width:44px;z-index:3;border:0;border-radius:0;padding:0;background:none;color:#fff;font-size:34px;line-height:1;opacity:.55;text-shadow:0 1px 4px rgba(0,0,0,.7)}.step.prev{left:0}.step.next{right:0}.step:hover,.step:focus-visible{opacity:1;background:rgba(0,0,0,.12)}.ware{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(165px,220px));justify-content:center}
+.offers{display:flex;flex-direction:column;gap:10px;max-width:1100px;margin:0 auto}.offer{display:grid;grid-template-columns:180px minmax(0,1fr) 210px;gap:16px;align-items:center;padding:12px}.offer .stage{margin:0}.offer .what{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;background:none;padding:6px 8px}.offer .what:hover{background:var(--hover)}.offer .who{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 @media(max-width:700px){.offer{grid-template-columns:110px minmax(0,1fr)}.offer .who{grid-column:1/-1}}
 .lib{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}.toc{position:sticky;top:12px;display:flex;flex-direction:column;gap:2px}.toc button{text-align:left;border:0;background:none;font-weight:600}.toc button:hover{background:var(--hover)}.toc button[aria-current=true]{background:var(--fill);color:var(--on)}
 @media(max-width:700px){.lib{grid-template-columns:1fr;gap:12px}.toc{position:static;flex-direction:row;flex-wrap:wrap}}.off>p.why{margin:0 0 10px;font-weight:600}.off>.aus{opacity:.45;filter:grayscale(1)}
@@ -95,6 +93,7 @@ h2:has(>.ph){display:flex;align-items:center;gap:12px}.goals .ph{width:30px;heig
 .ranks{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start}.ranks .card>.ph{float:right;width:34px;height:34px}.ranks .ph svg{width:22px;height:22px}.ranks .rank{font-size:14px;margin-top:14px}.ranks .rank td{padding:4px}.ranks .rank td:first-child{width:34px}.ranks .rib{width:26px;height:26px;font-size:13px}.ranks img.rib{width:28px;height:36px}
 body{min-height:100vh;display:flex;flex-direction:column}.wrap{flex:1 0 auto}
 #foot{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;margin-top:24px;padding:16px 20px;background:var(--fill);color:#fff}#foot .wer{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}#foot .link{color:#fff}#foot>button{color:#fff;background:none;border-color:rgba(255,255,255,.5);font-weight:600}.punkt{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7ee08a;margin-right:6px}
+.heute{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));margin-top:12px;align-items:stretch}.liste h3{margin-bottom:8px}.liste button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:8px;text-align:left}
 /* Gezeichnete Box hinter den Pferden; dunkle Variante mit Lampenlicht, der Saum hebt Rappen ab. */
 .scene,#main .pick>.stage,#main .pick>.pair{background:#d6b887 url(box.svg) center bottom/cover}
 :root[data-theme=dark] .scene,:root[data-theme=dark] #main .pick>.stage,:root[data-theme=dark] #main .pick>.pair{background:#5a4a35 url(box-dunkel.svg) center bottom/cover}
@@ -130,7 +129,6 @@ details.card{margin-bottom:8px}summary{cursor:pointer;font:400 20px Georgia,seri
 <header id="head"><h1><button type="button" class="home" data-a="go" data-v="start">The Horse Game</button></h1><div class="tools"><div id="top"></div><button type="button" id="theme" class="chip"></button></div></header>
 <div class="wrap">
 <nav id="nav"></nav>
-<div id="side"></div>
 <div id="msg" role="status"></div>
 <main id="main">Lädt …</main>
 </div>
@@ -176,7 +174,7 @@ const away=h=>rest(h.turnier_bis)>0;
 const waits=h=>away(h)?uhr(h.turnier_bis,120,'Beim Turnier'):busyJob(h)?uhr(S.job.bis,JOBS.find(j=>j[0]===S.job.id)[4],'Beim Job'):rest(h.pause_bis)?uhr(h.pause_bis,60,'Wird trainiert'):'';
 const CLASSES=[{n:'Einsteiger',fee:20,prize:120},{n:'Fortgeschritten',fee:60,prize:360},{n:'Profi',fee:100,prize:650},{n:'Meisterklasse',fee:150,prize:1000}];
 
-let names=null,edit=null,draft='',users=[],user=null,S=null,view='stall',sel=null,stud=null,trail=[],msg='',busy=false;
+let names=null,edit=null,draft='',users=[],user=null,S=null,view='start',sel=null,stud=null,trail=[],msg='',busy=false;
 let span=7,log=[],libTab='start',reports=[],bad=false,live=false,chan=null,shopTab='markt',look=null,showDisc=null,gearTab=null,player=null,talk=undefined,text='';
 const $=i=>document.getElementById(i);
 const horse=id=>S.horses.find(h=>h.id==id);
@@ -186,7 +184,7 @@ const foalOf=h=>S.horses.find(x=>x.at_foot&&x.mother_id===h.id);
 const rb=h=>h.beteiligung==='reit'?'Reitbeteiligung':h.beteiligung?'Pflegebeteiligung':'',LOHN={reit:40,pflege:25};
 const used=()=>S.horses.filter(h=>!h.at_foot&&!h.beteiligung).length;
 const full=()=>used()>=S.boxes;
-const herd=()=>{const n=used(),f=S.horses.length-n;return `${plural(n,'Pferd','Pferde')}${f?` und ${f} Fohlen`:''}`};
+const herd=()=>{const n=used(),f=S.horses.filter(h=>h.at_foot).length,b=S.horses.filter(h=>h.beteiligung).length,l=[(n||!b)&&plural(n,'Pferd','Pferde'),f&&`${f} Fohlen`,b&&plural(b,'Beteiligung','Beteiligungen')].filter(Boolean);return l.length>1?`${l.slice(0,-1).join(', ')} und ${l.at(-1)}`:l[0]};
 const pair=(m,f)=>`<div class="pair">${art(m)}${art(f)}</div>`;
 const sireOf=h=>h.sire_id&&horse(h.sire_id)||S.studs.find(s=>s.id===h.stud_id);
 const pots=h=>{const max=Math.max(100,...h.anlage);return `<div class="wert">${Object.values(WERT).map((t,i)=>`<div class="stat"><span>${t}</span><span class="bar"><i style="width:${h.anlage[i]/max*100}%"></i></span><span>${h.anlage[i]}</span></div>`).join('')}</div>`};
@@ -568,7 +566,7 @@ function wipePop(n){
  :`<h2>Letzte Bestätigung</h2><form id="wipe"><label class="mut" for="wipepw">Dein Passwort</label><input id="wipepw" type="password" autocomplete="current-password" required><p class="err" id="wipeerr" role="alert"></p><div class="acts"><button class="p">Endgültig zurücksetzen</button><button type="button" data-close>Abbrechen</button></div></form>`);
 }
 const NAME=`<form class="auth card" id="name"><h2>Wähle deinen Namen</h2><input id="uname" placeholder="Nutzername" minlength="3" maxlength="20" required><p class="mut">Andere Spieler sehen ihn. Er lässt sich später nicht ändern.</p><div class="acts"><button class="p">Speichern</button></div></form>`;
-function home(){const tile=(v,t,d)=>`<div class="card tile"><h3>${t}</h3><p class="mut">${d}</p>${btn('go',v,'Öffnen')}</div>`;return `<h2>Willkommen, ${S.name}</h2><p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('stall','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt','Markt','Finde ein neues Pferd.')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div>`}
+function home(){const tile=(v,t,d)=>`<div class="card tile"><h3>${t}</h3><p class="mut">${d}</p>${btn('go',v,'Öffnen')}</div>`;return `<h2>Willkommen, ${S.name}</h2><p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('stall','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt','Markt','Finde ein neues Pferd.')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>`}
 const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Kopfzeile und Meldungen']],
  pferde:['Pferde',['Pflege und Wohlbefinden','Reitbeteiligung','Futter','Ausrüstung','Ausmisten und Verletzungen','Basiswerte und Training','Rassen','Boxen','Namen und Notizen']],
  zucht:['Zucht',['Zucht','Vom Fohlen zum Reitpferd','Fohlen-ABC und Wesen','Genetik, Hochzucht und Fellfarben']],
@@ -595,7 +593,7 @@ function library(){
  ['Fohlen-ABC und Wesen',`<p>Eine Übung kostet 20 Energie und dauert 1 Stunde. Danach gibt es eine Stufe, höchstens 5 je Übung. Der Erfolg bleibt ein Leben lang:</p>${list(['<b>Führen</b> macht lernwillig: Training kostet je Stufe 1 Energie weniger.','<b>Hufe geben</b> macht geduldig: Putzen hebt die Laune je Stufe um 1 Punkt mehr.','<b>Gelassenheit</b> macht nervenstark: Eine schlechte Tagesform im Turnier kostet je Stufe 1 Punkt weniger.','<b>Verladen</b> macht reisefreudig: Turniere kosten je Stufe 2 Energie weniger.'])}<p>Ab Stufe 3 prägt eine Übung das Wesen des Pferdes.</p>`],
  ['Genetik, Hochzucht und Fellfarben',`<p>Die Anlage eines Fohlens ist je Basiswert das Mittel der Eltern, plus oder minus bis zu 5 Punkte Zufall. Dazu kommen bis zu 10 Punkte, je besser beide Eltern diesen Wert trainiert haben. So bestimmst du die Richtung: Aus trainierten Eltern wird über Generationen auch ein Hannoveraner zum Galopper. Eine Obergrenze gibt es nicht.</p><p>Haben die Eltern verschiedene Rassen, ist das Fohlen ein Mix.</p><p>Vier Gene bestimmen die Fellfarbe. Von jedem Gen gibt jeder Elternteil zufällig eine Hälfte weiter:</p>${list(['<b>To</b> macht beim Hannoveraner einen Schecken (Tobiano). Ein Elternteil mit To genügt für die Chance darauf. Ein Schimmel bleibt trotzdem weiß, und Fohlen zeigen die Flecken erst mit 18 Monaten.','<b>G</b> macht einen Schimmel, egal was sonst vererbt wird.','<b>ee</b> ohne G ergibt einen Fuchs.','<b>E</b> und <b>A</b> ohne G ergeben einen Braunen.','<b>E</b> und <b>aa</b> ohne G ergeben einen Rappen.'])}`],
  ['Postfach und Freunde',`<p>Unten auf jeder Seite stehen die Spieler, die gerade online sind, und der Weg zum Spielerverzeichnis. Ein Klick auf einen Namen öffnet das Profil. Dort kannst du schreiben und eine Freundschaftsanfrage schicken. Antworten, Anfragen und Neuigkeiten von deinem Hof landen im Postfach oben rechts.</p><p>Zwei Haken an deiner Nachricht heißen zugestellt, blaue Haken heißen gelesen.</p>`],
- ['Kopfzeile und Meldungen',`${list(['<b>Oben rechts</b> stehen Datum, Uhrzeit, deine Taler, das Postfach und dein Profil. Ein Klick auf die Taler öffnet das Kassenbuch. Der letzte Knopf wechselt zwischen hellem und dunklem Design.','<b>Rotes Postfach:</b> Du hast neue Nachrichten oder Anfragen.','<b>Menü:</b> Mein Hof führt in den Stall. Die Unterpunkte klappen auf, wenn du darüberfährst oder tippst.','<b>Neues:</b> erscheint nur, wenn etwas passiert ist. Ein Klick führt hin, danach ist der Eintrag weg.','<b>Konto zurücksetzen:</b> im Profil, mit doppelter Bestätigung und Passwort.','<b>Vor Käufen, Verkäufen und dem Decken</b> fragt das Spiel noch einmal nach.','<b>Unten rechts</b> erscheint nach jeder Aktion kurz das Ergebnis. Neue Nachrichten kannst du dort direkt anklicken.'])}`],
+ ['Kopfzeile und Meldungen',`${list(['<b>Oben rechts</b> stehen Datum, Uhrzeit, deine Taler, das Postfach und dein Profil. Ein Klick auf die Taler öffnet das Kassenbuch. Der letzte Knopf wechselt zwischen hellem und dunklem Design.','<b>Rotes Postfach:</b> Du hast neue Nachrichten oder Anfragen.','<b>Menü:</b> Mein Hof führt in den Stall. Die Unterpunkte klappen auf, wenn du darüberfährst oder tippst.','<b>Startseite:</b> Ein Klick auf „The Horse Game“ führt dorthin. Unter <b>To-dos</b> stehen die Pferde, die noch gefüttert, geputzt oder ausgemistet werden wollen. Unter <b>Neuigkeiten</b> steht, was fertig oder passiert ist. Ein Klick führt hin, danach ist der Eintrag weg.','<b>Konto zurücksetzen:</b> im Profil, mit doppelter Bestätigung und Passwort.','<b>Vor Käufen, Verkäufen und dem Decken</b> fragt das Spiel noch einmal nach.','<b>Unten rechts</b> erscheint nach jeder Aktion kurz das Ergebnis. Neue Nachrichten kannst du dort direkt anklicken.'])}`],
  ['Nachrichten melden',`<p>An jeder Nachricht, die du bekommst, ist eine kleine Fahne. Damit meldest du die Nachricht an die Admins. Sie sehen dann euren Chatverlauf, höchstens die letzten 100 Nachrichten. Andere Chats sehen sie nicht. Du bekommst Bescheid, sobald die Meldung geprüft ist.</p><p>Admins können einen Spieler für eine Zeit vom Postfach sperren. So lange kann er keine Nachrichten lesen oder schreiben.</p>`],
  ['Rangliste',`<p>Alle Ranglisten stehen auf einer Seite, jeweils die besten zehn und dein eigener Platz.</p>${list(['<b>Spieltage:</b> an wie vielen Tagen du angemeldet warst.','<b>Pferde:</b> alle Pferde auf deinem Hof, auch Fohlen.','<b>Turniersiege</b> und <b>gezüchtete Fohlen:</b> zählen seit deinem letzten Neuanfang.','<b>Bestes Pferd:</b> die höchste Anlage auf deinem Hof.'])}`],
  ['Namen und Notizen',`<p>Auf der Seite eines Pferdes blätterst du mit den Pfeilen links und rechts vom Bild durch deinen Stall.</p><p>Das Symbol vor dem Namen zeigt das Geschlecht: Stute, Hengst oder Wallach. Fahre mit der Maus darüber, um es zu lesen.</p><p>Jedes Pferd kannst du jederzeit umbenennen: Klicke auf seiner Seite auf den Stift neben dem Namen. „Zufallsname“ schlägt dir einen vor. Fohlen bekommen bei der Geburt einen zufälligen Namen.</p><p>Unter den Eigenschaften ist Platz für eine Notiz. Nur du siehst sie, und beim Verkauf wird sie gelöscht.</p>`]];
@@ -641,21 +639,31 @@ let memSeen=[];
 const seenList=()=>{try{return JSON.parse(localStorage.getItem(seenKey()))||[]}catch(e){return memSeen}};
 const markSeen=id=>{memSeen=[...seenList().filter(x=>x!==id),id].slice(-200);try{localStorage.setItem(seenKey(),JSON.stringify(memSeen))}catch(e){}};
 function news(){
- const l=[],seen=new Set(seenList()),add=(id,t,a,v)=>{if(!seen.has(id))l.push(`<button type="button" data-a="${a}" data-v="${v}" data-n="${esc(id)}">${t}</button>`)};
+ const fresh=d=>[0,1].some(n=>date(d)===date(Date.now()-n*864e5));
+ const l=[],seen=new Set(seenList()),add=(id,t,a,v)=>{if(!seen.has(id))l.push(`<button type="button" data-a="${a}" data-v="${v}" data-n="${esc(id)}"><span>${t}</span></button>`)};
  for(const h of S.horses){const m=horse(h.mother_id),months_=S.day-h.born_day;
   if(h.mother_id&&months_===0)add(`born:${h.id}`,`${m?m.name:h.dam} hat ein Fohlen geboren: ${h.name}`,'open',h.id);
   if(months_===24)add(`train:${h.id}`,`${h.name} ist 2 Jahre alt und darf jetzt trainieren`,'open',h.id);
   if(months_===36)add(`show:${h.id}`,`${h.name} ist 3 Jahre alt und darf jetzt zu Turnieren`,'open',h.id);
-  if(h.satt<50)l.push(`<button type="button" data-a="open" data-v="${h.id}">${h.name} hat Hunger</button>`);}
+ }
  for(const f of S.foaling){const m=horse(f.mare_id);if(m&&f.due_day-S.day===1)add(`soon:${m.id}:${f.due_day}`,`Morgen kommt das Fohlen von ${m.name}`,'open',m.id)}
- for(const x of S.results){const h=horse(x.horse_id);if(h&&date(x.created_at)===date(new Date()))add(`result:${x.id}`,`${h.name}: ${x.place}. Platz im Turnier ${discip(x.disc).name}`,'result',x.id)}
+ for(const t of S.pay){const j=JOBS.find(j=>j[1]===t.reason);if(j&&fresh(t.created_at))add(`job:${t.id}`,`${j[1]} erledigt: +${money(t.amount)}`,'go','jobs')}
+ for(const e of S.events)if(fresh(e.created_at))add(`learn:${e.id}`,esc(e.text),'open',e.horse_id);
+ for(const x of S.results){const h=horse(x.horse_id);if(h&&fresh(x.created_at))add(`result:${x.id}`,`${h.name}: ${x.place}. Platz im Turnier ${discip(x.disc).name}`,'result',x.id)}
  const now=date(new Date()),unreadFrom=new Map();
  for(const m of S.mail.messages){
   if(!m.mine&&!m.who){if(date(m.at)===now)add(`sys:${m.id}`,esc(m.body),'talk','')}
   else if(m.unread)unreadFrom.set(m.who,m.id)}
  for(const[who,id]of unreadFrom)add(`msg:${id}`,`Neue Nachricht von ${esc(who)}`,'talk',esc(who));
  for(const f of S.mail.friends)if(f.state==='anfrage')add(`friend:${f.name}`,`${esc(f.name)} möchte mit dir befreundet sein`,'go','post');
- return `<aside class="news${l.length?'':' none'}" id="news" aria-label="Neues"><h3>Neues</h3>${l.join('')||'<i class="mut">Nichts Neues …</i>'}</aside>`;
+ return `<div class="card liste" id="news"><h3>Neuigkeiten</h3>${l.join('')||'<i class="mut">Nichts Neues …</i>'}</div>`;
+}
+// Was die Pferde heute noch brauchen; dieselben Schwellen wie beim Lohn der Beteiligungen.
+function todos(){
+ const l=S.horses.map(h=>{
+  const need=[h.satt<70&&'füttern',h.pflege<80&&'putzen',!h.at_foot&&!clean(h)&&'ausmisten'].filter(Boolean);
+  return need.length?`<button type="button" data-a="open" data-v="${h.id}"><span><strong>${h.name}</strong><br><span class="mut">${need.join(', ')}</span></span>${h.beteiligung&&h.lohn_day!==S.day?`<span>${money(LOHN[h.beteiligung])}</span>`:''}</button>`:''}).join('');
+ return `<div class="card liste" id="todos"><h3>To-dos</h3>${l||'<i class="mut">Alle Pferde sind versorgt.</i>'}</div>`;
 }
 // Hauptmenü mit Unterpunkten
 const subMenu=k=>({stall:[['inventar','Lager'],['','Felder · bald'],['','Tiere · bald']],
@@ -692,7 +700,7 @@ function render(){
  menu();
  const key=[view,sel,stud,player,talk,shopTab,libTab,look].join('|'),main=$('main'),bars=()=>[...main.querySelectorAll('.bar i')],old=key===lastKey?bars().map(b=>b.style.width):[],act=document.activeElement&&main.contains(document.activeElement)?document.activeElement.dataset:{};
  const page=view==='start'?home():view==='profil'?profile():view==='post'?post():view==='inventar'?inventory():VIEWS[view][1]();
- $('side').innerHTML=news();main.innerHTML=page;
+ main.innerHTML=page;
  const t=$('talk');if(t)t.scrollTop=t.scrollHeight;if(typing&&$('text'))$('text').focus();
  if(key!==lastKey){main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter')}
  // Balken laufen vom alten zum neuen Wert, gestiegene leuchten kurz auf.
@@ -704,10 +712,10 @@ function render(){
 // Nach einer Aktion ist der Tag schon abgeglichen, dann entfällt der Abgleich (synced).
 async function load(synced){
  if(!synced){const n=await db.rpc('play',{action:'sync',horse:null,arg:null});if(!n.error&&n.data)msg=n.data;await db.rpc('ping',{online:true})}
- const r=await Promise.all([db.from('profiles').select('*').single(),db.from('horses').select('*').order('id'),db.from('catalog').select('*').order('id'),loadUsers(),db.from('items').select('*').order('id'),db.from('inventory').select('*').order('item'),db.from('studs').select('*').order('id'),db.from('foaling').select('*').order('mare_id'),db.from('results').select('*').order('id',{ascending:false}).limit(100),db.from('breeds').select('*').order('name'),db.from('disciplines').select('*').order('pos'),db.rpc('class_levels'),db.rpc('dealer'),db.rpc('market'),db.rpc('mailbox'),db.from('goals').select('*').order('id'),db.rpc('beteiligungen'),db.rpc('schecken')]);
+ const r=await Promise.all([db.from('profiles').select('*').single(),db.from('horses').select('*').order('id'),db.from('catalog').select('*').order('id'),loadUsers(),db.from('items').select('*').order('id'),db.from('inventory').select('*').order('item'),db.from('studs').select('*').order('id'),db.from('foaling').select('*').order('mare_id'),db.from('results').select('*').order('id',{ascending:false}).limit(100),db.from('breeds').select('*').order('name'),db.from('disciplines').select('*').order('pos'),db.rpc('class_levels'),db.rpc('dealer'),db.rpc('market'),db.rpc('mailbox'),db.from('goals').select('*').order('id'),db.rpc('beteiligungen'),db.rpc('schecken'),db.from('transactions').select('*').order('id',{ascending:false}).limit(60),db.from('ereignisse').select('*').order('id',{ascending:false}).limit(30)]);
  const fail=r.find(x=>x&&x.error);if(fail){S=null;bad=true;msg='Laden fehlgeschlagen: '+fail.error.message;return}
  if(view==='kasse')await loadLog();
- S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,items:r[4].data,inv:Object.fromEntries(r[5].data.map(x=>[x.item,x.quantity])),boxes:r[0].data.boxes,started:r[0].data.started_day,studs:r[6].data,foaling:r[7].data,results:r[8].data,breeds:r[9].data,disciplines:r[10].data,levels:r[11].data,dealer:r[12].data,market:r[13].data,mail:r[14].data,goals:r[15].data,offers:r[16].data,tut:r[0].data.tutorial_done,daily:(p=>p.aufgaben_tag===p.game_day?{train:p.n_train,job:p.n_job,turnier:p.n_turnier}:{train:0,job:0,turnier:0})(r[0].data),job:r[0].data.job?{id:r[0].data.job,horse:r[0].data.job_horse,bis:r[0].data.job_bis}:null};
+ S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,items:r[4].data,inv:Object.fromEntries(r[5].data.map(x=>[x.item,x.quantity])),boxes:r[0].data.boxes,started:r[0].data.started_day,studs:r[6].data,foaling:r[7].data,results:r[8].data,breeds:r[9].data,disciplines:r[10].data,levels:r[11].data,dealer:r[12].data,market:r[13].data,mail:r[14].data,goals:r[15].data,offers:r[16].data,pay:r[18].data,events:r[19].data,tut:r[0].data.tutorial_done,daily:(p=>p.aufgaben_tag===p.game_day?{train:p.n_train,job:p.n_job,turnier:p.n_turnier}:{train:0,job:0,turnier:0})(r[0].data),job:r[0].data.job?{id:r[0].data.job,horse:r[0].data.job_horse,bis:r[0].data.job_bis}:null};
  schecken(r[17].data);
  if(S.name)listen();
 }
@@ -733,7 +741,7 @@ async function pull(){
    for(const f of S.mail.friends.filter(f=>f.state==='anfrage'&&!asked.has(f.name)))toast('möchte mit dir befreundet sein.',{title:f.name,action:'go',value:'post'});
    if(S.admin&&S.mail.reports>count)toast('Es gibt eine neue Meldung.',{title:'Admin',action:'go',value:'admin'});
    if(!busy&&fresh.some(m=>!m.who))await load(true);
-   if(!busy&&S)if(view==='post'&&talk!==undefined&&$('talk')){header();const t=$('talk'),end=t.scrollHeight-t.scrollTop-t.clientHeight<60;t.innerHTML=talkList();if(end)t.scrollTop=t.scrollHeight}else if(view==='post')render();else header();
+   if(!busy&&S)if(view==='post'&&talk!==undefined&&$('talk')){header();const t=$('talk'),end=t.scrollHeight-t.scrollTop-t.clientHeight<60;t.innerHTML=talkList();if(end)t.scrollTop=t.scrollHeight}else if(view==='post'||view==='start')render();else header();
   }
  }catch(e){}
  pulling=false;if(again){again=false;pull()}
@@ -770,7 +778,7 @@ const local={async top(v){if(tourAt()>=0&&matchMedia('(hover:hover)').matches){$
   const pool=names.filter(n=>n.weiblich===(h.sex==='Stute')&&!S.horses.some(x=>x.name===n.name));draft=pool[Math.floor(Math.random()*pool.length)].name},
  tree(id){tree(id)},result(id){resultPop(S.results.find(r=>r.id==id))},
  async go(v){view=v;look=null;sel=null;stud=null;trail=[];edit=null;player=null;talk=undefined;text='';if(v==='post')document.querySelectorAll('.toast.post').forEach(t=>t.remove());if(v==='markt')await loadMarket();if(v==='kasse')await loadLog();if(v==='admin')await loadReports();if(v==='post')await loadMail();if(v==='spieler'||v==='post'||v==='rang'){await db.rpc('ping',{online:true});await loadUsers()}},open(id){visit(+id,null)},stud(id){visit(null,+id)},trail(){[sel,stud]=trail.pop();edit=null},wipe(){wipePop(1)},wipe2(){wipePop(2)},retry:load,
- async logout(){$('coach').hidden=$('spot').hidden=true;lastStep=-1;place();await db.rpc('ping',{online:false});if(chan&&chan!==true)db.removeChannel(chan);chan=null;live=false;$('toasts').innerHTML='';document.title='The Horse Game';await db.auth.signOut();user=null;S=null;view='stall';sel=null;stud=null;trail=[]}};
+ async logout(){$('coach').hidden=$('spot').hidden=true;lastStep=-1;place();await db.rpc('ping',{online:false});if(chan&&chan!==true)db.removeChannel(chan);chan=null;live=false;$('toasts').innerHTML='';document.title='The Horse Game';await db.auth.signOut();user=null;S=null;view='start';sel=null;stud=null;trail=[]}};
 // Dauert eine Aktion spürbar, zeigt ihr Knopf einen Kreis. Gibt die Funktion zum Beenden zurück.
 const wait=b=>{const k=setTimeout(()=>b.classList.add('wait'),120);return()=>{clearTimeout(k);b.classList.remove('wait')}};
 // Rückfrage vor Aktionen, die Geld kosten oder sich nicht zurücknehmen lassen
