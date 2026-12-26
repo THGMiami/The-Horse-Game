@@ -1,6 +1,6 @@
 # Pferdegrafiken
 
-`<rasse>-{fuchs,brauner,rappe,schimmel}.png` für Hannoveraner, Araber, Englisches Vollblut, Quarter Horse und Traber, dazu `fohlen-<farbe>.png` für alle Rassen. 840 × 630, transparenter Hintergrund.
+`<rasse>-{fuchs,brauner,rappe,schimmel}.png` für Hannoveraner, Araber, Englisches Vollblut, Quarter Horse und Traber, dazu `fohlen-<farbe>.png` für alle Rassen. Hannoveraner gibt es auch als `braunschecke`, `rappschecke` und `fuchsschecke` (Tobiano). 840 × 630, transparenter Hintergrund.
 
 Die freigestellten Vorlagen liegen in `grafik/original/`. Neu zuschneiden (in diesem Ordner):
 
