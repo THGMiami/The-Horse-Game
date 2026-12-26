@@ -138,4 +138,44 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 @media(max-width:520px){.laeufe:has(button) .lauf{grid-template-columns:auto minmax(0,1fr) 5.6em;gap:8px}.liste .lauf button{font-size:13px;padding:8px 0}#news::after{display:none}}
 .l-train .track i{--fuell:var(--kupfer)}.l-turnier .track i,.l-job .track i{--fuell:var(--gold)}.l-felder .track i{--fuell:var(--wald)}
 
+
+/* 11. Feinschliff je Seite */
+/* Mein Hof: Warnung klar vom Knopf getrennt */
+.schild .grund{color:#f2ae6b;font-weight:600;margin-top:3px}
+/* Aufgaben: mehr Luft, Zähler mit Trenner */
+ul.ziele li>div{gap:6px;line-height:1.55}ul.ziele .row>.mut{padding-left:10px;border-left:1px solid var(--rand-oben);white-space:nowrap}
+/* Markt */
+.ware .acts{gap:10px;justify-content:center}
+button:disabled .coin{filter:grayscale(1);opacity:.45}button.p:disabled{filter:grayscale(.75);opacity:.35}
+/* Deckstation: eigener Rahmen und Schild */
+.deckliste .offer{position:relative;border-left:3px solid #9d6bb0}
+.deckliste .offer::after{content:'Deckhengst';position:absolute;left:18px;top:18px;padding:1px 9px;border-radius:999px;background:#5b3a68;border:1px solid #c9a3d6;color:#fff;font:600 12px/1.6 Vollkorn,Georgia,serif;pointer-events:none}
+/* Jobs: Bereiter-Lizenz als breite Zeile wie ein Teil der Seite */
+#beritt-jobs .grid:has(>.lizenz){grid-template-columns:1fr}
+.tile.lizenz{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 16px}.tile.lizenz>.ph,.tile.lizenz>p,.tile.lizenz>h3{margin:0}.tile.lizenz>.mut{flex:1 1 180px}.tile.lizenz>.acts{margin:0}
+/* Rangliste: höchstens drei Spalten */
+.ranks{grid-template-columns:1fr}@media(min-width:700px){.ranks{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:1100px){.ranks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Bibliothek */
+summary .kurz{display:block;margin-top:2px;padding-left:19px;font:400 14px/1.45 system-ui,sans-serif;color:var(--mut)}
+/* Memory: alle Stufen gleich hoch */
+.leiter{grid-template-columns:repeat(auto-fill,minmax(102px,1fr))}.leiter li>span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Pferdeseite */
+#zustand .acts button{gap:8px}
+.gear .slot{padding:8px 4px 10px;gap:6px;line-height:1.35}.gear .slot.on{padding:7px 3px 9px}
+/* Profil: Beschriftung und Zahl nah beieinander */
+.statistik>.row{max-width:440px;margin-inline:auto;padding:5px 0;border-bottom:1px solid var(--rand)}
+/* Kontoauszug */
+.buchung{max-width:640px;padding:7px 0;border-top:1px solid var(--rand);flex-wrap:nowrap}
+.betrag{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px;min-width:6.5em;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.betrag.plus{color:var(--ok)}.betrag.minus{color:var(--err)}
+/* Nachrichten und Freunde */
+.postfach{max-width:760px;margin-inline:auto}
+.res>span:first-child{width:9px;height:9px;flex:none;border-radius:50%}.res>.ungelesen{background:#e3a43b;box-shadow:0 0 0 3px rgba(227,164,59,.22)}
+.res strong{color:var(--mut)}.res:has(.ungelesen) strong{color:var(--name)}
+/* Einstellungen */
+details.mail{text-align:right}details.mail summary{font:700 16px/1.5 system-ui,sans-serif;list-style:none;cursor:pointer}details.mail summary::-webkit-details-marker{display:none}
+/* Kopf und Fuß */
+#head #scheine{margin-inline:4px}#head .chip{gap:8px}
+#foot>button{color:var(--ink);border-color:var(--brass);border-radius:999px;padding:3px 14px}
+
 @media(prefers-reduced-motion:reduce){.timer .track i{animation:none}}
