@@ -92,7 +92,6 @@ h2:has(>.ph){display:flex;align-items:center;gap:12px}.goals .ph{width:30px;heig
 .herd>.row.frei{justify-content:flex-start}.pill{padding:2px 12px;border-radius:999px;background:var(--fill);color:var(--on);font-size:14px;font-weight:700}.lohn{margin:8px 0 0}
 .ranks{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start}.ranks .card>.ph{float:right;width:34px;height:34px}.ranks .ph svg{width:22px;height:22px}.ranks .rank{font-size:14px;margin-top:14px}.ranks .rank td{padding:4px}.ranks .rank td:first-child{width:34px}.ranks .rib{width:26px;height:26px;font-size:13px}.ranks img.rib{width:28px;height:36px}
 body{min-height:100vh;display:flex;flex-direction:column}.wrap{flex:1 0 auto}
-#foot{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center;margin-top:24px;padding:16px 20px;background:var(--fill);color:#fff}#foot .wer{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}#foot .link{color:#fff}#foot>button{color:#fff;background:none;border-color:rgba(255,255,255,.5);font-weight:600}.punkt{display:inline-block;width:8px;height:8px;border-radius:50%;background:#7ee08a;margin-right:6px}
 .heute{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));margin-top:12px;align-items:stretch}.liste h3{margin-bottom:8px}.liste button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:8px;text-align:left}
 /* Gezeichnete Box hinter den Pferden; dunkle Variante mit Lampenlicht, der Saum hebt Rappen ab. */
 .scene,#main .pick>.stage,#main .pick>.pair{background:#d6b887 url(box.svg) center bottom/cover}
@@ -102,7 +101,7 @@ body{min-height:100vh;display:flex;flex-direction:column}.wrap{flex:1 0 auto}
 .scene{padding-bottom:5%}#main .pick>.stage,#main .pick>.pair{max-width:none;border-radius:8px;margin-bottom:12px}#main .pick>.stage{padding:8px 8px 4%}#main .pick>.stage::before{bottom:2.5%}
 :root[data-theme=dark] .scene .art,:root[data-theme=dark] #main .pick .art{filter:drop-shadow(0 0 3px rgba(255,232,196,.55))}
 .train{display:grid;grid-template-columns:90px 1fr 46px 34px;gap:8px;align-items:center;font-size:14px;margin:4px 0}.train button{padding:2px 0;line-height:1.4}
-.grid #goals ul{grid-template-columns:1fr}.grid #goals{margin:0}
+.grid #goals ul,.grid #daily ul{grid-template-columns:1fr}.grid #goals,.grid #daily{margin:0}
 .ban{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.ban input{width:90px;min-width:0;flex:0 0 auto;margin:0}.ban select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .horse select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;width:100%}
 .class{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}.class button{white-space:nowrap}
@@ -122,11 +121,20 @@ details.card{margin-bottom:8px}summary{cursor:pointer;font:400 20px Georgia,seri
 @keyframes coinpop{from{transform:scale(0) rotate(-200deg)}}@keyframes coinbob{50%{transform:translateY(-8px)}}@keyframes coinbeat{50%{transform:scale(1.07)}}
 .flycoin{position:fixed;left:0;top:0;width:28px;height:28px;z-index:30;pointer-events:none}
 .timer{display:grid;gap:4px;margin:10px 0;flex:1 1 100%;min-width:0}.tile .acts:has(.timer){align-self:stretch;width:100%}.timer .track{display:block;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.timer .track i{display:block;height:100%;border-radius:6px;background-color:var(--acc);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 8px,transparent 8px 16px);background-size:22.63px 22.63px;animation:lauf .8s linear infinite;transition:width 1s linear}@keyframes lauf{to{background-position:22.63px 0}}
+:root{--glass:rgba(255,255,255,.9);--edge:rgba(53,86,66,.2);--glow:rgba(120,165,135,.16);--tex:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27%23355642%27%20stroke-opacity%3D%270.09%27%20stroke-width%3D%271.2%27%3E%3Cpath%20d%3D%27M0%2024Q60%200%20120%2024T240%2024%27/%3E%3Cpath%20d%3D%27M0%2058Q60%2040%20120%2058T240%2058%27/%3E%3Cpath%20d%3D%27M0%2098Q60%20126%20120%2098T240%2098%27/%3E%3Cpath%20d%3D%27M0%20136Q60%20150%20120%20136T240%20136%27/%3E%3C/svg%3E")}
+:root[data-theme=dark]{--glass:rgba(33,41,35,.82);--edge:rgba(130,180,148,.22);--glow:rgba(72,120,88,.28);--tex:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27160%27%20fill%3D%27none%27%20stroke%3D%27%239cc4a8%27%20stroke-opacity%3D%270.07%27%20stroke-width%3D%271.2%27%3E%3Cpath%20d%3D%27M0%2024Q60%200%20120%2024T240%2024%27/%3E%3Cpath%20d%3D%27M0%2058Q60%2040%20120%2058T240%2058%27/%3E%3Cpath%20d%3D%27M0%2098Q60%20126%20120%2098T240%2098%27/%3E%3Cpath%20d%3D%27M0%20136Q60%20150%20120%20136T240%20136%27/%3E%3C/svg%3E")}
+body{background-image:radial-gradient(ellipse 75% 520px at 50% 260px,var(--glow),transparent 72%),radial-gradient(ellipse 60% 60% at 100% 100%,var(--glow),transparent 70%),var(--tex)}
+.card,nav{background:var(--glass);border-color:var(--edge);box-shadow:0 6px 18px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#head .home{display:inline-flex;align-items:center;gap:8px;color:#f7ecd2}#head .home svg{width:28px;height:28px}
+.kopf{display:flex;align-items:center;gap:10px;margin-bottom:8px}.kopf h3{margin:0}.kopf .ph{width:38px;height:38px;border-radius:10px}.kopf .ph svg{width:23px;height:23px}
+.fortschritt{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}.fortschritt span:last-child{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.fortschritt i{display:block;height:100%;background:var(--acc)}
+.leer{display:flex;align-items:center;gap:10px;padding:10px 0;color:var(--mut);font-style:italic}
+#foot{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;margin-top:24px;padding:5px 20px;background:var(--card);border-top:1px solid var(--line);color:var(--mut);font-size:13px}#foot .wer{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}#foot strong{font-weight:600}#foot .link{color:var(--mut)}#foot>button{font-size:13px;padding:1px 10px;background:none;color:var(--mut)}.punkt{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6fae7c;margin-right:5px}
 </style>
 <script>try{if(localStorage.getItem('theme')!=='light')document.documentElement.dataset.theme='dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
 <body>
-<header id="head"><h1><button type="button" class="home" data-a="go" data-v="start">The Horse Game</button></h1><div class="tools"><div id="top"></div><button type="button" id="theme" class="chip"></button></div></header>
+<header id="head"><h1><button type="button" class="home" data-a="go" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v8a5 5 0 0 0 10 0V4M7 4H4v8a8 8 0 0 0 16 0V4h-3"/></svg>The Horse Game</button></h1><div class="tools"><div id="top"></div><button type="button" id="theme" class="chip"></button></div></header>
 <div class="wrap">
 <nav id="nav"></nav>
 <div id="msg" role="status"></div>
@@ -196,7 +204,7 @@ const ICO={dressur:'<path d="M5 17l1.5-10L12 11l5.5-4L19 17z"/><path d="M5 20h14
  train:'<path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10"/>',job:'<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>',turnier:'<circle cx="12" cy="9" r="6"/><path d="M9 14l-2 7 5-3 5 3-2-7"/>',
  mist:'<path d="M12 3v9M8 12h8M7 12l-2 9M17 12l2 9M10 12v9M14 12v9"/>',stunde:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/>',kutsche:'<path d="M9.5 2.5L12 5l2.5-2.5M12 5c-5 0-8.5 2.5-8.5 5.5S7 15.5 12 15.5s8.5-2 8.5-5S17 5 12 5zM9 15.2V11a3 3 0 0 1 6 0v4.2"/><circle cx="6" cy="18.5" r="3"/><circle cx="18" cy="18.5" r="3"/><path d="M9 18.5h6"/>',
  days:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',wins:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM12 13v4M8 20h8M9 17h6"/>',foals:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',best:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'};
-Object.assign(ICO,{horses:ICO.horse,stall:ICO.stable,aufgaben:ICO.turnier,markt:'<path d="M4 9l2-5h12l2 5M4 9c0 4 5 4 5 0 0 4 6 4 6 0 0 4 5 4 5 0M5 12v8h14v-8"/>',inventar:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',jobs:ICO.job,rang:ICO.win,kasse:'<circle cx="12" cy="12" r="9"/><path d="M9 9h6M12 9v7"/>',bibliothek:'<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>',post:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',spieler:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 3-6 7-6s6 2 7 6M16 5a3.5 3.5 0 0 1 0 6M18 14c2 1 3 3 4 6"/>',admin:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'});
+Object.assign(ICO,{todo:'<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"/>',neu:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',horses:ICO.horse,stall:ICO.stable,aufgaben:ICO.turnier,markt:'<path d="M4 9l2-5h12l2 5M4 9c0 4 5 4 5 0 0 4 6 4 6 0 0 4 5 4 5 0M5 12v8h14v-8"/>',inventar:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',jobs:ICO.job,rang:ICO.win,kasse:'<circle cx="12" cy="12" r="9"/><path d="M9 9h6M12 9v7"/>',bibliothek:'<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>',post:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',spieler:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 3-6 7-6s6 2 7 6M16 5a3.5 3.5 0 0 1 0 6M18 14c2 1 3 3 4 6"/>',admin:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'});
 const ico=k=>ICO[k]?`<span class="ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg></span>`:'';
 const COIN='<img class="coin" src="muenze.png" alt="Taler">';
 const icon=(id,c='')=>`<img class="item ${c}" src="items/${id}.png" alt="">`;
@@ -393,11 +401,11 @@ const GOALS=[['horse','Erstes eigenes Pferd',150],['stable','Eigener Stall',100]
 function goalBox(){
  const got=id=>S.goals.some(g=>g.goal===id);
  const list=bonusOpen()?[['tour','Rundgang geschafft',100],...GOALS]:GOALS;
- return `<div class="card goals" id="goals"><h3>Erfolge</h3><ul>${list.map(([id,t,n])=>`<li class="${got(id)?'done':''}"><span>${ico(id)}${got(id)?'✓ ':''}${t}</span><span>${id==='tour'?bonusBtn():money(n)}</span></li>`).join('')}</ul></div>`;
+ return `<div class="card goals" id="goals"><div class="kopf">${ico('win')}<h3>Erfolge</h3></div><ul>${list.map(([id,t,n])=>`<li class="${got(id)?'done':''}"><span>${ico(id)}${got(id)?'✓ ':''}${t}</span><span>${id==='tour'?bonusBtn():money(n)}</span></li>`).join('')}</ul></div>`;
 }
 // Tägliche Aufgaben: jeden Spieltag zwei aus dieser Liste. Belohnungen (Gegenstände) folgen später.
 const DAILY=[['train','Trainiere 2 Mal',2],['job','Erledige 2 Jobs',2],['turnier','Starte bei einem Turnier',1]];
-const dailyBox=()=>`<div class="card goals" id="daily"><h3>Tägliche Aufgaben</h3><ul>${[0,1].map(i=>DAILY[(S.day+i)%DAILY.length]).map(([k,t,n])=>{const v=Math.min(n,S.daily[k]);return `<li class="${v===n?'done':''}"><span>${ico(k)}${v===n?'✓ ':''}${t}</span><span>${v} von ${n}</span></li>`}).join('')}</ul></div>`;
+const dailyBox=()=>`<div class="card goals" id="daily"><div class="kopf">${ico('days')}<h3>Tägliche Aufgaben</h3></div><ul>${[0,1].map(i=>DAILY[(S.day+i)%DAILY.length]).map(([k,t,n])=>{const v=Math.min(n,S.daily[k]);return `<li class="${v===n?'done':''}"><span>${ico(k)}${v===n?'✓ ':''}${t}</span><span>${v} von ${n}</span></li>`}).join('')}</ul></div>`;
 const tasks=()=>`<h2>Aufgaben</h2><div class="grid two">${goalBox()}${dailyBox()}</div>`;
 // Beteiligungen: jeden Spieltag neue Angebote, höchstens 2 gleichzeitig.
 const MAXRB=2,offerHorse=o=>({...o,sex:'Stute',born_day:S.day-60,beteiligung:o.art});
@@ -566,7 +574,7 @@ function wipePop(n){
  :`<h2>Letzte Bestätigung</h2><form id="wipe"><label class="mut" for="wipepw">Dein Passwort</label><input id="wipepw" type="password" autocomplete="current-password" required><p class="err" id="wipeerr" role="alert"></p><div class="acts"><button class="p">Endgültig zurücksetzen</button><button type="button" data-close>Abbrechen</button></div></form>`);
 }
 const NAME=`<form class="auth card" id="name"><h2>Wähle deinen Namen</h2><input id="uname" placeholder="Nutzername" minlength="3" maxlength="20" required><p class="mut">Andere Spieler sehen ihn. Er lässt sich später nicht ändern.</p><div class="acts"><button class="p">Speichern</button></div></form>`;
-function home(){const tile=(v,t,d)=>`<div class="card tile"><h3>${t}</h3><p class="mut">${d}</p>${btn('go',v,'Öffnen')}</div>`;return `<h2>Willkommen, ${S.name}</h2><p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('stall','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt','Markt','Finde ein neues Pferd.')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>`}
+function home(){const tile=(v,t,d)=>`<div class="card tile"><div class="kopf">${ico(v)}<h3>${t}</h3></div><p class="mut">${d}</p>${btn('go',v,'Öffnen')}</div>`;return `<h2>Willkommen, ${S.name}</h2><p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('stall','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt','Markt','Finde ein neues Pferd.')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>`}
 const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Kopfzeile und Meldungen']],
  pferde:['Pferde',['Pflege und Wohlbefinden','Reitbeteiligung','Futter','Ausrüstung','Ausmisten und Verletzungen','Basiswerte und Training','Rassen','Boxen','Namen und Notizen']],
  zucht:['Zucht',['Zucht','Vom Fohlen zum Reitpferd','Fohlen-ABC und Wesen','Genetik, Hochzucht und Fellfarben']],
@@ -656,14 +664,15 @@ function news(){
   else if(m.unread)unreadFrom.set(m.who,m.id)}
  for(const[who,id]of unreadFrom)add(`msg:${id}`,`Neue Nachricht von ${esc(who)}`,'talk',esc(who));
  for(const f of S.mail.friends)if(f.state==='anfrage')add(`friend:${f.name}`,`${esc(f.name)} möchte mit dir befreundet sein`,'go','post');
- return `<div class="card liste" id="news"><h3>Neuigkeiten</h3>${l.join('')||'<i class="mut">Nichts Neues …</i>'}</div>`;
+ return `<div class="card liste" id="news"><div class="kopf">${ico('neu')}<h3>Neuigkeiten</h3></div>${l.join('')||'<div class="leer">Nichts Neues …</div>'}</div>`;
 }
 // Was die Pferde heute noch brauchen; dieselben Schwellen wie beim Lohn der Beteiligungen.
 function todos(){
- const l=S.horses.map(h=>{
+ let offen=0;const n=S.horses.length,l=S.horses.map(h=>{
   const need=[h.satt<70&&'füttern',h.pflege<80&&'putzen',!h.at_foot&&!clean(h)&&'ausmisten'].filter(Boolean);
+  offen+=need.length>0;
   return need.length?`<button type="button" data-a="open" data-v="${h.id}"><span><strong>${h.name}</strong><br><span class="mut">${need.join(', ')}</span></span>${h.beteiligung&&h.lohn_day!==S.day?`<span>${money(LOHN[h.beteiligung])}</span>`:''}</button>`:''}).join('');
- return `<div class="card liste" id="todos"><h3>To-dos</h3>${l||'<i class="mut">Alle Pferde sind versorgt.</i>'}</div>`;
+ return `<div class="card liste" id="todos"><div class="kopf">${ico('todo')}<h3>To-dos</h3></div><div class="fortschritt"><span>${n-offen} von ${n} versorgt</span><span><i style="width:${n?(n-offen)/n*100:0}%"></i></span></div>${l||'<div class="leer">Alle Pferde sind versorgt.</div>'}</div>`;
 }
 // Hauptmenü mit Unterpunkten
 const subMenu=k=>({stall:[['inventar','Lager'],['','Felder · bald'],['','Tiere · bald']],
