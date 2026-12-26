@@ -1,0 +1,111 @@
+/* Aussehen „Sattelkammer“: Messing, Leder, Pergament. Lädt nach dem CSS in index.html
+   und ändert nur Farben, Ränder, Schatten und Schrift der Überschriften, nie das Layout. */
+@font-face{font-family:Vollkorn;src:url(vendor/vollkorn.woff2) format('woff2');font-weight:400 900;font-display:swap;size-adjust:94%}
+
+/* 1. Farben. Hell ist Pergament, dunkel Anthrazit bis Waldgrün. */
+:root{--bg:#f1eadb;--card:#fffaf0;--ink:#2a241b;--mut:#6f6656;--line:#ddd0b4;
+ --glass:rgba(255,250,240,.9);
+ --brass:#a67c2e;--brass-ink:#7d5a17;
+ --rand-oben:rgba(186,142,62,.62);--rand:rgba(150,112,58,.30);--rand-unten:rgba(122,80,44,.44);
+ --glanz:rgba(255,255,255,.75);--schimmer:rgba(214,172,92,.13);--schatten:0 4px 16px rgba(80,55,25,.11);
+ --leiste:linear-gradient(180deg,#5a3f29,#3f2b1c);--mulde:rgba(105,75,35,.16);
+ --gold:linear-gradient(90deg,#a9741f,#d9ac4c 55%,#eccb76);--kupfer:linear-gradient(90deg,#8e4a22,#c0703a 55%,#dd9a5c);--wald:linear-gradient(90deg,#2f5b39,#4f8a52 55%,#8fb86a)}
+:root[data-theme=dark]{--bg:#141715;--card:#22262a;--ink:#ece8de;--mut:#aca89b;--line:#423f36;
+ --glass:rgba(32,37,37,.80);
+ --brass:#c9a455;--brass-ink:#e6cb8a;
+ --rand-oben:rgba(235,204,128,.46);--rand:rgba(194,160,94,.19);--rand-unten:rgba(150,98,54,.38);
+ --glanz:rgba(255,236,190,.09);--schimmer:rgba(225,188,110,.075);--schatten:0 8px 22px rgba(0,0,0,.26);
+ --leiste:linear-gradient(180deg,#2b3238,#1d2226);--mulde:rgba(0,0,0,.42);
+ --glow2:rgba(150,100,45,.20)}
+:root[data-farbe=gruen]{--leiste:linear-gradient(180deg,#3b5c45,#263d2f)}
+:root[data-theme=dark][data-farbe=gruen]{--bg:#121813;--card:#202822;--line:#3f4535;--glass:rgba(30,40,32,.80);--leiste:linear-gradient(180deg,#2a3f31,#19271f)}
+/* Waldboden am unteren Rand; liegt hinter dem Wetter. */
+:root[data-theme=dark] body{background-image:radial-gradient(ellipse 75% 520px at 50% 260px,var(--glow),transparent 72%),radial-gradient(ellipse 60% 60% at 100% 100%,var(--glow2),transparent 70%),radial-gradient(ellipse 70% 55% at 0 100%,rgba(52,98,66,.24),transparent 70%),var(--tex)}
+
+/* 2. Überschriften */
+h1,h2,h3,summary,.tag,.pill{font-family:Vollkorn,Georgia,serif}
+h1,h2,h3,summary{font-weight:600}
+
+h2{color:var(--brass-ink)}
+
+/* 3. Flächen: Glas mit warmem Rand (oben Messing, unten Leder) und Glanzkante. */
+.card,nav,dialog,.drop,.toast,.ahn{border-color:var(--rand);border-top-color:var(--rand-oben);border-bottom-color:var(--rand-unten)}
+.card,dialog,.drop,.toast{background-image:linear-gradient(180deg,var(--schimmer),transparent 90px);box-shadow:inset 0 1px 0 var(--glanz),var(--schatten)}
+.card{border-radius:14px}
+nav{background:linear-gradient(180deg,var(--schimmer),transparent),var(--glass);box-shadow:inset 0 1px 0 var(--glanz),var(--schatten)}
+dialog{background-color:var(--bg)}
+.drop,.toast{background-color:var(--card)}
+.toast{border-left-color:var(--brass)}.toast.bad{border-left-color:var(--err)}.toast.post{border-left-color:#c62828}.toast.fertig{border-left-color:#e0a106}
+.info,.foalrow{background-image:linear-gradient(180deg,var(--schimmer),transparent)}
+.herd>h3,.herd>.row{border-bottom-color:var(--rand-oben)}
+.res,.rank td,.ban{border-top-color:var(--rand)}
+.ph{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brass) 45%,transparent),inset 0 1px 0 var(--glanz)}
+#event .ph,#zustand .acts .ph,.tage .ph{box-shadow:none}
+.scene,#main .pick>.stage,#main .pick>.pair{box-shadow:inset 0 0 0 1px var(--rand-oben)}
+
+/* 4. Kopf- und Fußzeile */
+#head{background:var(--leiste);border-bottom:1px solid rgba(224,190,112,.55);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 4px 14px rgba(0,0,0,.18)}
+#head button{border-color:rgba(236,208,140,.34)}
+#head button:hover{background:rgba(236,208,140,.14)}
+#head .home{color:#f3dfae;text-shadow:0 1px 2px rgba(0,0,0,.45)}#head .home:hover{background:none}
+#head #wetter{border-color:transparent}#head #purse{border-color:rgba(236,208,140,.22)}
+#foot{background:linear-gradient(180deg,var(--schimmer),transparent),var(--card);border-top-color:var(--rand-oben)}
+
+/* 5. Menü und Reiter */
+nav>button,.menu>button{font-family:Vollkorn,Georgia,serif}
+nav>button[aria-current=true],.menu>button[aria-current=true],.tabs [aria-current=true],.toc button[aria-current=true]{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(0,0,0,.10)),var(--fill);box-shadow:inset 0 0 0 1px rgba(226,192,114,.55)}
+
+/* 6. Knöpfe und Eingaben */
+button,label.knopf{border-color:var(--rand);background-image:linear-gradient(180deg,var(--glanz),transparent 55%)}
+button{transition:background-color .25s,border-color .25s,box-shadow .25s,filter .25s,transform .08s}
+button:not(:disabled):not(.p):not(.hot):hover{border-color:var(--brass);box-shadow:0 0 0 3px var(--schimmer)}
+button.link:not(:disabled):hover,button.icon:not(:disabled):hover,button.home:hover,button.step:hover,button.res:hover,nav button:not(:disabled):hover,.toc button:not(:disabled):hover,.drop button:not(:disabled):hover{box-shadow:none}
+button.p{background:linear-gradient(180deg,#bd632c,#96461c);border-color:#d9a45a;box-shadow:inset 0 1px 0 rgba(255,226,170,.35)}
+button.p:not(:disabled):hover{filter:brightness(1.1);box-shadow:inset 0 1px 0 rgba(255,226,170,.35),0 0 12px rgba(214,140,60,.38)}
+.res{background:none}
+input,textarea,select,.horse select,.ban select,.felderreihe input,.felderreihe select,#wishform select,#g-art{border-color:var(--rand);box-shadow:inset 0 1px 3px var(--mulde)}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
+
+/* 7. Balken: in eine Mulde gelegt, Füllung aus Gold, Kupfer oder Waldgrün. */
+.bar,.fortschritt span:last-child,ul.ziele .track,.timer .track,.pstand{background:var(--mulde);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.bar i,.pstand i{background:var(--gold)}
+.fortschritt i,ul.ziele .track i{background:var(--wald)}
+.stat.hunger .bar i{background:linear-gradient(90deg,#a55f16,#e29b32)}
+.stat.pflege .bar i{background:linear-gradient(90deg,#1f6f74,#45a7a4)}
+.stat.laune .bar i{background:linear-gradient(90deg,#96406a,#d0699a)}
+.stat.energie.hoch .bar i{background:var(--wald)}
+.stat.energie.mittel .bar i{background:var(--gold)}
+.stat.energie.tief .bar i{background:linear-gradient(90deg,#8e2c22,#d65a44)}
+.timer .track i{--fuell:var(--gold);background-color:transparent;background-image:repeating-linear-gradient(45deg,rgba(255,244,214,.22) 0 8px,transparent 8px 16px),var(--fuell);background-size:22.63px 22.63px,100% 100%;animation:glut 1.6s linear infinite}
+@keyframes glut{to{background-position:22.63px 0,0 0}}
+
+/* 8. Startseite: vier Kacheln mit eigenem Banner und eigener Farbe. */
+.tile{position:relative;isolation:isolate;overflow:hidden;--k:var(--brass);border-top-color:color-mix(in srgb,var(--k) 75%,transparent);transition:border-color .3s,box-shadow .3s}
+.tile::before,.tile::after{content:'';position:absolute;left:0;right:0;top:0;height:64px;z-index:-1;pointer-events:none}
+/* unten: Farbton, oben: Bild, das nach links und unten ausläuft */
+.tile::before{background:linear-gradient(180deg,color-mix(in srgb,var(--k) 30%,transparent),transparent)}
+.tile::after{opacity:.5;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 75%);mask-image:linear-gradient(90deg,transparent 30%,#000 75%);transition:opacity .3s}
+.tile:hover{box-shadow:inset 0 1px 0 var(--glanz),0 0 0 1px color-mix(in srgb,var(--k) 45%,transparent),var(--schatten)}
+.tile:hover::after{opacity:.75}
+.tile .ph{--ic:var(--k)!important}
+.k-hof{--k:#5f9255}.k-hof::after{background-image:url(grafik/hof-fertig.jpg);background-size:cover;background-position:center 42%}
+.k-markt{--k:#bd7034}.k-markt::after{background-image:url(grafik/hannoveraner-fuchs.svg);background-size:auto 128px;background-position:right 6px top -8px}
+.k-spieler{--k:#bd9530}.k-spieler::after{background-image:url(items/platz3.png),url(items/platz1.png),url(items/platz2.png);background-size:auto 30px,auto 40px,auto 34px;background-position:right 6px top 14px,right 28px top 8px,right 56px top 12px}
+.k-bibliothek{--k:#a35342}.k-bibliothek::after{background-image:url(grafik/kachel-buecher.svg);background-size:auto 56px;background-position:right 8px top 4px}
+
+/* 9. To-dos und Neuigkeiten als Zettel mit Lederkante */
+.liste .neuzeile>button:first-child,#todos>button{border-radius:10px;box-shadow:inset 3px 0 0 var(--brass);background-image:linear-gradient(90deg,var(--schimmer),transparent 60%)}
+.liste .neuzeile>button:first-child:hover,#todos>button:hover{box-shadow:inset 3px 0 0 var(--brass),0 0 0 3px var(--schimmer)}
+#todos>button:has(.status.offen){box-shadow:inset 3px 0 0 #d58a2c}#todos>button:has(.status.gut){box-shadow:inset 3px 0 0 #5d9663}
+.status.offen{box-shadow:0 0 0 3px rgba(227,164,59,.22)}.status.gut{box-shadow:0 0 0 3px rgba(111,174,124,.22)}
+.kopf{padding-bottom:6px;border-bottom:1px solid;border-image:linear-gradient(90deg,var(--rand-oben),transparent) 1}
+.tile .kopf{border-bottom:0;padding-bottom:0}
+
+/* 10. „Läuft gerade“ */
+#laufend{background-image:linear-gradient(180deg,var(--schimmer),transparent 90px),linear-gradient(100deg,rgba(150,92,48,.14),transparent 55%,rgba(70,120,75,.10))}
+#laufend>.kopf .ph{--ic:var(--brass)!important}
+.lauf .ph{border-radius:50%;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--ic) 42%,var(--card)),color-mix(in srgb,var(--ic) 16%,var(--card)));color:var(--brass-ink);box-shadow:0 0 0 1px var(--brass),inset 0 1px 0 var(--glanz)}
+.lauf .timer .track{height:11px}
+.l-train .track i{--fuell:var(--kupfer)}.l-turnier .track i,.l-job .track i{--fuell:var(--gold)}.l-felder .track i{--fuell:var(--wald)}
+
+@media(prefers-reduced-motion:reduce){.timer .track i{animation:none}}

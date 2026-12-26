@@ -217,6 +217,7 @@ nav{width:fit-content;max-width:100%;margin:0 auto 20px;padding:6px 8px;backgrou
 .feldbild .pflanze{transform-box:fill-box;transform-origin:50% 100%;transition:scale 1.2s ease-out;animation:wedeln 3.2s ease-in-out infinite alternate}.feldbild .pflanze:nth-of-type(odd){animation-delay:-1.6s}.feldbild .baum{animation-name:wiegen;animation-duration:4.5s}@keyframes wedeln{from{rotate:-5deg}to{rotate:5deg}}@keyframes wiegen{from{rotate:-2deg}to{rotate:2deg}}.feldbild[data-wuchs='0'] .pflanze{scale:.35}.feldbild[data-wuchs='1'] .pflanze{scale:.65}.feldbild[data-wuchs='2'] .pflanze{scale:.85}
 @media(prefers-reduced-motion:reduce){#himmel::before,#himmel::after,.feldbild .pflanze,#lernpfeil .lauf{animation:none!important}}
 </style>
+<link rel="stylesheet" href="stil.css">
 <script>try{if(localStorage.getItem('theme')!=='light')document.documentElement.dataset.theme='dark';if(localStorage.getItem('farbe')==='gruen')document.documentElement.dataset.farbe='gruen'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
 <body>
@@ -1007,7 +1008,7 @@ function hofPasst(){const g=q('.hofgross');if(!g||!g.offsetParent)return;
  // Der Rahmen des Rundgangs muss dem verkleinerten Bild folgen.
  place()}
 addEventListener('resize',hofPasst);
-function home(){const tile=(v,t,d,a='go')=>`<div class="card tile"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `<p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('hof','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>${laufend()}`}
+function home(){const tile=(v,t,d,a='go')=>`<div class="card tile k-${v.split(':')[0]}"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `<p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('hof','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>${laufend()}`}
 const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Aufgaben und Erfolge','Memory-Event','Benachrichtigungen','Kopfzeile und Meldungen']],
  pferde:['Pferde',['Pflege und Wohlbefinden','Reitbeteiligung','Futter','Ausrüstung','Hufschmied, Tierarzt und Einstreu','Krankheiten und Verletzungen','Basiswerte und Training','Rassen','Boxen','Felder','Namen und Notizen']],
  zucht:['Zucht',['Zucht','Stammbaum, Linien und Inzucht','Deckstation','Vom Fohlen zum Reitpferd','Fohlen-ABC und Wesen','Genetik, Hochzucht und Fellfarben']],
@@ -1288,7 +1289,7 @@ function todos(){
 }
 // Alles, was gerade läuft, mit Countdown; Training und Anbau lassen sich abbrechen.
 function laufend(){
- const l=[],zeile=(bild,timer,stopp='')=>l.push(`<div class="lauf">${ico(bild)}${timer}${stopp}</div>`),stopp=(a,v)=>btn(a,v,'Abbrechen');
+ const l=[],zeile=(bild,timer,stopp='')=>l.push(`<div class="lauf l-${bild}">${ico(bild)}${timer}${stopp}</div>`),stopp=(a,v)=>btn(a,v,'Abbrechen');
  for(const h of S.horses){
   if(h.lernt&&sek(h.pause_bis))zeile('train',uhr(h.pause_bis,5,`${h.name} trainiert`),stopp('abbruch',h.id+'|'));
   if(sek(h.turnier_bis))zeile('turnier',uhr(h.turnier_bis,15,`${h.name} beim Turnier`));
