@@ -145,13 +145,13 @@ body{min-height:100vh;display:flex;flex-direction:column}.wrap{flex:1 0 auto}
 .start-stufe{display:flex;flex-direction:column;align-items:center;text-align:center}.start-stufe>.item{width:64px;height:64px;object-fit:contain}
 .leiter{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
 .leiter li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px dashed var(--line);border-radius:10px;text-align:center;font-size:12px}.leiter li.da{border:2px solid var(--acc);background:var(--soft);color:var(--softink,var(--ink))}.leiter li.jetzt{border:2px solid #e8b53a}.leiter li.zu{color:var(--mut)}.leiter .item,.leiter .ph{width:32px;height:32px;object-fit:contain}
-.hofgross{position:relative;border-radius:14px;overflow:hidden}.hofgross>svg{display:block;width:100%;height:auto}.hofklein{display:none;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.hofklein>.card>svg{display:block;width:100%;aspect-ratio:8/5;border-radius:10px}
+.hofgross{position:relative;border-radius:14px;overflow:hidden;margin:0 auto}.hofgross>svg{display:block;width:100%;height:auto}.hofklein{display:none;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.hofklein>.card>svg{display:block;width:100%;aspect-ratio:8/5;border-radius:10px}
 .haus{cursor:pointer;outline:none;fill:#fff1c2;opacity:0;filter:blur(14px);mix-blend-mode:soft-light;transition:opacity .35s}.haus:hover{opacity:.55}.haus:focus-visible{opacity:1}
 :root[data-theme=dark] .hofgross>svg{filter:brightness(.9) saturate(.92)}:root[data-theme=dark] .hofgross::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,#14283d80,#14283d00 34%),radial-gradient(ellipse 75% 70% at 50% 52%,#0000 55%,#0b1218a6 100%)}:root[data-theme=dark] .hofklein>.card>svg{filter:brightness(.92) saturate(.92)}
 .schild{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:#f5f2e8;padding:6px 8px 8px;background:#14211bc7;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #d8b56a80;border-radius:12px;box-shadow:0 6px 18px #0007}.hofgross .schild{position:absolute;z-index:1;transform:translate(-50%,-50%);min-width:124px}
 .schild .titel,.schild .titel:hover{display:flex;flex-direction:column;align-items:center;gap:1px;padding:0 8px;border:0;background:none;box-shadow:none;color:inherit;line-height:1.3;white-space:nowrap}.schild .titel b{font-size:16px;color:#f1d99b}.schild .titel span{font-size:13px;font-weight:500;color:#eef1ea}
 .schild button:not(.titel){font-size:13px;font-weight:700;padding:4px 10px;background:#d8b56a;color:#1c1708;border:0;border-radius:8px;white-space:nowrap}.schild button:not(.titel):not(:disabled):hover{background:#e8c77e}.schild button:disabled{opacity:1;background:#ffffff1f;color:#c9cec6}.schild .grund{font-size:12px;color:#eef1ea}.schild button img{vertical-align:middle}
-@media(max-width:900px){.hofgross{display:none}.hofklein{display:grid}}
+@media(max-width:900px){.hofgross{display:none}.hofklein{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hofklein>.card{padding:6px;min-width:0}.hofklein>.card>svg{aspect-ratio:2/1}.hofklein .schild{padding:4px}.hofklein .schild .titel span{white-space:normal}.hofklein .schild button:not(.titel){white-space:normal}}
 [hidden]{display:none!important}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--line);margin-right:6px;vertical-align:-2px}
 select#studbreed{margin-bottom:6px}
@@ -894,9 +894,14 @@ function farm(){
  const haus=([k,name,stand,,,,,flaeche])=>`<polygon class="haus" points="${flaeche}" data-hof="${k}" ${ziel(k)} role="button" tabindex="0" aria-label="${name}: ${stand}"/>`;
  const titel=([k,name,stand])=>`<button type="button" class="titel" ${ziel(k)}><b>${name}</b><span>${stand}</span></button>`;
  const bauen=([, , , ,b])=>b?`${btn(b[0],b[1],`${b[2]} · ${money(b[3])}`,S.taler<b[3])}${S.taler<b[3]?'<span class="mut grund">Nicht genug Taler</span>':''}`:'';
- return `<div class="hofgross"><svg viewBox="0 0 1344 756">${bild}${orte.map(haus).join('')}</svg>${orte.map(o=>`<div class="schild" style="left:${o[6][0]/13.44}%;top:${o[6][1]/7.56}%">${titel(o)}${bauen(o)}</div>`).join('')}</div>
+ return `<div class="hofgross"><svg viewBox="0 0 1344 756">${bild}${orte.map(haus).join('')}</svg>${orte.map(o=>`<div class="schild" style="left:${o[6][0]/13.44}%;top:min(${o[6][1]/7.56}%,calc(100% - 50px))">${titel(o)}${bauen(o)}</div>`).join('')}</div>
  <div class="hofklein">${orte.map(o=>`<div class="card"><svg viewBox="${o[5]}" preserveAspectRatio="xMidYMid slice">${bild}${haus(o)}</svg><div class="schild">${titel(o)}${bauen(o)}</div></div>`).join('')}</div>`;
 }
+// Das Hofbild wird nur so breit, dass es ohne Scrollen auf den Bildschirm passt.
+function hofPasst(){const g=q('.hofgross');if(!g||!g.offsetParent)return;
+ const f=$('foot'),unten=(f.hidden?0:f.offsetHeight+parseFloat(getComputedStyle(f).marginTop))+18,oben=g.getBoundingClientRect().top+scrollY;
+ g.style.maxWidth=Math.max(640,Math.floor((innerHeight-oben-unten)*16/9))+'px'}
+addEventListener('resize',hofPasst);
 function home(){const tile=(v,t,d,a='go')=>`<div class="card tile"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `<p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('hof','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>${laufend()}`}
 const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Aufgaben und Erfolge','Memory-Event','Benachrichtigungen','Kopfzeile und Meldungen']],
  pferde:['Pferde',['Pflege und Wohlbefinden','Reitbeteiligung','Futter','Ausrüstung','Ausmisten und Verletzungen','Basiswerte und Training','Rassen','Boxen','Felder','Namen und Notizen']],
@@ -1221,6 +1226,7 @@ function render(){
  const key=[view,sel,stud,player,talk,shopTab,libTab,look].join('|'),main=$('main'),bars=()=>[...main.querySelectorAll('.bar i')],old=key===lastKey?bars().map(b=>b.style.width):[],act=document.activeElement&&main.contains(document.activeElement)?document.activeElement.dataset:{};
  const page=view==='start'?home():view==='profil'?profile():view==='einstellungen'?settings():view==='post'?post():view==='inventar'?inventory():view==='felder'?fields():view==='event'?eventPage():VIEWS[view][1]();
  main.innerHTML=page;
+ setTimeout(hofPasst);
  const t=$('talk');if(t)t.scrollTop=t.scrollHeight;if(typing&&$('text'))$('text').focus();
  if(key!==lastKey){main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter')}
  // Balken laufen vom alten zum neuen Wert, gestiegene leuchten kurz auf.
