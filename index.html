@@ -114,6 +114,7 @@ details.card{margin-bottom:8px}summary{cursor:pointer;font:400 20px Georgia,seri
 .bonus{text-align:center;padding:4px 16px 12px}.bonus>img{width:96px;height:96px;animation:coinpop .7s cubic-bezier(.3,1.6,.5,1) both,coinbob 1.6s .7s ease-in-out infinite}.bonus h2{margin:12px 0 4px}.bonus strong{font-size:24px}.bonus .acts{justify-content:center;margin-top:16px}.bonus .p{animation:coinbeat 1.3s ease-in-out infinite}
 @keyframes coinpop{from{transform:scale(0) rotate(-200deg)}}@keyframes coinbob{50%{transform:translateY(-8px)}}@keyframes coinbeat{50%{transform:scale(1.07)}}
 .flycoin{position:fixed;left:0;top:0;width:28px;height:28px;z-index:30;pointer-events:none}
+.timer{display:grid;gap:4px;margin:10px 0;flex:1 1 100%;min-width:0}.tile .acts:has(.timer){align-self:stretch;width:100%}.timer .track{display:block;height:10px;border-radius:6px;background:var(--line);overflow:hidden}.timer .track i{display:block;height:100%;border-radius:6px;background-color:var(--acc);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 8px,transparent 8px 16px);background-size:22.63px 22.63px;animation:lauf .8s linear infinite;transition:width 1s linear}@keyframes lauf{to{background-position:22.63px 0}}
 </style>
 <script>try{if(localStorage.getItem('theme')!=='light')document.documentElement.dataset.theme='dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
@@ -156,10 +157,14 @@ const worth=h=>{const m=months(h),f=Math.max(20,Math.min(100,100-Math.trunc((m-1
 // Timer: Restzeit in Minuten, angezeigt als laufender Countdown.
 const rest=t=>t?Math.max(0,Math.ceil((Date.parse(t)-Date.now())/60000)):0;
 const dauer=m=>m<60?`${m} Min.`:`${Math.floor(m/60)} Std.${m%60?` ${m%60} Min.`:''}`;
-const uhr=t=>`<span data-bis="${t}">${dauer(rest(t))}</span>`;
+const sek=t=>Math.max(0,Math.ceil((Date.parse(t)-Date.now())/1000));
+const zeit=s=>`${s>=3600?`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}`:Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const voll=(t,min)=>Math.max(0,Math.min(100,100-sek(t)/(min*60)*100));
+// Laufender Balken mit Countdown; min ist die ganze Dauer.
+const uhr=(t,min,titel)=>`<div class="timer" data-bis="${t}" data-min="${min}"><div class="row"><span>${titel}</span><strong>${zeit(sek(t))}</strong></div><span class="track"><i style="width:${voll(t,min)}%"></i></span></div>`;
 const busyJob=h=>S.job&&S.job.horse===h.id&&rest(S.job.bis)>0;
 const away=h=>rest(h.turnier_bis)>0;
-const waits=h=>away(h)?`<p class="mut">Beim Turnier, noch ${uhr(h.turnier_bis)}</p>`:busyJob(h)?`<p class="mut">Beim Job, noch ${uhr(S.job.bis)}</p>`:rest(h.pause_bis)?`<p class="mut">Pause, noch ${uhr(h.pause_bis)}</p>`:'';
+const waits=h=>away(h)?uhr(h.turnier_bis,120,'Beim Turnier'):busyJob(h)?uhr(S.job.bis,JOBS.find(j=>j[0]===S.job.id)[4],'Beim Job'):rest(h.pause_bis)?uhr(h.pause_bis,60,'Pause'):'';
 const CLASSES=[{n:'Einsteiger',fee:20,prize:120},{n:'Fortgeschritten',fee:60,prize:360},{n:'Profi',fee:100,prize:650},{n:'Meisterklasse',fee:150,prize:1000}];
 
 let names=null,edit=null,draft='',users=[],user=null,S=null,view='stall',sel=null,stud=null,trail=[],msg='',busy=false;
@@ -395,7 +400,7 @@ function jobs(){
  return `<h2>Jobs</h2><div class="grid">${JOBS.map(([id,t,pay,need,min])=>{
   const fit=S.horses.filter(h=>!h.at_foot&&!h.beteiligung&&months(h)>=36&&h.satt>=50&&!hurt(h)&&!away(h)&&h.energie>=need&&!S.foaling.some(f=>f.mare_id===h.id));
   const run=S.job&&S.job.id===id,who=run&&S.job.horse&&horse(S.job.horse);
-  const act=run?`<span>Läuft${who?' mit '+who.name:''}, noch ${uhr(S.job.bis)}</span>`:!need?btn('work','|'+id,'Helfen',!!S.job,1):fit.length?fit.map(h=>btn('work',h.id+'|'+id,'Mit '+h.name,!!S.job)).join(''):'<span class="mut">Kein Pferd bereit</span>';
+  const act=run?uhr(S.job.bis,min,'Läuft'+(who?' mit '+who.name:'')):!need?btn('work','|'+id,'Helfen',!!S.job,1):fit.length?fit.map(h=>btn('work',h.id+'|'+id,'Mit '+h.name,!!S.job)).join(''):'<span class="mut">Kein Pferd bereit</span>';
   return `<div class="card tile" data-job="${id}"><h3>${t}</h3><p class="mut">+${money(pay)} · ${dauer(min)}${need?` · ${need} Energie · ab 3 Jahren`:''}</p><div class="acts">${act}</div></div>`}).join('')}</div>${offers()}`;
 }
 const boxBar=()=>`<div class="row"><span>${S.boxes?`Boxen: <strong>${used()} von ${S.boxes}</strong> belegt`:'Noch kein eigener Stall'}</span>${S.boxes<10?btn('box','|',(S.boxes?'Neue Box · ':'Eigener Stall · ')+money(boxPrice()),S.taler<boxPrice()):'<span class="mut">Voll ausgebaut</span>'}</div>`;
@@ -713,11 +718,11 @@ setInterval(()=>{if(!live)pull()},15000);
 let asked=0;
 setInterval(async()=>{
  if(!user||!S||!S.name||busy||document.hidden)return;
- let over=false;document.querySelectorAll('[data-bis]').forEach(x=>{const m=rest(x.dataset.bis);if(m)x.textContent=dauer(m);else over=true});
+ let over=false;document.querySelectorAll('[data-bis]').forEach(x=>{const t=x.dataset.bis;x.querySelector('strong').textContent=zeit(sek(t));x.querySelector('i').style.width=voll(t,+x.dataset.min)+'%';if(!sek(t))over=true});
  const pay=(S.job&&!rest(S.job.bis)||S.horses.some(h=>h.turnier_bis&&!rest(h.turnier_bis)))&&Date.now()-asked>30000;if(!over&&!pay)return;
  if($('pop').open||document.activeElement&&document.activeElement.tagName==='INPUT')return;
  if(pay){asked=Date.now();await load()}if(!busy)render();
-},5000);
+},1000);
 setInterval(async()=>{if(!user||!S||!S.name||busy||document.hidden)return;await db.rpc('ping',{online:true});if(busy||!S)return;if(S.day!==today()){await load();render()}else{if(live)pull();if((view==='spieler'||view==='rang'||view==='markt')&&!$('pop').open){await (view==='markt'?loadMarket():loadUsers());if(!busy)render()}}},60000);
 // Das Schecken-Gen der Angebote kommt getrennt und wird hier angeheftet.
 function schecken(l){const g=Object.fromEntries((l||[]).map(x=>[x.k,x.gen])),put=(list,k)=>list.forEach(h=>h.gen_to=g[k(h)]||'toto');put(S.dealer,h=>`d:${h.day}:${h.id}`);put(S.offers,o=>`b:${o.day}:${o.id}`);put(S.market,h=>'m:'+h.id)}
