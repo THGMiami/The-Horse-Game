@@ -895,8 +895,7 @@ function farm(){
  const haus=([k,name,stand,,,,,flaeche])=>`<polygon class="haus" points="${flaeche}" data-hof="${k}" ${ziel(k)} role="button" tabindex="0" aria-label="${name}: ${stand}"/>`;
  const titel=([k,name,stand])=>`<button type="button" class="titel" ${ziel(k)}><b>${name}</b><span>${stand}</span></button>`;
  const bauen=([, , , ,b])=>b?`${btn(b[0],b[1],`${b[2]} · ${money(b[3])}`,S.taler<b[3])}${S.taler<b[3]?'<span class="mut grund">Nicht genug Taler</span>':''}`:'';
- return `<h2>Mein Hof</h2>
- <div class="hofgross"><svg viewBox="0 0 1344 756">${bild}${orte.map(haus).join('')}</svg>${orte.map(o=>`<div class="schild" style="left:${o[6][0]/13.44}%;top:${o[6][1]/7.56}%">${titel(o)}${bauen(o)}</div>`).join('')}</div>
+ return `<div class="hofgross"><svg viewBox="0 0 1344 756">${bild}${orte.map(haus).join('')}</svg>${orte.map(o=>`<div class="schild" style="left:${o[6][0]/13.44}%;top:${o[6][1]/7.56}%">${titel(o)}${bauen(o)}</div>`).join('')}</div>
  <div class="hofklein">${orte.map(o=>`<div class="card"><svg viewBox="${o[5]}" preserveAspectRatio="xMidYMid slice">${bild}${haus(o)}</svg><div class="schild">${titel(o)}${bauen(o)}</div></div>`).join('')}</div>`;
 }
 function home(){const tile=(v,t,d,a='go')=>`<div class="card tile"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `<h2>Willkommen, ${S.name}</h2><p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('hof','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>${laufend()}`}
