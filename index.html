@@ -191,7 +191,8 @@ nav{width:fit-content;max-width:100%;margin:0 auto 20px;padding:6px 8px;backgrou
 .kopf{display:flex;align-items:center;gap:10px;margin-bottom:8px}.kopf h3{margin:0}.kopf .ph{width:38px;height:38px;border-radius:10px}.kopf .ph svg{width:23px;height:23px}
 .fortschritt{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}.fortschritt span:last-child{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.fortschritt i{display:block;height:100%;background:var(--acc)}
 .leer{display:flex;align-items:center;gap:10px;padding:10px 0;color:var(--mut);font-style:italic}
-.recht{display:flex;gap:14px;margin-left:auto}#foot a{color:var(--mut)}#foot.nur{justify-content:center}#foot.nur .recht{margin:0}.auth a,.legal a,#main>p>a{color:var(--acc)}.legal{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.legal p{margin:8px 0 0}.legal h3+h3{margin-top:12px}
+.recht{display:flex;gap:14px;margin-left:auto}
+.gast{display:grid;gap:20px;grid-template-columns:360px minmax(0,640px);justify-content:center;align-items:start}.gast h2{margin:0}.gast .scene{padding-top:8px}.gast .scene .stage{max-width:400px}.gast .tabs{gap:6px;margin-bottom:8px}.gast .tabs button{padding:5px 10px;font-size:14px}.gast .sub{margin:6px 0 4px}.gast .info .mut{margin:0}.gast .info .sub:first-child{margin-top:0}.dot.scheck{background:linear-gradient(135deg,var(--f) 50%,#f4f1ea 50%)}@media(max-width:860px){.gast{grid-template-columns:minmax(0,640px)}.gast .auth{max-width:none}}#foot a{color:var(--mut)}#foot.nur{justify-content:center}#foot.nur .recht{margin:0}.auth a,.legal a,#main>p>a{color:var(--acc)}.legal{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.legal p{margin:8px 0 0}.legal h3+h3{margin-top:12px}
 #foot{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;margin-top:24px;padding:5px 20px;background:var(--card);border-top:1px solid var(--line);color:var(--mut);font-size:13px}#foot .wer{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}#foot strong{font-weight:600}#foot .link{color:var(--mut)}#foot>button{font-size:13px;padding:1px 10px;background:none;color:var(--mut)}.punkt{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6fae7c;margin-right:5px}
 .neuzeile{display:flex;gap:8px;align-items:stretch}.neuzeile>button:first-child{flex:1;min-width:0}.liste .neuzeile .neuweg{width:auto;flex:none;justify-content:center;padding:0 12px;color:var(--mut)}
 #laufend{margin-top:12px}.laeufe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 24px}.lauf{display:flex;align-items:center;gap:10px}.lauf .ph{width:30px;height:30px;flex:none}.lauf .ph svg{width:20px;height:20px}.lauf .timer{flex:1;min-width:0;margin:8px 0}.liste .lauf button{width:auto;flex:none;margin:0}
@@ -962,6 +963,20 @@ const field=(id,type,label,ac,extra='')=>{const i=`<input id="${id}" type="${typ
 // Angaben zum Betreiber für Impressum und Datenschutz
 const BETREIBER={name:'',strasse:'',ort:'',mail:''};
 const authPage=up=>`<form class="auth card" id="auth" data-up="${up?1:''}"><h2>${up?'Registrieren':'Anmelden'}</h2>${up?field('uname','text','Nutzername','username','minlength="3" maxlength="20"'):''}${field('email','email','E-Mail','email')}${field('pw','password','Passwort'+(up?' (mind. 6 Zeichen)':''),up?'new-password':'current-password','minlength="6"')}${up?field('pw2','password','Passwort wiederholen','new-password','minlength="6"')+'<p id="match" role="status"></p>':''}<div class="acts"><button class="p">${up?'Konto erstellen':'Anmelden'}</button></div>${up?(BETREIBER.name?'<p class="mut">Es gilt die <a href="#datenschutz">Datenschutzerklärung</a>.</p>':''):'<p class="mut"><a href="#vergessen">Passwort vergessen?</a></p>'}<p class="mut">${up?'Schon ein Konto? <a href="#anmelden">Anmelden</a>':'Noch kein Konto? <a href="#registrieren">Registrieren</a>'}</p></form>`;
+// Pferde-Ersteller für Gäste: nur zum Ansehen, nichts davon wird gespeichert oder kommt ins Spiel.
+const RASSEN=['Hannoveraner','Araber','Englisches Vollblut','Quarter Horse','Traber'];
+let demo={breed:'Hannoveraner',coat:'Brauner',scheck:false,fohlen:false};
+function creator(){
+ const {breed,coat,fohlen}=demo,mitSchecken=SCHECKRASSEN.includes(breed)&&!fohlen,scheck=mitSchecken&&demo.scheck;
+ const h={breed,coat,gen_to:scheck?'Tt':'',age:fohlen?0:6};
+ const choice=(k,v,t,on)=>`<button type="button" data-demo="${k}" data-v="${v}" aria-pressed="${on}" aria-current="${on}">${t}</button>`;
+ const farben=[...Object.keys(COAT).map(c=>choice('coat',c,`<span class="dot" style="background:${COAT[c]}"></span>${c}`,c===coat&&!scheck)),...(mitSchecken?Object.entries(SCHECKE).map(([c,n])=>choice('scheck',c,`<span class="dot scheck" style="--f:${COAT[c]}"></span>${n}`,c===coat&&scheck)):[])];
+ return `<div class="scene">${art(h)}</div><div class="info"><p class="sub">Rasse</p><div class="tabs">${RASSEN.map(r=>choice('breed',r,r,r===breed)).join('')}</div><p class="sub">Farbe</p><div class="tabs">${farben.join('')}</div><p class="sub">Alter</p><div class="tabs">${choice('fohlen','','Ausgewachsen',!fohlen)}${choice('fohlen','1','Fohlen',fohlen)}</div><p class="mut">${fohlen?'Fohlen sehen bei allen Rassen gleich aus. Rasse und Schecken zeigen sich, wenn sie groß sind.':'Nur zum Ansehen: Dieses Pferd wird nicht gespeichert.'}</p></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if(!b)return;const k=b.dataset.demo,v=b.dataset.v;
+ if(k==='breed')demo.breed=v;else if(k==='fohlen')demo.fohlen=!!v;else{demo.coat=v;demo.scheck=k==='scheck'}
+ $('creator').innerHTML=creator();const x=$('creator').querySelector(`[data-demo="${k}"][data-v="${v}"]`);if(x)x.focus({preventScroll:true})});
+const guestPage=up=>`<div class="gast">${authPage(up)}<section class="card detail" aria-label="Pferde-Ersteller"><div class="info"><h2>Pferde-Ersteller</h2><span class="mut">Sieh dir alle Rassen und Farben an.</span></div><div id="creator">${creator()}</div></section></div>`;
 const forgotPage=()=>`<form class="auth card" id="forgot"><h2>Passwort vergessen</h2>${field('email','email','E-Mail','email')}<p id="sent" role="status"></p><div class="acts"><button class="p">Link schicken</button></div><p class="mut"><a href="#anmelden">← Zurück zur Anmeldung</a></p></form>`;
 const resetPage=()=>`<form class="auth card" id="newpw"><h2>Neues Passwort</h2>${field('pw','password','Passwort (mind. 6 Zeichen)','new-password','minlength="6"')}${field('pw2','password','Passwort wiederholen','new-password','minlength="6"')}<p id="match" role="status"></p><p class="err" id="pwerr" role="alert"></p><div class="acts"><button class="p">Speichern</button></div></form>`;
 const anschrift=()=>BETREIBER.name?`${BETREIBER.name}<br>${BETREIBER.strasse}<br>${BETREIBER.ort}<br>E-Mail: <a href="mailto:${BETREIBER.mail}">${BETREIBER.mail}</a>`:'Angaben werden ergänzt.';
@@ -1208,6 +1223,8 @@ async function checkOrt(){
 }
 function render(){
  const legal=legalKey();
+ // Nach dem Abmelden muss auch das Event aus der Kopfzeile verschwinden.
+ eventSlot();
  setTimeout(lernZeige);
  if(legal||neuesPw){$('top').innerHTML='';$('nav').innerHTML=navHtml='';shown='';lastKey='';delete $('himmel').dataset.art;$('msg').hidden=true;$('coach').hidden=$('spot').hidden=true;footer();
   $('main').innerHTML=legal?`<p><a href="#">← Zurück</a></p><h2>${LEGAL[legal][0]}</h2><div class="grid legal">${LEGAL[legal][1]().split('<h3>').filter(x=>x.trim()).map(x=>`<div class="card"><h3>${x}</div>`).join('')}</div>`:resetPage();return}
@@ -1216,7 +1233,7 @@ function render(){
  if(!user||!S||!S.name||!S.horses.length)setTimeout(tour);
  $('msg').hidden=!!user;if(user){if(msg)toast(msg,{bad});msg=''}else{$('msg').textContent=msg;$('msg').className='err'}bad=false;
  if(!user||!S||!S.name||!S.horses.length){shown='';purse=null;lastKey='';}
- if(!user){delete $('himmel').dataset.art;$('top').innerHTML='';$('nav').innerHTML=navHtml='';if(location.hash==='#vergessen'){if(!$('forgot'))$('main').innerHTML=forgotPage();return}const up=location.hash==='#registrieren',f=$('auth');if(!f||!!f.dataset.up!==up)$('main').innerHTML=authPage(up);return}
+ if(!user){delete $('himmel').dataset.art;$('top').innerHTML='';$('nav').innerHTML=navHtml='';if(location.hash==='#vergessen'){if(!$('forgot'))$('main').innerHTML=forgotPage();return}const up=location.hash==='#registrieren',f=$('auth');if(!f||!!f.dataset.up!==up)$('main').innerHTML=guestPage(up);return}
  if(!S){$('main').innerHTML=btn('retry','','Erneut laden');return}
  if(!S.name){$('top').innerHTML='';$('nav').innerHTML=navHtml='';if(!$('name'))$('main').innerHTML=NAME;return}
  // Ohne Pferd geht es nur über die Wahl der ersten Stute weiter.
