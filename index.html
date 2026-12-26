@@ -129,6 +129,7 @@ body{background-image:radial-gradient(ellipse 75% 520px at 50% 260px,var(--glow)
 .kopf{display:flex;align-items:center;gap:10px;margin-bottom:8px}.kopf h3{margin:0}.kopf .ph{width:38px;height:38px;border-radius:10px}.kopf .ph svg{width:23px;height:23px}
 .fortschritt{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}.fortschritt span:last-child{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.fortschritt i{display:block;height:100%;background:var(--acc)}
 .leer{display:flex;align-items:center;gap:10px;padding:10px 0;color:var(--mut);font-style:italic}
+.recht{display:flex;gap:14px;margin-left:auto}#foot a{color:var(--mut)}#foot.nur{justify-content:center}#foot.nur .recht{margin:0}.auth a,.legal a,#main>p>a{color:var(--acc)}.legal{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}.legal p{margin:8px 0 0}.legal h3+h3{margin-top:12px}
 #foot{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;margin-top:24px;padding:5px 20px;background:var(--card);border-top:1px solid var(--line);color:var(--mut);font-size:13px}#foot .wer{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}#foot strong{font-weight:600}#foot .link{color:var(--mut)}#foot>button{font-size:13px;padding:1px 10px;background:none;color:var(--mut)}.punkt{display:inline-block;width:6px;height:6px;border-radius:50%;background:#6fae7c;margin-right:5px}
 .status{width:10px;height:10px;flex:none;border-radius:50%}.status.offen{background:#e3a43b}.status.gut{background:#6fae7c}.liste .was{flex:1}.liste .geld{align-self:stretch;display:flex;align-items:center;gap:4px;padding-left:14px;border-left:1px solid var(--line)}
 </style>
@@ -145,8 +146,10 @@ body{background-image:radial-gradient(ellipse 75% 520px at 50% 260px,var(--glow)
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="spot" hidden></div><div id="coach" role="region" aria-label="Tutorial" hidden></div>
 <dialog id="pop" aria-label="Details"></dialog>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="vendor/supabase.js"></script>
 <script>
+// Vor createClient lesen: der Client räumt die Adresse danach auf.
+const RECOVERY=/type=recovery/.test(location.hash),LINKFEHLER=/error_code=otp_expired|error=access_denied/.test(location.hash);
 const db=supabase.createClient('https://nqrpxevzhfmawdkmjfhn.supabase.co','sb_publishable_W7-IHoOu0NIq6oyVrk_JCw_V7EXPccF');
 const COAT={Fuchs:'#9a4a23',Brauner:'#5b3320',Rappe:'#1c1917',Schimmel:'#d9d6d0'};
 // Ein Tag ist ein Monat im Spiel. Pferde auf dem Markt haben ein festes Alter in Jahren.
@@ -535,9 +538,9 @@ function community(){
  return `<h2>Spielerverzeichnis</h2><div class="card">${users.map(person).join('')}</div>`}
 // Leiste am Seitenende: wer gerade da ist.
 function footer(){
- const f=$('foot'),show=!!(user&&S&&S.name);f.hidden=!show;if(!show){f.innerHTML='';return}
+ const f=$('foot'),show=!!(user&&S&&S.name);f.hidden=false;f.classList.toggle('nur',!show);if(!show){f.innerHTML=LINKS;return}
  const on=users.filter(u=>u.online);
- f.innerHTML=`<div class="wer"><strong>Gerade online (${on.length})</strong>${on.map(u=>`<span><span class="punkt" aria-hidden="true"></span>${playerLink(u.username)}</span>`).join('')||'<span>niemand</span>'}</div><button type="button" data-a="go" data-v="spieler">Spielerverzeichnis</button>`;
+ f.innerHTML=`<div class="wer"><strong>Gerade online (${on.length})</strong>${on.map(u=>`<span><span class="punkt" aria-hidden="true"></span>${playerLink(u.username)}</span>`).join('')||'<span>niemand</span>'}</div>${LINKS}<button type="button" data-a="go" data-v="spieler">Spielerverzeichnis</button>`;
 }
 const stats=(u,line)=>line('Spieltage',u.days)+line('Pferde',Number(u.horses))+line('Turniersiege',u.wins)+line('Gezüchtete Fohlen',u.foals);
 function playerPage(u){
@@ -607,7 +610,7 @@ function library(){
  ['Fohlen-ABC und Wesen',`<p>Eine Übung kostet 20 Energie und dauert 1 Stunde. Danach gibt es eine Stufe, höchstens 5 je Übung. Der Erfolg bleibt ein Leben lang:</p>${list(['<b>Führen</b> macht lernwillig: Training kostet je Stufe 1 Energie weniger.','<b>Hufe geben</b> macht geduldig: Putzen hebt die Laune je Stufe um 1 Punkt mehr.','<b>Gelassenheit</b> macht nervenstark: Eine schlechte Tagesform im Turnier kostet je Stufe 1 Punkt weniger.','<b>Verladen</b> macht reisefreudig: Turniere kosten je Stufe 2 Energie weniger.'])}<p>Ab Stufe 3 prägt eine Übung das Wesen des Pferdes.</p>`],
  ['Genetik, Hochzucht und Fellfarben',`<p>Die Anlage eines Fohlens ist je Basiswert das Mittel der Eltern, plus oder minus bis zu 5 Punkte Zufall. Dazu kommen bis zu 10 Punkte, je besser beide Eltern diesen Wert trainiert haben. So bestimmst du die Richtung: Aus trainierten Eltern wird über Generationen auch ein Hannoveraner zum Galopper. Eine Obergrenze gibt es nicht.</p><p>Haben die Eltern verschiedene Rassen, ist das Fohlen ein Mix.</p><p>Vier Gene bestimmen die Fellfarbe. Von jedem Gen gibt jeder Elternteil zufällig eine Hälfte weiter:</p>${list(['<b>To</b> macht beim Hannoveraner einen Schecken (Tobiano). Ein Elternteil mit To genügt für die Chance darauf. Ein Schimmel bleibt trotzdem weiß, und Fohlen zeigen die Flecken erst mit 18 Monaten.','<b>G</b> macht einen Schimmel, egal was sonst vererbt wird.','<b>ee</b> ohne G ergibt einen Fuchs.','<b>E</b> und <b>A</b> ohne G ergeben einen Braunen.','<b>E</b> und <b>aa</b> ohne G ergeben einen Rappen.'])}`],
  ['Postfach und Freunde',`<p>Unten auf jeder Seite stehen die Spieler, die gerade online sind, und der Weg zum Spielerverzeichnis. Ein Klick auf einen Namen öffnet das Profil. Dort kannst du schreiben und eine Freundschaftsanfrage schicken. Antworten, Anfragen und Neuigkeiten von deinem Hof landen im Postfach oben rechts.</p><p>Zwei Haken an deiner Nachricht heißen zugestellt, blaue Haken heißen gelesen.</p>`],
- ['Kopfzeile und Meldungen',`${list(['<b>Oben rechts</b> stehen Datum, Uhrzeit, deine Taler, das Postfach und dein Profil. Ein Klick auf die Taler öffnet das Kassenbuch. Der letzte Knopf wechselt zwischen hellem und dunklem Design.','<b>Rotes Postfach:</b> Du hast neue Nachrichten oder Anfragen.','<b>Menü:</b> Mein Hof führt in den Stall. Die Unterpunkte klappen auf, wenn du darüberfährst oder tippst.','<b>Startseite:</b> Ein Klick auf „The Horse Game“ führt dorthin. Unter <b>To-dos</b> stehen deine Pferde, zuerst die, die noch gefüttert, geputzt oder ausgemistet werden wollen. Ein gelber Punkt heißt offen, ein grüner versorgt. Unter <b>Neuigkeiten</b> steht, was fertig oder passiert ist. Ein Klick führt hin, danach ist der Eintrag weg.','<b>Konto zurücksetzen:</b> im Profil, mit doppelter Bestätigung und Passwort.','<b>Vor Käufen, Verkäufen und dem Decken</b> fragt das Spiel noch einmal nach.','<b>Unten rechts</b> erscheint nach jeder Aktion kurz das Ergebnis. Neue Nachrichten kannst du dort direkt anklicken.'])}`],
+ ['Kopfzeile und Meldungen',`${list(['<b>Oben rechts</b> stehen Datum, Uhrzeit, deine Taler, das Postfach und dein Profil. Ein Klick auf die Taler öffnet das Kassenbuch. Der letzte Knopf wechselt zwischen hellem und dunklem Design.','<b>Rotes Postfach:</b> Du hast neue Nachrichten oder Anfragen.','<b>Menü:</b> Mein Hof führt in den Stall. Die Unterpunkte klappen auf, wenn du darüberfährst oder tippst.','<b>Startseite:</b> Ein Klick auf „The Horse Game“ führt dorthin. Unter <b>To-dos</b> stehen deine Pferde, zuerst die, die noch gefüttert, geputzt oder ausgemistet werden wollen. Ein gelber Punkt heißt offen, ein grüner versorgt. Unter <b>Neuigkeiten</b> steht, was fertig oder passiert ist. Ein Klick führt hin, danach ist der Eintrag weg.','<b>Unten auf jeder Seite:</b> Impressum und Datenschutz. Ein neues Passwort bekommst du über „Passwort vergessen?“ auf der Anmeldeseite.','<b>Konto zurücksetzen:</b> im Profil, mit doppelter Bestätigung und Passwort.','<b>Vor Käufen, Verkäufen und dem Decken</b> fragt das Spiel noch einmal nach.','<b>Unten rechts</b> erscheint nach jeder Aktion kurz das Ergebnis. Neue Nachrichten kannst du dort direkt anklicken.'])}`],
  ['Nachrichten melden',`<p>An jeder Nachricht, die du bekommst, ist eine kleine Fahne. Damit meldest du die Nachricht an die Admins. Sie sehen dann euren Chatverlauf, höchstens die letzten 100 Nachrichten. Andere Chats sehen sie nicht. Du bekommst Bescheid, sobald die Meldung geprüft ist.</p><p>Admins können einen Spieler für eine Zeit vom Postfach sperren. So lange kann er keine Nachrichten lesen oder schreiben.</p>`],
  ['Rangliste',`<p>Alle Ranglisten stehen auf einer Seite, jeweils die besten zehn und dein eigener Platz.</p>${list(['<b>Spieltage:</b> an wie vielen Tagen du angemeldet warst.','<b>Pferde:</b> alle Pferde auf deinem Hof, auch Fohlen.','<b>Turniersiege</b> und <b>gezüchtete Fohlen:</b> zählen seit deinem letzten Neuanfang.','<b>Bestes Pferd:</b> die höchste Anlage auf deinem Hof.'])}`],
  ['Namen und Notizen',`<p>Auf der Seite eines Pferdes blätterst du mit den Pfeilen links und rechts vom Bild durch deinen Stall.</p><p>Das Symbol vor dem Namen zeigt das Geschlecht: Stute, Hengst oder Wallach. Fahre mit der Maus darüber, um es zu lesen.</p><p>Jedes Pferd kannst du jederzeit umbenennen: Klicke auf seiner Seite auf den Stift neben dem Namen. „Zufallsname“ schlägt dir einen vor. Fohlen bekommen bei der Geburt einen zufälligen Namen.</p><p>Unter den Eigenschaften ist Platz für eine Notiz: Klicke ins Feld oder auf den Stift daneben. Nur du siehst sie, und beim Verkauf wird sie gelöscht.</p>`]];
@@ -626,7 +629,23 @@ const clock=()=>new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-
 setInterval(()=>{const c=$('clock');if(c)c.textContent=clock()},5000);
 const EYE=off=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>${off?'<path d="M4 4l16 16"/>':''}</svg>`;
 const field=(id,type,label,ac,extra='')=>{const i=`<input id="${id}" type="${type}" autocomplete="${ac}" required ${extra}>`;return `<label class="mut" for="${id}">${label}</label>`+(type==='password'?`<div class="pw">${i}<button type="button" data-eye="${id}" aria-label="Passwort anzeigen" aria-pressed="false">${EYE(false)}</button></div>`:i)};
-const authPage=up=>`<form class="auth card" id="auth" data-up="${up?1:''}"><h2>${up?'Registrieren':'Anmelden'}</h2>${up?field('uname','text','Nutzername','username','minlength="3" maxlength="20"'):''}${field('email','email','E-Mail','email')}${field('pw','password','Passwort'+(up?' (mind. 6 Zeichen)':''),up?'new-password':'current-password','minlength="6"')}${up?field('pw2','password','Passwort wiederholen','new-password','minlength="6"')+'<p id="match" role="status"></p>':''}<div class="acts"><button class="p">${up?'Konto erstellen':'Anmelden'}</button></div><p class="mut">${up?'Schon ein Konto? <a href="#anmelden">Anmelden</a>':'Noch kein Konto? <a href="#registrieren">Registrieren</a>'}</p></form>`;
+const authPage=up=>`<form class="auth card" id="auth" data-up="${up?1:''}"><h2>${up?'Registrieren':'Anmelden'}</h2>${up?field('uname','text','Nutzername','username','minlength="3" maxlength="20"'):''}${field('email','email','E-Mail','email')}${field('pw','password','Passwort'+(up?' (mind. 6 Zeichen)':''),up?'new-password':'current-password','minlength="6"')}${up?field('pw2','password','Passwort wiederholen','new-password','minlength="6"')+'<p id="match" role="status"></p>':''}<div class="acts"><button class="p">${up?'Konto erstellen':'Anmelden'}</button></div>${up?'<p class="mut">Es gilt die <a href="#datenschutz">Datenschutzerklärung</a>.</p>':'<p class="mut"><a href="#vergessen">Passwort vergessen?</a></p>'}<p class="mut">${up?'Schon ein Konto? <a href="#anmelden">Anmelden</a>':'Noch kein Konto? <a href="#registrieren">Registrieren</a>'}</p></form>`;
+const forgotPage=()=>`<form class="auth card" id="forgot"><h2>Passwort vergessen</h2>${field('email','email','E-Mail','email')}<p id="sent" role="status"></p><div class="acts"><button class="p">Link schicken</button></div><p class="mut"><a href="#anmelden">← Zurück zur Anmeldung</a></p></form>`;
+const resetPage=()=>`<form class="auth card" id="newpw"><h2>Neues Passwort</h2>${field('pw','password','Passwort (mind. 6 Zeichen)','new-password','minlength="6"')}${field('pw2','password','Passwort wiederholen','new-password','minlength="6"')}<p id="match" role="status"></p><p class="err" id="pwerr" role="alert"></p><div class="acts"><button class="p">Speichern</button></div></form>`;
+// Angaben zum Betreiber für Impressum und Datenschutz
+const BETREIBER={name:'',strasse:'',ort:'',mail:''};
+const anschrift=()=>BETREIBER.name?`${BETREIBER.name}<br>${BETREIBER.strasse}<br>${BETREIBER.ort}<br>E-Mail: <a href="mailto:${BETREIBER.mail}">${BETREIBER.mail}</a>`:'Angaben werden ergänzt.';
+const LEGAL={
+ impressum:['Impressum',()=>`<h3>Angaben gemäß § 5 DDG</h3><p>${anschrift()}</p><h3>Verantwortlich für den Inhalt (§ 18 Abs. 2 MStV)</h3><p>${BETREIBER.name||'Angaben werden ergänzt.'}</p>`],
+ datenschutz:['Datenschutzerklärung',()=>`<h3>Verantwortlich</h3><p>${anschrift()}</p>
+<h3>Konto und Spiel</h3><p>Für dein Konto speichern wir deine E-Mail-Adresse, dein Passwort (nur verschlüsselt) und deinen Nutzernamen. Beim Spielen kommen dein Spielstand, deine Nachrichten, Freundschaften, Meldungen und der Zeitpunkt deiner letzten Anmeldung dazu. Ohne diese Daten kann das Spiel nicht laufen (Art. 6 Abs. 1 lit. b DSGVO).</p>
+<h3>Was andere sehen</h3><p>Andere Spieler sehen deinen Nutzernamen, ob du online bist, seit wann du dabei bist, deine Ranglistenwerte und die Pferde, die du zum Verkauf anbietest. Meldet jemand eine Nachricht, sehen die Admins den Chatverlauf zwischen euch beiden, höchstens die letzten 100 Nachrichten (Art. 6 Abs. 1 lit. f DSGVO, Schutz der Spieler).</p>
+<h3>Dienstleister</h3><p>Die Seite wird von Vercel Inc. (USA) ausgeliefert. Dabei fallen technische Daten wie IP-Adresse, Zeitpunkt und Browser in Server-Protokollen an (Art. 6 Abs. 1 lit. f DSGVO, sicherer Betrieb). Konten und Spieldaten liegen bei Supabase Inc. auf Servern in Paris; Supabase verschickt auch die E-Mails zu Anmeldung und Passwort. Mit beiden Anbietern gelten Verträge zur Auftragsverarbeitung. Für Zugriffe aus den USA stützen sie sich auf das EU-US Data Privacy Framework oder auf Standardvertragsklauseln der EU.</p>
+<h3>Speicher im Browser</h3><p>Wir setzen keine Werbe- oder Analyse-Cookies. Im Speicher deines Browsers liegen nur Dinge, die das Spiel braucht: deine Anmeldung, das helle oder dunkle Design, der Stand des Tutorials, gelesene Neuigkeiten und die zuletzt geöffnete Seite (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
+<h3>Wie lange</h3><p>Deine Daten bleiben gespeichert, solange du dein Konto hast. Willst du es löschen, schreib an die Adresse oben. Protokolle der Dienstleister werden nach deren Fristen gelöscht.</p>
+<h3>Deine Rechte</h3><p>Du kannst Auskunft, Berichtigung, Löschung, Einschränkung und Übertragung deiner Daten verlangen und einer Verarbeitung nach Art. 6 Abs. 1 lit. f widersprechen. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>`]};
+const legalKey=()=>{const k=location.hash.slice(1);return Object.hasOwn(LEGAL,k)?k:null};
+const LINKS='<span class="recht"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></span>';
 function header(){
  const n=unread(),html=`<span class="chip" role="img" aria-label="Wetter: sonnig" title="Wetter">${sym('wetter')}</span><span class="chip">${sym('datum')}${dayDate(S.day)}</span><span class="chip">${sym('uhr')}<span id="clock">${clock()}</span></span><button type="button" class="chip purse" id="purse" data-a="go" data-v="kasse" title="Kassenbuch öffnen" aria-label="${S.taler} Taler, Kassenbuch öffnen">${money(S.taler)}</button>${S.admin?`<button class="chip" data-a="nextday" data-v="">${sym('weiter')}Nächster Tag</button>`:''}<button class="chip${n?' mail':''}" data-a="go" data-v="post" title="Postfach" aria-label="Postfach, ${n} neu">${sym('post')}${n?`${n} neu`:''}</button><button class="chip" data-a="go" data-v="profil" aria-label="Mein Profil">${sym('profil')}<span class="lbl">Mein Profil</span></button>`;
  document.title=(n?`(${n}) `:'')+'The Horse Game';
@@ -713,12 +732,15 @@ async function checkOrt(){
  if(view==='post'&&talk!==undefined)await openTalk();
 }
 function render(){
+ const legal=legalKey();
+ if(legal||neuesPw){$('top').innerHTML='';$('nav').innerHTML=navHtml='';shown='';lastKey='';$('msg').hidden=true;$('coach').hidden=$('spot').hidden=true;footer();
+  $('main').innerHTML=legal?`<p><a href="#">← Zurück</a></p><h2>${LEGAL[legal][0]}</h2><div class="grid legal">${LEGAL[legal][1]().split('<h3>').filter(x=>x.trim()).map(x=>`<div class="card"><h3>${x}</div>`).join('')}</div>`:resetPage();return}
  const typing=document.activeElement&&document.activeElement.id==='text';
  setTimeout(()=>{footer();const h=$('main').querySelector('h2'),k=view==='stall'&&horse(sel)?'':view;if(user&&h&&!h.querySelector('.ph')&&!h.closest('form'))h.insertAdjacentHTML('afterbegin',ico(k))});
  if(!user||!S||!S.name||!S.horses.length)setTimeout(tour);
  $('msg').hidden=!!user;if(user){if(msg)toast(msg,{bad});msg=''}else{$('msg').textContent=msg;$('msg').className='err'}bad=false;
  if(!user||!S||!S.name||!S.horses.length){shown='';purse=null;lastKey='';}
- if(!user){$('top').innerHTML='';$('nav').innerHTML=navHtml='';const up=location.hash==='#registrieren',f=$('auth');if(!f||!!f.dataset.up!==up)$('main').innerHTML=authPage(up);return}
+ if(!user){$('top').innerHTML='';$('nav').innerHTML=navHtml='';if(location.hash==='#vergessen'){if(!$('forgot'))$('main').innerHTML=forgotPage();return}const up=location.hash==='#registrieren',f=$('auth');if(!f||!!f.dataset.up!==up)$('main').innerHTML=authPage(up);return}
  if(!S){$('main').innerHTML=btn('retry','','Erneut laden');return}
  if(!S.name){$('top').innerHTML='';$('nav').innerHTML=navHtml='';if(!$('name'))$('main').innerHTML=NAME;return}
  // Ohne Pferd geht es nur über die Wahl der ersten Stute weiter.
@@ -863,6 +885,14 @@ async function submit(e){
   if(!S.tut){const t=await db.rpc('play',{action:'tutorial',horse:null,arg:null});if(t.error){say(t.error);busy=false;render();return}toast(t.data)}
   const{data,error}=await db.rpc('play',{action:'adopt',horse:null,arg:[pick.breed,pick.coat].join(';')});
   await load(true);say(error,data);if(!error&&S&&S.horses[0]){view='stall';sel=S.horses[0].id;try{localStorage.removeItem(againKey())}catch(e){}setTour(0)}busy=false;render();if(!error)scrollTo(0,0);return}
+ if(e.target.id==='forgot'){
+  const{error}=await db.auth.resetPasswordForEmail($('email').value,{redirectTo:location.origin});
+  const m=$('sent');m.className=error?'err':'ok';m.textContent=error?'Das hat nicht geklappt. Versuche es später noch einmal.':'Wenn es ein Konto mit dieser Adresse gibt, ist jetzt eine E-Mail unterwegs.';busy=false;return}
+ if(e.target.id==='newpw'){
+  if($('pw').value!==$('pw2').value){$('pwerr').textContent='Die Passwörter stimmen nicht überein.';busy=false;return}
+  const{error}=await db.auth.updateUser({password:$('pw').value});
+  if(error){$('pwerr').textContent=/different/i.test(error.message)?'Das ist dein bisheriges Passwort.':'Das Passwort wurde nicht gespeichert.';busy=false;return}
+  neuesPw=false;history.replaceState(null,'',location.pathname);await load();msg='Dein neues Passwort ist gespeichert.';busy=false;render();return}
  if(e.target.id==='wipe'){
   const{error}=await db.auth.signInWithPassword({email:user.email,password:$('wipepw').value});
   if(error){$('wipeerr').textContent='Das Passwort stimmt nicht.';busy=false;return}
@@ -892,8 +922,12 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-note]'))return
 document.addEventListener('keydown',e=>{if(e.target.id==='note'&&e.key==='Enter')e.target.blur()});
 document.addEventListener('change',async e=>{if(e.target.id!=='note')return;const h=horse(e.target.dataset.h),v=e.target.value.trim();h.note=v;const{error}=await db.rpc('play',{action:'note',horse:h.id,arg:v}).then(x=>x,x=>({error:x}));toast(error?'Die Notiz wurde nicht gespeichert.':'Notiz gespeichert.',{bad:!!error})});
 document.addEventListener('keydown',e=>{if(e.target.id==='note'&&e.key==='Enter')e.target.blur()});
-addEventListener('hashchange',()=>{if(!user){msg='';render()}});
-(async()=>{const{data}=await db.auth.getSession();if(data.session){user=data.session.user;readOrt();await load();await checkOrt()}render()})();
+// Impressum und Datenschutz liegen über jeder Ansicht; ein Klick ins Menü verlässt sie.
+let legalOpen=!!legalKey();
+document.addEventListener('click',e=>{if(legalKey()&&e.target.closest('[data-a]'))history.replaceState(null,'',location.pathname)},true);
+addEventListener('hashchange',()=>{const was=legalOpen;legalOpen=!!legalKey();if(!user||was||legalOpen){msg='';render();scrollTo(0,0)}});
+let neuesPw=false;
+(async()=>{const{data}=await db.auth.getSession();if(data.session){user=data.session.user;neuesPw=RECOVERY;readOrt();await load();await checkOrt()}else if(LINKFEHLER){history.replaceState(null,'','#vergessen');msg='Der Link ist abgelaufen. Fordere einen neuen an.'}render()})();
 </script>
 </body>
 </html>
