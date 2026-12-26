@@ -119,6 +119,18 @@ ol.start li{flex-direction:row;align-items:center;gap:10px}ol.start li strong{fl
 .kette .track{width:100%}
 .felder{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.feld{display:flex;flex-direction:column}.feld .acts button{width:100%}.feld.zu{border-style:dashed}.feldbild{width:100%;height:auto;margin:4px 0}
 .start+.row{margin-top:14px}.feldbild,.feld .timer{flex:none}.feld .timer{margin:10px 0 0}#wishform{display:flex;flex-direction:column;gap:4px}#wishform select,#g-art{margin-bottom:8px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}#wishimg .stage{margin:0 auto;max-width:320px}
+#event{flex:1;display:flex;justify-content:center;min-width:0}#event .ph{width:24px;height:24px;background:none;color:inherit}#event .ph svg{width:20px;height:20px}@media(max-width:700px){#event{order:3;flex-basis:100%}}
+#event .chip[aria-current=true]{background:rgba(255,255,255,.16)}
+.eventseite{display:grid;gap:12px;grid-template-columns:minmax(220px,1fr) minmax(0,2.4fr);align-items:start}.eventseite>:nth-child(3){grid-column:1/-1}.eventseite>*{margin:0}@media(max-width:760px){.eventseite{grid-template-columns:1fr}}
+.blitze{display:inline-flex;gap:5px}.blitze i{width:14px;height:22px;background:var(--line);clip-path:polygon(60% 0,0 58%,42% 58%,30% 100%,100% 38%,56% 38%)}.blitze i.voll{background:#e8b53a}
+.memory{display:grid;grid-template-columns:repeat(var(--sp),minmax(0,1fr));gap:clamp(3px,1vw,8px);max-width:calc(var(--sp)*96px);margin:12px auto 0}
+.memory .karte{aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:6%;margin:0;border-radius:10px;border:2px solid var(--line);min-width:0;overflow:hidden}
+.memory button.karte{background:var(--fill);color:rgba(255,255,255,.55);border-color:transparent;cursor:pointer}.memory button.karte:hover{filter:brightness(1.15)}.memory button.karte>svg{width:60%;height:60%}
+.memory .auf{background:var(--scene);animation:wende .2s ease-out}.memory .falsch{border-color:var(--err)}.memory .auf>img{width:100%;height:100%;object-fit:contain}.memory .auf>svg{width:80%;height:80%}.memory .auf .ph{width:80%;height:80%;background:none}.memory .auf .ph svg{width:100%;height:100%}
+@keyframes wende{from{transform:scaleX(.1)}}
+.start-stufe{display:flex;flex-direction:column;align-items:center;text-align:center}.start-stufe>.item{width:64px;height:64px;object-fit:contain}
+.leiter{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.leiter li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px dashed var(--line);border-radius:10px;text-align:center;font-size:12px}.leiter li.da{border:2px solid var(--acc);background:var(--soft);color:var(--softink,var(--ink))}.leiter li.jetzt{border:2px solid #e8b53a}.leiter li.zu{color:var(--mut)}.leiter .item,.leiter .ph{width:32px;height:32px;object-fit:contain}
 [hidden]{display:none!important}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--line);margin-right:6px;vertical-align:-2px}
 select#studbreed{margin-bottom:6px}
@@ -147,7 +159,7 @@ body{background-image:radial-gradient(ellipse 75% 520px at 50% 260px,var(--glow)
 <script>try{if(localStorage.getItem('theme')!=='light')document.documentElement.dataset.theme='dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
 <body>
-<header id="head"><h1><button type="button" class="home" data-a="go" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v8a5 5 0 0 0 10 0V4M7 4H4v8a8 8 0 0 0 16 0V4h-3"/></svg>The Horse Game</button></h1><div class="tools"><div id="top"></div><button type="button" id="theme" class="chip"></button></div></header>
+<header id="head"><h1><button type="button" class="home" data-a="go" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v8a5 5 0 0 0 10 0V4M7 4H4v8a8 8 0 0 0 16 0V4h-3"/></svg>The Horse Game</button></h1><div id="event" hidden></div><div class="tools"><div id="top"></div><button type="button" id="theme" class="chip"></button></div></header>
 <div class="wrap">
 <nav id="nav"></nav>
 <div id="msg" role="status"></div>
@@ -223,7 +235,7 @@ const ICO={dressur:'<path d="M5 17l1.5-10L12 11l5.5-4L19 17z"/><path d="M5 20h14
  train:'<path d="M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10"/>',job:'<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>',turnier:'<circle cx="12" cy="9" r="6"/><path d="M9 14l-2 7 5-3 5 3-2-7"/>',
  mist:'<path d="M12 3v9M8 12h8M7 12l-2 9M17 12l2 9M10 12v9M14 12v9"/>',stunde:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/>',kutsche:'<path d="M9.5 2.5L12 5l2.5-2.5M12 5c-5 0-8.5 2.5-8.5 5.5S7 15.5 12 15.5s8.5-2 8.5-5S17 5 12 5zM9 15.2V11a3 3 0 0 1 6 0v4.2"/><circle cx="6" cy="18.5" r="3"/><circle cx="18" cy="18.5" r="3"/><path d="M9 18.5h6"/>',
  days:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',wins:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM12 13v4M8 20h8M9 17h6"/>',foals:'<path d="M12 20s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z"/>',best:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'};
-Object.assign(ICO,{felder:'<path d="M3 20h18M5 20c0-5 2-8 4-9M9 20V8M13 20c0-5-2-8-4-9M15 20v-7M15 13c0-3 2-5 5-5 0 3-2 5-5 5z"/>',token:'<path d="M12 3l8 5v8l-8 5-8-5V8zM12 8l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/>',todo:'<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"/>',neu:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',horses:ICO.horse,stall:ICO.stable,aufgaben:ICO.turnier,markt:'<path d="M4 9l2-5h12l2 5M4 9c0 4 5 4 5 0 0 4 6 4 6 0 0 4 5 4 5 0M5 12v8h14v-8"/>',inventar:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',jobs:ICO.job,rang:ICO.win,kasse:'<circle cx="12" cy="12" r="9"/><path d="M9 9h6M12 9v7"/>',bibliothek:'<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>',post:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',spieler:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 3-6 7-6s6 2 7 6M16 5a3.5 3.5 0 0 1 0 6M18 14c2 1 3 3 4 6"/>',admin:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'});
+Object.assign(ICO,{event:ICO.best,felder:'<path d="M3 20h18M5 20c0-5 2-8 4-9M9 20V8M13 20c0-5-2-8-4-9M15 20v-7M15 13c0-3 2-5 5-5 0 3-2 5-5 5z"/>',token:'<path d="M12 3l8 5v8l-8 5-8-5V8zM12 8l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.6 1.4.5-3-2.2-2.1 3-.4z"/>',todo:'<path d="M4 6l1.5 1.5L8 5M4 12l1.5 1.5L8 11M4 18l1.5 1.5L8 17M11 6h9M11 12h9M11 18h9"/>',neu:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',horses:ICO.horse,stall:ICO.stable,aufgaben:ICO.turnier,markt:'<path d="M4 9l2-5h12l2 5M4 9c0 4 5 4 5 0 0 4 6 4 6 0 0 4 5 4 5 0M5 12v8h14v-8"/>',inventar:'<path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/>',jobs:ICO.job,rang:ICO.win,kasse:'<circle cx="12" cy="12" r="9"/><path d="M9 9h6M12 9v7"/>',bibliothek:'<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>',post:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',spieler:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 3-6 7-6s6 2 7 6M16 5a3.5 3.5 0 0 1 0 6M18 14c2 1 3 3 4 6"/>',admin:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'});
 const ico=k=>ICO[k]?`<span class="ph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg></span>`:'';
 const COIN='<img class="coin" src="muenze.png" alt="Taler">';
 const icon=(id,c='')=>`<img class="item ${c}" src="items/${id}.png" alt="">`;
@@ -642,7 +654,8 @@ function adminPage(){
  const open=reports.filter(x=>!x.closed_at),done=reports.filter(x=>x.closed_at);
  const item=x=>`<details class="card" ${x.id==openRep?'open':''}><summary>${x.reporter_name} meldet ${x.reported_name} <span class="mut">· ${stamp(x.created_at)}</span></summary><p>${x.reason?`Grund: ${esc(x.reason)}`:'<span class="mut">Kein Grund angegeben.</span>'}</p><div class="talk" tabindex="0" style="margin-top:12px">${x.chat.map(m=>`<p class="${m.id===x.message_id?'hit':''}"><b>${m.who}</b><br>${esc(m.body)}<br><span class="mut">${stamp(m.at)}${m.id===x.message_id?' · gemeldete Nachricht':''}</span></p>`).join('')}</div><div class="acts">${x.closed_at?`<span class="mut">Erledigt am ${stamp(x.closed_at)}</span>`:btn('closereport',x.id,'Als erledigt markieren',0,1)}</div>${banBox(x)}</details>`;
  const geben=`<div class="card" style="margin-bottom:20px"><h3>Mir geben</h3><div class="grid two"><form data-geben><label class="mut" for="g-taler">Taler</label><input id="g-taler" type="number" min="1" max="100000" value="1000" required><div class="acts"><button class="p">Taler gutschreiben</button></div></form><form data-geben><label class="mut" for="g-art">Gegenstand</label><select id="g-art">${S.items.map(i=>`<option value="${i.id}">${i.name}</option>`).join('')}</select><label class="mut" for="g-menge">Menge</label><input id="g-menge" type="number" min="1" max="100" value="1" required><div class="acts"><button class="p">Ins Lager legen</button></div></form></div></div>`;
- return `<h2>Admin</h2>${geben}<h3 style="margin-bottom:12px">Offene Meldungen (${open.length})</h3>${open.map(item).join('')||'<div class="card">Keine offenen Meldungen.</div>'}${done.length?`<h3 style="margin:20px 0 12px">Erledigt</h3>${done.map(item).join('')}`:''}`;
+ const ev=`<div class="card" style="margin-bottom:20px"><h3>Memory-Event</h3><p class="mut">${evLaeuft()?`Läuft noch ${plural(Math.ceil(sek(S.event.bis)/86400),'Tag','Tage')}.`:'Gerade läuft kein Event.'}</p><div class="acts">${evLaeuft()?'<button data-a="aevent" data-v="energie" data-ok="1">Meine Event-Energie auffüllen</button>'+btn('aevent','ende','Event beenden'):btn('aevent','start','Event für 7 Tage starten',0,1)}</div></div>`;
+ return `<h2>Admin</h2>${ev}${geben}<h3 style="margin-bottom:12px">Offene Meldungen (${open.length})</h3>${open.map(item).join('')||'<div class="card">Keine offenen Meldungen.</div>'}${done.length?`<h3 style="margin:20px 0 12px">Erledigt</h3>${done.map(item).join('')}`:''}`;
 }
 async function loadReports(){const{data,error}=await db.rpc('admin_reports');if(!error)reports=data}
 function post(){
@@ -662,7 +675,7 @@ function wipePop(n){
 }
 const NAME=`<form class="auth card" id="name"><h2>Wähle deinen Namen</h2><input id="uname" placeholder="Nutzername" minlength="3" maxlength="20" required><p class="mut">Andere Spieler sehen ihn. Er lässt sich später nicht ändern.</p><div class="acts"><button class="p">Speichern</button></div></form>`;
 function home(){const tile=(v,t,d,a='go')=>`<div class="card tile"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `<h2>Willkommen, ${S.name}</h2><p>${dayDate(S.day)} · ${herd()} im Stall · ${money(S.taler)}</p><div class="grid">${tile('stall','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>`}
-const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Aufgaben und Erfolge','Benachrichtigungen','Kopfzeile und Meldungen']],
+const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Aufgaben und Erfolge','Memory-Event','Benachrichtigungen','Kopfzeile und Meldungen']],
  pferde:['Pferde',['Pflege und Wohlbefinden','Reitbeteiligung','Futter','Ausrüstung','Ausmisten und Verletzungen','Basiswerte und Training','Rassen','Boxen','Felder','Namen und Notizen']],
  zucht:['Zucht',['Zucht','Stammbaum, Linien und Inzucht','Deckstation','Vom Fohlen zum Reitpferd','Fohlen-ABC und Wesen','Genetik, Hochzucht und Fellfarben']],
  turniere:['Turniere und Handel',['Turniere','Pferde kaufen und verkaufen']],
@@ -673,6 +686,7 @@ function library(){
  const T=[
  ['Tage und Zeit',`<p>Ein echter Tag ist ein Monat im Spiel, zwölf Tage sind also ein Jahr. Um 0 Uhr deutscher Zeit beginnt der nächste Tag. Dann passiert Folgendes:</p>${list(['Hunger und Pflege stehen wieder auf 40, die Energie auf 100.','Die Laune sinkt, wenn du dein Pferd am Vortag nicht versorgt hast.','Alle Pferde werden einen Monat älter, und Fohlen werden geboren.'])}`],
  ['Aufgaben und Erfolge',`<p><b>Deine ersten 7 Tage:</b> Als neuer Spieler bekommst du unter Aufgaben eine Kette aus 7 Schritten, höchstens einen pro Spieltag. Verpasst du einen Tag, geht nichts verloren. Nach dem letzten Schritt liegt ein <b>Wunschpferd-Token</b> in deinem Lager.</p><p><b>Wunschpferd:</b> Im Lager wählst du Rasse, Farbe, Geschlecht und Name. Das Pferd ist 3 Jahre alt, hat die Anlage seiner Rasse und braucht eine freie Box.</p><p><b>Tägliche Aufgaben:</b> Nach der Start-Kette stehen jeden Spieltag zwei Aufgaben bereit. Als Belohnung kommen später Gegenstände.</p><p><b>Erfolge:</b> Sie bauen in Ketten aufeinander auf und zahlen einmal, sobald du eine Stufe erreichst:</p>${list(CHAINS.map(([n,,,l])=>`<b>${n}:</b> ${l.map(x=>`${x[1]} (${money(x[3])})`).join(', ')}`))}`],
+ ['Memory-Event',`<p>Läuft ein Event, steht es oben in der Kopfzeile. Das Memory-Event dauert 7 Tage und hat 20 Stufen: Stufe 1 ist 3×3 groß, Stufe 20 ist 8×8. Bei ungeraden Feldern liegt in der Mitte eine Freikarte.</p>${list(['Ein Versuch kostet 1 Event-Energie. Du hast höchstens 5, alle 30 Minuten kommt eine dazu.','Jede Stufe hat begrenzt viele Züge. Sind sie aufgebraucht, spielst du die Stufe neu.','Ein begonnener Versuch bleibt liegen, bis du weiterspielst oder das Event endet.','Jede Stufe zahlt einmal Gegenstände ins Lager, Stufe 20 einen Wunschpferd-Token.'])}`],
  ['Benachrichtigungen',`<p>Unter „Mein Profil“ schaltest du Benachrichtigungen ein. Dein Browser meldet sich dann, wenn Training, Turnier, Job oder Ernte fertig sind oder ein Fohlen da ist. Das geht, solange die Seite geöffnet ist, auch in einem anderen Tab. Manche Handy-Browser zeigen keine Benachrichtigungen.</p>`],
  ['Felder',`<p>Unter Mein Hof findest du die Felder. Bis zu 4 kannst du kaufen, für ${FELDPREIS.map(money).join(', ')}.</p>${list(Object.values(SAAT).map(a=>`<b>${a.name}:</b> Die Saat kostet ${money(a.kosten)}, nach ${a.min/60} Stunden erntest du ${a.menge}× ${a.name==='Heu'?'Heu':'Apfel'}.`))}<p>Die Ernte liegt in deinem Lager.</p>`],
  ['Taler verdienen und ausgeben',`<p>Der Taler ${COIN} ist die Währung des Spiels. Zum Start bekommst du 500. Du verdienst ihn mit Preisgeld, verkauften Pferden, Jobs und den Zielen unter Aufgaben und gibst ihn für Pferde, Futter, Boxen, Startgeld und Decktaxen aus. Das Kassenbuch zeigt alle Buchungen der letzten 30 Tage.</p><p><b>Rundgang:</b> Am Ende des Rundgangs holst du dir einen Bonus von 100 Talern ab.</p><p><b>Jobs:</b> Du machst immer einen Job zur Zeit, so oft du willst. Der Lohn kommt, wenn die Zeit um ist. Im Nachbarstall helfen dauert 30 Minuten und bringt 10 Taler. Reitstunden dauern 1 Stunde, bringen 20 Taler und kosten ein Pferd 25 Energie. Eine Kutschfahrt dauert 2 Stunden, bringt 40 Taler und kostet 40 Energie. Das Pferd muss mindestens 3 Jahre alt und satt genug sein, trächtige Stuten arbeiten nicht. Solange es beim Job ist, kann es weder trainieren noch starten.</p>`],
@@ -730,7 +744,44 @@ const LEGAL={
 const legalKey=()=>{const k=location.hash.slice(1);return Object.hasOwn(LEGAL,k)?k:null};
 // Ohne Betreiberangaben bleiben die Links verborgen.
 const LINKS=BETREIBER.name?'<span class="recht"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></span>':'';
+// Ingame-Events stehen in der Kopfzeile. Ohne laufendes Event bleibt der Platz leer.
+const STUFEN=20,evLaeuft=()=>!!(S&&S.event&&sek(S.event.bis));
+function eventSlot(){const e=$('event'),on=!!(user&&S&&S.tut&&evLaeuft()),html=on?`<button type="button" class="chip" data-a="event" data-v="" aria-current="${view==='event'}">${ico('best')}<strong>Memory-Event</strong><span>Stufe ${S.event.stufe}/${STUFEN}</span></button>`:'';e.hidden=!on;if(e.innerHTML!==html)e.innerHTML=html}
+// Belohnungen je Stufe, wie in der Datenbankfunktion memory_lohn.
+const EVENTLOHN=[['heu',3],['apfel',3],['heu',5],['apfel',5],['en_pad',1],['heu',8],['apfel',8],['en_trense',1],['heu',10],['en_sattel',1],['apfel',10],['heu',12],['we_pad',1],['apfel',12],['we_trense',1],['heu',15],['apfel',15],['we_sattel',1],['heu',20],['wunschtoken',1]];
+const lohnName=([id,n])=>`${n}× ${(S.items.find(i=>i.id===id)||{name:id}).name}`;
+const lohnBild=([id])=>id==='wunschtoken'?ico('token'):icon(id);
+// 32 Motive, die sich auch klein unterscheiden: Gegenstände, Pferde in klar verschiedenen Farben und gezeichnete Symbole.
+const MOTIVE=[...['apfel','heu','putzen','en_sattel','en_pad','en_trense','we_sattel','we_pad'].map(i=>['img',`items/${i}.png`]),['img','muenze.png'],
+ ...['hannoveraner-brauner','hannoveraner-rappe','hannoveraner-fuchs','hannoveraner-schimmel','araber-braunschecke','araber-fuchsschecke','araber-rappschecke','fohlen-fuchs'].map(i=>['img',`pferde/${i}.png`]),
+ ...[['horse','#e0a83c'],['stable','#d0604e'],['win','#e6c13f'],['foal','#d85c8c'],['best','#4f8fd6'],['kutsche','#8a63c9'],['days','#3fa7a0'],['turnier','#4f9e4f'],['train','#d9772f'],['stunde','#5b6fd0'],['neu','#c9a227'],['felder','#6aa845'],['job','#9c6b43'],['springen','#c94f6d'],['galopp','#2f9ac4']].map(([k,f])=>['svg',k,f])];
+const motiv=n=>{const m=MOTIVE[n-1];return !n?ico('token'):m[0]==='img'?`<img src="${m[1]}" alt="Motiv ${n}">`:`<svg viewBox="0 0 24 24" fill="none" stroke="${m[2]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Motiv ${n}">${ICO[m[1]]}</svg>`};
+let zug=null; // die zwei zuletzt aufgedeckten Karten, solange ein falsches Paar noch zu sehen ist
+function memoryBoard(g){
+ return `<div class="memory" style="--sp:${g.breite}">${g.karten.map((v,i)=>{const w=zug&&(zug.a===i+1?zug.bild_a:zug.b===i+1?zug.bild_b:null),m=v??w;
+  return m===null||m===undefined?`<button type="button" class="karte" data-a="flip" data-v="${i+1}" ${zug?'disabled':''} aria-label="Karte ${i+1}, verdeckt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO.horse}</svg></button>`:`<span class="karte auf${w?' falsch':''}">${motiv(m)}</span>`}).join('')}</div>`;
+}
+function eventPage(){
+ const e=S.event;
+ if(!evLaeuft())return `<h2>Memory-Event</h2><div class="card">Gerade läuft kein Event.</div>`;
+ const g=e.spiel,next=EVENTLOHN[e.stufe],tage=Math.ceil(sek(e.bis)/86400);
+ const energie=`<div class="card"><div class="row"><h3>Event-Energie</h3><span class="blitze" role="img" aria-label="${e.energie} von 5">${[0,1,2,3,4].map(i=>`<i class="${i<e.energie?'voll':''}"></i>`).join('')}</span></div>${e.naechste&&e.energie<5?uhr(e.naechste,30,'Nächste Energie'):''}<p class="mut">Noch ${plural(tage,'Tag','Tage')}</p></div>`;
+ const spiel=`<div class="card">${g?`<div class="row"><h3>Stufe ${e.stufe+1}</h3><strong>${plural(g.max-g.zuege,'Zug','Züge')} übrig</strong></div>${memoryBoard(g)}`:e.stufe>=STUFEN?'<h3>Alle 20 Stufen geschafft</h3>':`<div class="start-stufe"><h3>Stufe ${e.stufe+1}</h3>${lohnBild(next)}<p>${lohnName(next)}</p><div class="acts">${btn('estart','','Spielen · 1 Energie',e.energie<1,1)}</div>${e.energie<1?'<span class="mut grund">Keine Event-Energie</span>':''}</div>`}</div>`;
+ const leiter=`<div class="card"><h3>Stufen</h3><ol class="leiter">${EVENTLOHN.map((l,i)=>{const z=i<e.stufe?'da':i===e.stufe?'jetzt':'zu';return `<li class="${z}"><strong>${z==='da'?'✓':i+1}</strong>${lohnBild(l)}<span>${lohnName(l)}</span></li>`}).join('')}</ol></div>`;
+ return `<h2>Memory-Event</h2><div class="eventseite">${energie}${spiel}${leiter}</div>`;
+}
+async function flip(pos){
+ const{data,error}=await db.rpc('event_aufdecken',{pos});
+ if(error){say(error);await load(true);return}
+ if(data.ergebnis==='falsch'||data.ergebnis==='verloren'){
+  if(S.event.spiel){zug=data.zweite;render();await new Promise(r=>setTimeout(r,900));zug=null}
+ }
+ S.event=data;
+ if(data.ergebnis==='gewonnen'){await load(true);if(S)say(null,`Stufe ${data.stufe} geschafft! ${data.lohn} liegt in deinem Lager.`)}
+ else if(data.ergebnis==='verloren')say(null,'Keine Züge mehr. Versuche die Stufe noch einmal.');
+}
 function header(){
+ eventSlot();
  const n=unread(),html=`<span class="chip" role="img" aria-label="Wetter: sonnig" title="Wetter">${sym('wetter')}</span><span class="chip">${sym('datum')}${dayDate(S.day)}</span><span class="chip">${sym('uhr')}<span id="clock">${clock()}</span></span><button type="button" class="chip purse" id="purse" data-a="go" data-v="kasse" title="Kassenbuch öffnen" aria-label="${S.taler} Taler, Kassenbuch öffnen">${money(S.taler)}</button>${S.admin?`<button class="chip" data-a="nextday" data-v="">${sym('weiter')}Nächster Tag</button>`:''}<button class="chip${n?' mail':''}" data-a="go" data-v="post" title="Postfach" aria-label="Postfach, ${n} neu">${sym('post')}${n?`${n} neu`:''}</button><button class="chip" data-a="go" data-v="profil" aria-label="Mein Profil">${sym('profil')}<span class="lbl">Mein Profil</span></button>`;
  document.title=(n?`(${n}) `:'')+'The Horse Game';
  // Nur bei Änderungen neu aufbauen, sonst würden die Animationen neu starten.
@@ -806,7 +857,7 @@ $('nav').addEventListener('mouseleave',()=>{$('nav').classList.remove('shut');cl
 // Wo man gerade ist, überlebt ein Neuladen. Ein neuer Tab beginnt auf der Startseite.
 const saveOrt=()=>{try{sessionStorage.setItem('ort',JSON.stringify({u:user.id,view,sel,stud,shopTab,libTab,player,talk,look}))}catch(e){}};
 function readOrt(){
- try{const o=JSON.parse(sessionStorage.getItem('ort'));if(!o||o.u!==user.id||!(o.view in VIEWS||['start','profil','post','inventar','felder'].includes(o.view)))return;
+ try{const o=JSON.parse(sessionStorage.getItem('ort'));if(!o||o.u!==user.id||!(o.view in VIEWS||['start','profil','post','inventar','felder','event'].includes(o.view)))return;
   ({view,sel,stud,shopTab,libTab,player,look}=o);talk='talk' in o?o.talk:undefined}catch(e){}
 }
 async function checkOrt(){
@@ -832,7 +883,7 @@ function render(){
  header();
  menu();
  const key=[view,sel,stud,player,talk,shopTab,libTab,look].join('|'),main=$('main'),bars=()=>[...main.querySelectorAll('.bar i')],old=key===lastKey?bars().map(b=>b.style.width):[],act=document.activeElement&&main.contains(document.activeElement)?document.activeElement.dataset:{};
- const page=view==='start'?home():view==='profil'?profile():view==='post'?post():view==='inventar'?inventory():view==='felder'?fields():VIEWS[view][1]();
+ const page=view==='start'?home():view==='profil'?profile():view==='post'?post():view==='inventar'?inventory():view==='felder'?fields():view==='event'?eventPage():VIEWS[view][1]();
  main.innerHTML=page;
  const t=$('talk');if(t)t.scrollTop=t.scrollHeight;if(typing&&$('text'))$('text').focus();
  if(key!==lastKey){main.classList.remove('enter');void main.offsetWidth;main.classList.add('enter')}
@@ -846,10 +897,10 @@ function render(){
 // Nach einer Aktion ist der Tag schon abgeglichen, dann entfällt der Abgleich (synced).
 async function load(synced){
  if(!synced){const n=await db.rpc('play',{action:'sync',horse:null,arg:null});if(!n.error&&n.data)msg=n.data;await db.rpc('ping',{online:true})}
- const r=await Promise.all([db.from('profiles').select('*').single(),db.from('horses').select('*').order('id'),db.from('catalog').select('*').order('id'),loadUsers(),db.from('items').select('*').order('id'),db.from('inventory').select('*').order('item'),db.from('studs').select('*').order('id'),db.from('foaling').select('*').order('mare_id'),db.from('results').select('*').order('id',{ascending:false}).limit(100),db.from('breeds').select('*').order('name'),db.from('disciplines').select('*').order('pos'),db.rpc('class_levels'),db.rpc('dealer'),db.rpc('market'),db.rpc('mailbox'),db.from('goals').select('*').order('id'),db.rpc('beteiligungen'),db.rpc('schecken'),db.from('transactions').select('*').order('id',{ascending:false}).limit(60),db.from('ereignisse').select('*').order('id',{ascending:false}).limit(30),db.rpc('deckstation'),db.from('felder').select('*').order('nr')]);
+ const r=await Promise.all([db.from('profiles').select('*').single(),db.from('horses').select('*').order('id'),db.from('catalog').select('*').order('id'),loadUsers(),db.from('items').select('*').order('id'),db.from('inventory').select('*').order('item'),db.from('studs').select('*').order('id'),db.from('foaling').select('*').order('mare_id'),db.from('results').select('*').order('id',{ascending:false}).limit(100),db.from('breeds').select('*').order('name'),db.from('disciplines').select('*').order('pos'),db.rpc('class_levels'),db.rpc('dealer'),db.rpc('market'),db.rpc('mailbox'),db.from('goals').select('*').order('id'),db.rpc('beteiligungen'),db.rpc('schecken'),db.from('transactions').select('*').order('id',{ascending:false}).limit(60),db.from('ereignisse').select('*').order('id',{ascending:false}).limit(30),db.rpc('deckstation'),db.from('felder').select('*').order('nr'),db.rpc('event_stand')]);
  const fail=r.find(x=>x&&x.error);if(fail){S=null;bad=true;msg='Laden fehlgeschlagen: '+fail.error.message;return}
  if(view==='kasse')await loadLog();
- S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,items:r[4].data,inv:Object.fromEntries(r[5].data.map(x=>[x.item,x.quantity])),boxes:r[0].data.boxes,started:r[0].data.started_day,studs:r[6].data,foaling:r[7].data,results:r[8].data,breeds:r[9].data,disciplines:r[10].data,levels:r[11].data,dealer:r[12].data,market:r[13].data,mail:r[14].data,goals:r[15].data,offers:r[16].data,pay:r[18].data,events:r[19].data,deck:r[20].data,felder:r[21].data,ernten:r[0].data.ernten,wins:r[0].data.wins,foals:r[0].data.foals,start:{stufe:r[0].data.start_stufe,n:r[0].data.start_n,tag:r[0].data.start_tag},tut:r[0].data.tutorial_done,daily:(p=>p.aufgaben_tag===p.game_day?{train:p.n_train,job:p.n_job,turnier:p.n_turnier}:{train:0,job:0,turnier:0})(r[0].data),job:r[0].data.job?{id:r[0].data.job,horse:r[0].data.job_horse,bis:r[0].data.job_bis}:null};
+ S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,items:r[4].data,inv:Object.fromEntries(r[5].data.map(x=>[x.item,x.quantity])),boxes:r[0].data.boxes,started:r[0].data.started_day,studs:r[6].data,foaling:r[7].data,results:r[8].data,breeds:r[9].data,disciplines:r[10].data,levels:r[11].data,dealer:r[12].data,market:r[13].data,mail:r[14].data,goals:r[15].data,offers:r[16].data,pay:r[18].data,events:r[19].data,deck:r[20].data,felder:r[21].data,event:r[22].data,ernten:r[0].data.ernten,wins:r[0].data.wins,foals:r[0].data.foals,start:{stufe:r[0].data.start_stufe,n:r[0].data.start_n,tag:r[0].data.start_tag},tut:r[0].data.tutorial_done,daily:(p=>p.aufgaben_tag===p.game_day?{train:p.n_train,job:p.n_job,turnier:p.n_turnier}:{train:0,job:0,turnier:0})(r[0].data),job:r[0].data.job?{id:r[0].data.job,horse:r[0].data.job_horse,bis:r[0].data.job_bis}:null};
  schecken(r[17].data);
  if(S.name)listen();
 }
@@ -908,7 +959,7 @@ function watch(){
 setInterval(async()=>{
  if(!user||!S||!S.name)return;watch();if(busy||document.hidden)return;
  let over=false;document.querySelectorAll('[data-bis]').forEach(x=>{const t=x.dataset.bis;x.querySelector('strong').textContent=zeit(sek(t));x.querySelector('i').style.width=voll(t,+x.dataset.min)+'%';if(!sek(t))over=true});
- const pay=(S.job&&!rest(S.job.bis)||S.horses.some(h=>h.lernt&&!rest(h.pause_bis))||S.horses.some(h=>h.turnier_bis&&!rest(h.turnier_bis)))&&Date.now()-asked>30000;if(!over&&!pay)return;
+ const pay=(evLaeuft()&&S.event.energie<5&&S.event.naechste&&!sek(S.event.naechste)||S.job&&!rest(S.job.bis)||S.horses.some(h=>h.lernt&&!rest(h.pause_bis))||S.horses.some(h=>h.turnier_bis&&!rest(h.turnier_bis)))&&Date.now()-asked>30000;if(!over&&!pay)return;
  if($('pop').open||document.activeElement&&document.activeElement.tagName==='INPUT')return;
  if(pay){asked=Date.now();await load()}if(!busy)render();
 },1000);
@@ -931,6 +982,10 @@ const local={async top(v){if(tourAt()>=0&&matchMedia('(hover:hover)').matches){$
  edit(id){edit=+id;draft=horse(id).name},noedit(){edit=null},
  async dice(id){const h=horse(id);if(!names){const{data,error}=await db.from('horse_names').select('*').order('name');if(error){msg=error.message;return}names=data}
   const pool=names.filter(n=>n.weiblich===(h.sex==='Stute')&&!S.horses.some(x=>x.name===n.name));draft=pool[Math.floor(Math.random()*pool.length)].name},
+ async event(){view='event';look=null;sel=null;stud=null;trail=[];await load(true)},
+ async aevent(v){const{data,error}=await db.rpc('admin_event',{was:v});await load(true);if(S)say(error,data)},
+ async estart(){const{data,error}=await db.rpc('event_start');if(error){say(error);await load(true)}else S.event=data},
+ async flip(v){await flip(+v)},
  tree(id){tree(id)},wunsch(){wishPop()},melden:toggleNotify,
  async fkauf(v){await feldTu('kaufen',v.split('|')[1])},async fsaat(v){const[nr,k]=v.split('|');await feldTu('saeen',nr,k)},async fernte(v){await feldTu('ernten',v.split('|')[0])},result(id){resultPop(S.results.find(r=>r.id==id))},
  async go(v){view=v;look=null;sel=null;stud=null;trail=[];edit=null;player=null;talk=undefined;text='';if(v==='post')document.querySelectorAll('.toast.post').forEach(t=>t.remove());if(v==='markt')await loadMarket();if(v==='kasse')await loadLog();if(v==='admin')await loadReports();if(v==='post')await loadMail();if(v==='spieler'||v==='post'||v==='rang'){await db.rpc('ping',{online:true});await loadUsers()}},open(id){visit(+id,null)},stud(id){visit(null,+id)},trail(){[sel,stud]=trail.pop();edit=null},wipe(){wipePop(1)},wipe2(){wipePop(2)},retry:load,
@@ -943,6 +998,7 @@ function question(a,v){
  const[h,arg]=v.split('|'),x=horse(h),preis=n=>n?`Das kostet ${money(n)}. Du hast danach noch ${money(S.taler-n)}.`:'Das kostet nichts.';
  if(a==='item'){const i=S.items.find(i=>i.id===arg.split(':')[0]);return [`${i.name} kaufen?`,[preis(i.price),'Sie liegt danach in deinem Lager.'],'Kaufen']}
  if(a==='box')return S.boxes?['Neue Box bauen?',[preis(boxPrice()),`Dein Stall hat danach ${S.boxes+1} Boxen.`],'Box bauen']:['Eigenen Stall bauen?',[preis(boxPrice()),'Dein Stall hat 2 Boxen.'],'Stall bauen'];
+ if(a==='aevent')return h==='start'?['Event starten?',['Alle Spieler sehen dann 7 Tage lang das Memory-Event.'],'Starten']:['Event beenden?',['Laufende Versuche und der Stufenstand verfallen.'],'Beenden'];
  if(a==='fkauf')return ['Feld kaufen?',[preis(FELDPREIS[arg-1]),'Darauf kannst du Heu oder Äpfel anbauen.'],'Feld kaufen'];
  if(a==='fsaat'){const s=SAAT[arg];return [`${s.knopf}?`,[preis(s.kosten),`Nach ${s.min/60} Stunden erntest du ${s.menge}× ${arg==='heu'?'Heu':'Apfel'}.`],s.knopf]}
  if(a==='beenden')return [`${rb(x)} mit ${x.name} kündigen?`,[`${x.name} geht zurück an ${x.besitzer}.`,'Das lässt sich nicht rückgängig machen.'],'Kündigen'];
@@ -971,7 +1027,7 @@ function flyCoins(){
   c.animate([{transform:`translate(${x}px,${y}px) scale(.4)`,opacity:0},{transform:`translate(${x+dx}px,${y+dy}px) scale(1.2)`,opacity:1,offset:.35},{transform:`translate(${r.left+r.width/2-14}px,${r.top+r.height/2-14}px) scale(.6)`,opacity:1}],{duration:900,delay:i*45,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'}).onfinish=()=>c.remove();
  }
 }
-const ASK=['beenden','box','cover','buy','trade','sell','fkauf','fsaat'];
+const ASK=['beenden','box','cover','buy','trade','sell','fkauf','fsaat','aevent'];
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;if(b.dataset.a==='beenden'&&S.horses.length<2){popup('<h2>Noch nicht möglich</h2><p>Das ist dein einziges Pferd. Nimm zuerst unter Jobs eine zweite Beteiligung an.</p>');return}if((ASK.includes(b.dataset.a)||(b.dataset.a==='item'&&/^\|(en|we)_/.test(b.dataset.v)))&&!b.dataset.ok){confirmPop(b.dataset.a,b.dataset.v);return}if(b.dataset.ok)$('pop').close();if(b.dataset.n)markSeen(b.dataset.n);busy=true;msg='';bad=false;const spin=wait(b);
  const a=b.dataset.a,v=b.dataset.v;if($('hname'))draft=$('hname').value;
@@ -981,7 +1037,7 @@ document.addEventListener('click',async e=>{
    const{data,error}=await db.rpc('play',{action:a,horse:h?+h:null,arg:arg||null});
    await load(true);if(S)say(error,data);if(S&&!error)tourCheck(a);if(a==='tourbonus'&&!error)flyCoins();if(a==='sell'&&!error){sel=null;trail=[]}if(a==='buy'&&!error)look=null;if(a==='trade'&&!error&&look){view='stall';sel=look;look=null;stud=null;trail=[]}}
  }catch(x){bad=true;msg='Keine Verbindung. Bitte erneut versuchen.'}
- if(S&&S.horses.length&&a!=='tournext'&&a!=='tourend'&&a!=='tourdone')tourCheck();busy=false;spin();if(['open','go','nav','top','lib','stud','trail','player','sell','look','togear'].includes(a))scrollTo(0,0);render();if(a==='edit'||a==='dice')$('hname').select();
+ if(S&&S.horses.length&&a!=='tournext'&&a!=='tourend'&&a!=='tourdone')tourCheck();busy=false;spin();if(['open','go','nav','top','lib','stud','trail','player','sell','look','togear','event'].includes(a))scrollTo(0,0);render();if(a==='edit'||a==='dice')$('hname').select();
 });
 document.addEventListener('click',e=>{if(e.target.id==='pop'||e.target.closest('[data-close]'))$('pop').close()});
 document.addEventListener('submit',async e=>{
