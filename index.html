@@ -119,6 +119,7 @@ ol.start li{flex-direction:row;align-items:center;gap:10px}ol.start li strong{fl
 .kette .track{width:100%}
 .felder{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.feld{display:flex;flex-direction:column}.feld .acts button{width:100%}.feld.zu{border-style:dashed}.feldbild{width:100%;height:auto;margin:4px 0}
 .start+.row{margin-top:14px}.feldbild,.feld .timer{flex:none}.feld .timer{margin:10px 0 0}#wishform{display:flex;flex-direction:column;gap:4px}#wishform select,#g-art{margin-bottom:8px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}#wishimg .stage{margin:0 auto;max-width:320px}
+#event{flex:1;display:flex;justify-content:center;min-width:0}#event .ph{width:24px;height:24px;background:none;color:inherit}#event .ph svg{width:20px;height:20px}@media(max-width:700px){#event{order:3;flex-basis:100%}}
 [hidden]{display:none!important}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--line);margin-right:6px;vertical-align:-2px}
 select#studbreed{margin-bottom:6px}
@@ -147,7 +148,7 @@ body{background-image:radial-gradient(ellipse 75% 520px at 50% 260px,var(--glow)
 <script>try{if(localStorage.getItem('theme')!=='light')document.documentElement.dataset.theme='dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 </head>
 <body>
-<header id="head"><h1><button type="button" class="home" data-a="go" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v8a5 5 0 0 0 10 0V4M7 4H4v8a8 8 0 0 0 16 0V4h-3"/></svg>The Horse Game</button></h1><div class="tools"><div id="top"></div><button type="button" id="theme" class="chip"></button></div></header>
+<header id="head"><h1><button type="button" class="home" data-a="go" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v8a5 5 0 0 0 10 0V4M7 4H4v8a8 8 0 0 0 16 0V4h-3"/></svg>The Horse Game</button></h1><div id="event" hidden></div><div class="tools"><div id="top"></div><button type="button" id="theme" class="chip"></button></div></header>
 <div class="wrap">
 <nav id="nav"></nav>
 <div id="msg" role="status"></div>
@@ -730,7 +731,11 @@ const LEGAL={
 const legalKey=()=>{const k=location.hash.slice(1);return Object.hasOwn(LEGAL,k)?k:null};
 // Ohne Betreiberangaben bleiben die Links verborgen.
 const LINKS=BETREIBER.name?'<span class="recht"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></span>':'';
+// Platz für Ingame-Events in der Kopfzeile. Ohne laufendes Event bleibt er leer.
+let ingameEvent=null; // {titel,bis}
+function eventSlot(){const e=$('event'),on=!!(user&&S&&S.tut&&ingameEvent);e.hidden=!on;e.innerHTML=on?`<button type="button" class="chip" data-a="event" data-v="">${ico('best')}<strong>${ingameEvent.titel}</strong></button>`:''}
 function header(){
+ eventSlot();
  const n=unread(),html=`<span class="chip" role="img" aria-label="Wetter: sonnig" title="Wetter">${sym('wetter')}</span><span class="chip">${sym('datum')}${dayDate(S.day)}</span><span class="chip">${sym('uhr')}<span id="clock">${clock()}</span></span><button type="button" class="chip purse" id="purse" data-a="go" data-v="kasse" title="Kassenbuch öffnen" aria-label="${S.taler} Taler, Kassenbuch öffnen">${money(S.taler)}</button>${S.admin?`<button class="chip" data-a="nextday" data-v="">${sym('weiter')}Nächster Tag</button>`:''}<button class="chip${n?' mail':''}" data-a="go" data-v="post" title="Postfach" aria-label="Postfach, ${n} neu">${sym('post')}${n?`${n} neu`:''}</button><button class="chip" data-a="go" data-v="profil" aria-label="Mein Profil">${sym('profil')}<span class="lbl">Mein Profil</span></button>`;
  document.title=(n?`(${n}) `:'')+'The Horse Game';
  // Nur bei Änderungen neu aufbauen, sonst würden die Animationen neu starten.
