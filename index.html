@@ -1097,7 +1097,7 @@ function hofPasst(){const g=q('.hofgross');if(!g||!g.offsetParent)return;
  // Der Rahmen des Rundgangs muss dem verkleinerten Bild folgen.
  place()}
 addEventListener('resize',hofPasst);
-function home(){const tile=(v,t,d,a='go')=>`<div class="card tile k-${v.split(':')[0]}"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `<div class="grid">${tile('hof','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>${laufend()}`}
+function home(){const tile=(v,t,d,a='go')=>`<div class="card tile k-${v.split(':')[0]}"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `${wegKarte()}<div class="grid">${tile('hof','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>${laufend()}`}
 // Ein Satz unter jeder Überschrift der Bibliothek.
 const LIBKURZ={"Zuchtnamen und Büro":"Eigene Präfixe und Suffixe für deine Fohlen und Ställe besuchen.","Tage und Zeit":"Wie schnell dein Jahr vergeht und was um Mitternacht passiert.","Aufgaben und Erfolge":"Deine ersten 7 Tage, tägliche Aufgaben und ihre Belohnungen.","Memory-Event":"Karten aufdecken, Energie sparen und Preise gewinnen.","Benachrichtigungen":"So meldet sich das Spiel, wenn etwas fertig ist.","Felder":"Heu und Äpfel selbst anbauen.","Taler verdienen und ausgeben":"Woher dein Geld kommt und wofür du es brauchst.","Pflege und Wohlbefinden":"Hunger, Fell, Box und Laune im Blick behalten.","Reitbeteiligung":"Ein fremdes Pferd versorgen und dafür Lohn bekommen.","Futter":"Was deine Pferde fressen und was Vorräte kosten.","Ausrüstung":"Sattel, Schabracke und Trense für Training und Turnier.","Hufschmied, Tierarzt und Einstreu":"Die laufenden Kosten deiner eigenen Pferde.","Krankheiten und Verletzungen":"Was krank macht und wie du behandelst.","Basiswerte und Training":"Genetik, Können und wie ein Pferd besser wird.","Rassen":"Stärken und Schwächen der Pferderassen.","Turniere":"Disziplinen, Klassen und Preisgeld.","Beritt":"Pferde trainieren lassen oder selbst Bereiter werden.","Pferde kaufen und verkaufen":"Pferdemarkt, Händler und eigene Angebote.","Boxen":"Platz für jedes Pferd in deinem Stall.","Stammbaum und Inzucht":"Vorfahren ansehen und zu enge Verwandte erkennen.","Deckstation":"Hengste finden oder den eigenen anbieten.","Zucht":"Wann Stute und Hengst ein Fohlen bekommen können.","Vom Fohlen zum Reitpferd":"Was dein Nachwuchs in welchem Alter darf.","Fohlen-ABC und Wesen":"Übungen, die ein Leben lang helfen.","Genetik, Hochzucht und Fellfarben":"Wie Werte und Farben vererbt werden.","Postfach und Freunde":"Schreiben, Freunde finden und dein Profil gestalten.","Kopfzeile und Meldungen":"Wetter, Menü und Startseite kurz erklärt.","Nachrichten melden":"Was tun, wenn eine Nachricht nicht in Ordnung ist.","Rangliste":"Wofür es Plätze gibt.","Namen und Notizen":"Pferde benennen, Notizen machen und durch den Stall blättern."};
 const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Aufgaben und Erfolge','Memory-Event','Benachrichtigungen','Kopfzeile und Meldungen']],
@@ -1136,6 +1136,7 @@ function library(){
  ['Fohlen-ABC und Wesen',`<p>Eine Übung kostet 20 Energie und dauert 5 Minuten. Danach gibt es eine Stufe, höchstens 5 je Übung. Der Erfolg bleibt ein Leben lang:</p>${list(['<b>Führen</b> macht lernwillig: Training kostet je Stufe 1 Energie weniger.','<b>Hufe geben</b> macht geduldig: Ein Apfel hebt die Laune je Stufe um 1 Punkt mehr.','<b>Gelassenheit</b> macht nervenstark: Eine schlechte Tagesform im Turnier kostet je Stufe 1 Punkt weniger.','<b>Verladen</b> macht reisefreudig: Turniere kosten je Stufe 2 Energie weniger.'])}<p>Ab Stufe 3 prägt eine Übung das Wesen des Pferdes.</p>`],
  ['Genetik, Hochzucht und Fellfarben',`<p>Die Genetik eines Fohlens ist je Basiswert das Mittel der Eltern, plus oder minus bis zu 5 Punkte Zufall. Dazu kommt ein Bonus, je besser beide Eltern diesen Wert trainiert haben. Wie groß er ist, richtet sich nach dem besten Pferd der Rasse im Spiel: An der Spitze sind es bis zu 5 Punkte je Wert, ab 100 Punkten Genetik Rückstand bis zu 10, dazwischen steigt er gleichmäßig. So holen Nachzügler auf, und die Besten müssen dranbleiben. Du bestimmst die Richtung: Aus trainierten Eltern wird über Generationen auch ein Hannoveraner zum Galopper. Eine Obergrenze gibt es nicht.</p><p>Haben die Eltern verschiedene Rassen, ist das Fohlen ein Mix.</p><p>Vier Gene bestimmen die Fellfarbe. Von jedem Gen gibt jeder Elternteil zufällig eine Hälfte weiter:</p>${list(['<b>To</b> macht beim Hannoveraner und beim Araber einen Schecken (Tobiano). Ein Elternteil mit To genügt für die Chance darauf. Ein Schimmel bleibt trotzdem weiß, und Fohlen zeigen die Flecken erst mit 18 Monaten.','<b>G</b> macht einen Schimmel, egal was sonst vererbt wird.','<b>ee</b> ohne G ergibt einen Fuchs.','<b>E</b> und <b>A</b> ohne G ergeben einen Braunen.','<b>E</b> und <b>aa</b> ohne G ergeben einen Rappen.'])}`],
  ['Postfach und Freunde',`<p>Unten auf jeder Seite stehen die Spieler, die gerade online sind, und der Weg zum Spielerverzeichnis. Ein Klick auf einen Namen öffnet das Profil. Dort kannst du schreiben und eine Freundschaftsanfrage schicken. Mein Profil sieht für dich so aus wie für Besucher. Mit „Bearbeiten“ oben rechts wählst du Profilbild und Banner aus den Vorlagen oder lädst eigene Bilder hoch. Du schiebst und vergrößerst den Ausschnitt selbst; optimal sind 512 × 512 Pixel für das Profilbild und 1200 × 300 Pixel für das Banner. Auf schmalen Bildschirmen wird das Banner an den Seiten beschnitten. Eigene Bilder sehen andere erst nach der Freigabe durch einen Admin. Dort bestimmst du auch bis zu 4 Lieblingspferde, die in deinem Profil stehen. Oben im Profil siehst du Name und Rang. Unter „Bearbeiten“ wählst du auch einen Rahmen um dein Profilbild. Im Nachrichtenfeld sendet Enter, Umschalt und Enter macht eine neue Zeile. Antworten, Anfragen und Neuigkeiten von deinem Hof landen im Postfach oben rechts.</p><p>Zwei Haken an deiner Nachricht heißen zugestellt, blaue Haken heißen gelesen.</p>`],
+ ['Seit du weg warst',`<p>Warst du länger als 15 Minuten weg, steht oben auf der Startseite, was inzwischen passiert ist: neue Fohlen, Turnierergebnisse, erledigte Jobs und Trainings, Krankheiten, reife Felder, Einnahmen und neue Nachrichten. Ein Klick auf eine Zeile führt dorthin, mit „Alles klar“ verschwindet der Kasten.</p>`],
  ['Kopfzeile und Meldungen',`${list(['<b>Wetter:</b> Es steht oben mit Temperatur neben dem Datum. Es wechselt alle 4 bis 6 Stunden und ist für alle gleich, morgens kann es neblig sein. Schnee fällt nur von Dezember bis Februar. Du siehst es auch im Hintergrund, abschaltbar unter Einstellungen. Auf das Spiel wirkt es noch nicht.','<b>Oben rechts</b> stehen Wetter, Datum, Uhrzeit, deine Taler, das Postfach, dein Profil und die Einstellungen. Ein Klick auf die Taler öffnet das Kassenbuch. In den Einstellungen wählst du Blau oder Grün, hell oder dunkel, änderst dein Passwort und meldest dich ab. Der letzte Knopf wechselt schnell zwischen hell und dunkel.','<b>Rotes Postfach:</b> Du hast neue Nachrichten oder Anfragen.','<b>Menü:</b> Mein Hof zeigt deinen Hof als Bild. Ein Klick auf Stall, Lager oder Felder öffnet die Seite. Stall und Lager hast du von Anfang an. Am Schild baust du die erste Box und das erste Feld. Das Tierhaus kommt später. Bei Markt klappen Unterpunkte auf.','<b>Startseite:</b> Ein Klick auf „The Horse Game“ führt dorthin. Unter <b>To-dos</b> stehen deine Pferde, zuerst die, die noch gefüttert, geputzt oder ausgemistet werden wollen. Ein gelber Punkt heißt offen, ein grüner versorgt. Unter <b>Neuigkeiten</b> steht, was fertig oder passiert ist. Mit ✕ räumst du einen Eintrag weg, ohne die Seite zu öffnen. Darunter zeigt <b>Läuft gerade</b> alle Timer. Ein Klick auf einen Eintrag führt hin, danach ist der Eintrag weg.','<b>Passwort:</b> Ein neues Passwort bekommst du über „Passwort vergessen?“ auf der Anmeldeseite.','<b>Konto zurücksetzen:</b> im Profil, mit doppelter Bestätigung und Passwort.','<b>Vor Käufen, Verkäufen und dem Decken</b> fragt das Spiel noch einmal nach.','<b>Unten rechts</b> erscheint nach jeder Aktion kurz das Ergebnis. Neue Nachrichten kannst du dort direkt anklicken.'])}`],
  ['Nachrichten melden',`<p>An jeder Nachricht, die du bekommst, ist eine kleine Fahne. Damit meldest du die Nachricht an die Admins. Sie sehen dann euren Chatverlauf, höchstens die letzten 100 Nachrichten. Andere Chats sehen sie nicht. Du bekommst Bescheid, sobald die Meldung geprüft ist.</p><p>Admins können einen Spieler für eine Zeit vom Postfach sperren. So lange kann er keine Nachrichten lesen oder schreiben.</p>`],
  ['Rangliste',`<p>Alle Ranglisten stehen auf einer Seite, jeweils die besten zehn und dein eigener Platz.</p>${list(['<b>Spieltage:</b> an wie vielen Tagen du angemeldet warst.','<b>Pferde:</b> alle Pferde auf deinem Hof, auch Fohlen.','<b>Turniersiege</b> und <b>gezüchtete Fohlen:</b> zählen seit deinem letzten Neuanfang.','<b>Bestes Pferd:</b> die höchste Genetik auf deinem Hof.','<b>Genetik je Rasse:</b> die besten Pferde jeder Rasse.','<b>Gefällt mir:</b> wie oft dein Profil anderen gefallen hat.'])}`],
@@ -1191,7 +1192,7 @@ const LEGAL={
 <h3>Konto und Spiel</h3><p>Für dein Konto speichern wir deine E-Mail-Adresse, dein Passwort (nur verschlüsselt) und deinen Nutzernamen. Beim Spielen kommen dein Spielstand, deine Nachrichten, Freundschaften, Meldungen, freiwillig hochgeladene Bilder (Profilbild und Banner) und der Zeitpunkt deiner letzten Anmeldung dazu. Ohne diese Daten kann das Spiel nicht laufen (Art. 6 Abs. 1 lit. b DSGVO).</p>
 <h3>Was andere sehen</h3><p>Andere Spieler sehen deinen Nutzernamen, dein freigegebenes Profilbild und Banner, ob du online bist, seit wann du dabei bist, deine Ranglistenwerte und die Pferde, die du zum Verkauf oder in der Deckstation anbietest, und deine Lieblingspferde. Wenn du bei jemandem „Gefällt mir“ drückst, sehen alle deinen Namen auf diesem Profil. Meldet jemand eine Nachricht, sehen die Admins den Chatverlauf zwischen euch beiden, höchstens die letzten 100 Nachrichten (Art. 6 Abs. 1 lit. f DSGVO, Schutz der Spieler).</p>
 <h3>Dienstleister</h3><p>Die Seite wird von Vercel Inc. (USA) ausgeliefert. Dabei fallen technische Daten wie IP-Adresse, Zeitpunkt und Browser in Server-Protokollen an (Art. 6 Abs. 1 lit. f DSGVO, sicherer Betrieb). Konten und Spieldaten liegen bei Supabase Inc. auf Servern in Paris; Die E-Mails zu Anmeldung und Passwort verschickt Supabase über Gmail, einen Dienst von Google. Mit Vercel und Supabase gelten Verträge zur Auftragsverarbeitung. Für Zugriffe aus den USA stützen sie sich auf das EU-US Data Privacy Framework oder auf Standardvertragsklauseln der EU.</p>
-<h3>Speicher im Browser</h3><p>Wir setzen keine Werbe- oder Analyse-Cookies. Im Speicher deines Browsers liegen nur Dinge, die das Spiel braucht: deine Anmeldung, das helle oder dunkle Design und die Farbwahl, der Stand des Tutorials, gelesene Neuigkeiten und die zuletzt geöffnete Seite (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
+<h3>Speicher im Browser</h3><p>Wir setzen keine Werbe- oder Analyse-Cookies. Im Speicher deines Browsers liegen nur Dinge, die das Spiel braucht: deine Anmeldung, das helle oder dunkle Design und die Farbwahl, der Stand des Tutorials, gelesene Neuigkeiten, der Beginn deiner letzten längeren Pause und die zuletzt geöffnete Seite (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
 <h3>Wie lange</h3><p>Deine Daten bleiben gespeichert, solange du dein Konto hast. Willst du es löschen, schreib an die Adresse oben. Protokolle der Dienstleister werden nach deren Fristen gelöscht.</p>
 <h3>Deine Rechte</h3><p>Du kannst Auskunft, Berichtigung, Löschung, Einschränkung und Übertragung deiner Daten verlangen und einer Verarbeitung nach Art. 6 Abs. 1 lit. f widersprechen. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>`]};
 const legalKey=()=>{const k=location.hash.slice(1);return Object.hasOwn(LEGAL,k)?k:null};
@@ -1371,9 +1372,58 @@ const seenKey=()=>'gesehen:'+user.id;
 let memSeen=[];
 const seenList=()=>{try{return JSON.parse(localStorage.getItem(seenKey()))||[]}catch(e){return memSeen}};
 const markSeen=id=>{memSeen=[...seenList().filter(x=>x!==id),id].slice(-200);try{localStorage.setItem(seenKey(),JSON.stringify(memSeen))}catch(e){}};
+// „Seit du weg warst“: Nach längerer Pause fasst die Startseite zusammen, was inzwischen passiert ist.
+// Der Zeitpunkt stammt aus last_seen (gilt geräteübergreifend) und bleibt im Browser, bis man „Alles klar“ klickt.
+const WEG_AB=15*60000;
+const wegKey=()=>'weg:'+user.id;
+let memWeg=0;
+const wegSeit=()=>{let t=memWeg;try{t=+localStorage.getItem(wegKey())||memWeg}catch(e){}return Date.now()-t<7*864e5?t:0};
+const setWeg=t=>{memWeg=t;try{t?localStorage.setItem(wegKey(),t):localStorage.removeItem(wegKey())}catch(e){}};
+// Vor dem ersten ping aufrufen, sonst ist last_seen schon überschrieben.
+async function merkeWeg(){
+ const{data}=await db.from('profiles').select('last_seen').single(),t=data&&Date.parse(data.last_seen);
+ if(t&&Date.now()-t>WEG_AB&&!wegSeit())setWeg(t);
+}
+function wegListe(){
+ const t=wegSeit();if(!t)return [];
+ const neu=d=>Date.parse(d)>t,l=[],add=(bild,text,a,v,id)=>l.push({bild,text,a,v,id});
+ // Ein Spieltag sind 3 Monate; Fohlen von einem späteren Tag als dem letzten Besuch sind neu.
+ const monatDamals=3*tagVon(t);
+ for(const h of S.horses){const m=horse(h.mother_id);if(m&&h.born_day>monatDamals)add('foal',`${nm(m.name)} hat ein Fohlen bekommen: ${nm(h.name)}`,'open',h.id,`born:${h.id}`)}
+ for(const x of S.results){const h=horse(x.horse_id);if(h&&neu(x.created_at))add('turnier',`${nm(h.name)}: ${x.place}. Platz im Turnier ${discip(x.disc).name}${x.prize>0?`, +${money(x.prize)}`:''}`,'result',x.id,`result:${x.id}`)}
+ const jobs={},geld=[];
+ for(const x of S.pay){if(!neu(x.created_at))continue;const j=JOBS.find(j=>j[1]===x.reason);
+  if(j){const s=jobs[j[0]]||(jobs[j[0]]={name:j[1],n:0,taler:0,ids:[]});s.n++;s.taler+=x.amount;s.ids.push(`job:${x.id}`)}
+  else if(x.amount>0&&!/^(\d+\. Platz|Versorgt:|Admin$|Startguthaben)/.test(x.reason))geld.push(x)}
+ for(const[k,s]of Object.entries(jobs))add(k,`${s.name}${s.n>1?` ${s.n}×`:''} erledigt: +${money(s.taler)}`,'go','jobs',s.ids.join(' '));
+ for(const e of S.events)if(neu(e.created_at)){const h=horse(e.horse_id);add('train',h?esc(e.text).replace(esc(h.name),nm(esc(h.name))):esc(e.text),'open',e.horse_id,`learn:${e.id}`)}
+ for(const f of S.felder)if(f.frucht&&!sek(f.bis)&&neu(f.bis))add('felder',`Feld ${f.nr}: ${f.frucht==='heu'?'Das Heu ist':'Die Äpfel sind'} reif`,'go','felder','');
+ for(const x of geld)add('kasse',`${esc(x.reason)}: +${money(x.amount)}`,'go','kasse','');
+ const von=new Map();
+ for(const m of S.mail.messages){
+  if(!m.mine&&!m.who){if(neu(m.at))add('neu',esc(m.body),'talk','',`sys:${m.id}`)}
+  else if(m.unread)von.set(m.who,m.id)}
+ for(const[who,id]of von)add('neu',`Neue Nachricht von ${nm(esc(who))}`,'talk',esc(who),`msg:${id}`);
+ for(const f of S.mail.friends)if(f.state==='anfrage')add('neu',`${nm(esc(f.name))} möchte mit dir befreundet sein`,'go','post','');
+ return l;
+}
+const pausenText=ms=>{const m=Math.round(ms/6e4),h=Math.round(m/60),d=Math.round(h/24);return m<60?`${m} Minuten`:h<48?(h===1?'1 Stunde':`${h} Stunden`):`${d} Tage`};
+function wegKarte(){
+ const l=wegListe();if(!l.length)return '';
+ const zeile=x=>`<button type="button" class="wegzeile" data-a="${x.a}" data-v="${x.v}">${ico(x.bild)}<span>${x.text}</span></button>`,rest=l.slice(6);
+ return `<div class="card liste" id="weg"><div class="kopf">${ico('days')}<h3>Seit du weg warst</h3><span class="mut">${pausenText(Date.now()-wegSeit())}</span></div><div class="wegliste">${l.slice(0,6).map(zeile).join('')}</div>${rest.length?`<details><summary>${rest.length} weitere</summary><div class="wegliste">${rest.map(zeile).join('')}</div></details>`:''}<div class="acts">${btn('wegok','','Alles klar')}</div></div>`;
+}
+// Zurück nach längerer Pause, ohne die Seite neu geladen zu haben: alles neu holen.
+let puls=Date.now(),kommt=false;
+async function zurueck(){
+ const lang=Date.now()-puls>WEG_AB;puls=Date.now();
+ if(!lang||kommt||busy||!user||!S||!S.name||!S.tut)return false;
+ kommt=true;try{await load();if(S&&!busy&&!tippt()&&!$('pop').open)render()}finally{kommt=false}
+ return true;
+}
 function news(){
  const fresh=d=>[0,1].some(n=>date(d)===date(Date.now()-n*864e5));
- const l=[],seen=new Set(seenList()),add=(id,t,a,v)=>{if(!seen.has(id))l.push(`<div class="neuzeile"><button type="button" data-a="${a}" data-v="${v}" data-n="${esc(id)}"><span>${t}</span></button><button type="button" class="neuweg" data-a="neuweg" data-v="${esc(id)}" title="Entfernen" aria-label="Neuigkeit entfernen">✕</button></div>`)};
+ const l=[],seen=new Set([...seenList(),...wegListe().flatMap(x=>x.id.split(' '))]),add=(id,t,a,v)=>{if(!seen.has(id))l.push(`<div class="neuzeile"><button type="button" data-a="${a}" data-v="${v}" data-n="${esc(id)}"><span>${t}</span></button><button type="button" class="neuweg" data-a="neuweg" data-v="${esc(id)}" title="Entfernen" aria-label="Neuigkeit entfernen">✕</button></div>`)};
  for(const h of S.horses){const m=horse(h.mother_id),months_=spielmonat()-h.born_day;
   if(h.mother_id&&months_===0)add(`born:${h.id}`,`${nm(m?m.name:h.dam)} hat ein Fohlen geboren: ${nm(h.name)}`,'open',h.id);
   if(months_>=24&&months_<27)add(`train:${h.id}`,`${nm(h.name)} ist 2 Jahre alt und darf jetzt trainieren`,'open',h.id);
@@ -1484,7 +1534,7 @@ function render(){
 }
 // Nach einer Aktion ist der Tag schon abgeglichen, dann entfällt der Abgleich (synced).
 async function load(synced){
- if(!synced){const n=await db.rpc('play',{action:'sync',horse:null,arg:null});if(!n.error&&n.data)meldung(n.data);await db.rpc('ping',{online:true})}
+ if(!synced){await merkeWeg();const n=await db.rpc('play',{action:'sync',horse:null,arg:null});if(!n.error&&n.data)meldung(n.data);await db.rpc('ping',{online:true})}
  const r=await Promise.all([db.from('profiles').select('*').single(),db.from('horses').select('*').order('id'),db.from('catalog').select('*').order('id'),loadUsers(),db.from('items').select('*').order('id'),db.from('inventory').select('*').order('item'),db.from('studs').select('*').order('id'),db.from('foaling').select('*').order('mare_id'),db.from('results').select('*').order('id',{ascending:false}).limit(100),db.from('breeds').select('*').order('name'),db.from('disciplines').select('*').order('pos'),db.rpc('class_levels'),db.rpc('dealer'),db.rpc('market'),db.rpc('mailbox'),db.from('goals').select('*').order('id'),db.rpc('beteiligungen'),db.rpc('schecken'),db.from('transactions').select('*').order('id',{ascending:false}).limit(60),db.from('ereignisse').select('*').order('id',{ascending:false}).limit(30),db.rpc('deckstation'),db.from('felder').select('*').order('nr'),db.rpc('event_stand'),db.rpc('bilder')]);
  const fail=r.find(x=>x&&x.error);if(fail){S=null;bad=true;msg='Laden fehlgeschlagen: '+fail.error.message;return}
  if(view==='kasse')await loadLog();
@@ -1506,7 +1556,7 @@ async function ladePflege(){
 async function loadMail(){const{data,error}=await db.rpc('mailbox');if(!error)S.mail=data}
 async function openTalk(){if(S.mail.messages.some(m=>m.who===talk&&m.unread)){await db.rpc('social',{action:'read',player:talk,body:null});await loadMail()}}
 async function loadUsers(){const{data,error}=await db.rpc('players');if(!error)users=data}
-const today=()=>Math.round((Date.parse(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'}))-Date.UTC(2026,0,1))/864e5);
+const tagVon=t=>Math.round((Date.parse(new Date(t).toLocaleDateString('sv-SE',{timeZone:'Europe/Berlin'}))-Date.UTC(2026,0,1))/864e5),today=()=>tagVon(Date.now());
 // Live-Postfach: Supabase schickt ein Signal ohne Inhalt, dann werden die Nachrichten geholt.
 async function listen(){
  if(chan)return;chan=true;
@@ -1530,7 +1580,7 @@ async function pull(){
  }catch(e){}
  pulling=false;if(again){again=false;pull()}
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&!await zurueck())pull()});
 // Bis das erste Live-Signal wirklich angekommen ist, wird alle 15 Sekunden nachgesehen.
 setInterval(()=>{if(!live)pull()},15000);
 let asked=0;
@@ -1593,7 +1643,7 @@ setInterval(async()=>{
  if($('pop').open||tippt())return;
  if(pay){asked=Date.now();await load()}if(!busy)render();
 },1000);
-setInterval(async()=>{if(!user||!S||!S.name||busy||document.hidden)return;await db.rpc('ping',{online:true});if(busy||!S)return;if(view!=='rang'&&view!=='spieler'){await loadUsers();footer();if(busy||!S)return}if(S.day!==today()||S.beritt.meine.length){await load();if(!busy&&!tippt()&&!$('pop').open)render()}else{await loadInfo();if(busy||!S)return;header();if(live)pull();if((view==='spieler'||view==='rang'||view==='markt')&&!$('pop').open){await (view==='markt'?loadMarket():loadUsers());if(!busy&&!tippt())render()}}},60000);
+setInterval(async()=>{if(!user||!S||!S.name||busy||document.hidden||await zurueck())return;await db.rpc('ping',{online:true});if(busy||!S)return;if(view!=='rang'&&view!=='spieler'){await loadUsers();footer();if(busy||!S)return}if(S.day!==today()||S.beritt.meine.length){await load();if(!busy&&!tippt()&&!$('pop').open)render()}else{await loadInfo();if(busy||!S)return;header();if(live)pull();if((view==='spieler'||view==='rang'||view==='markt')&&!$('pop').open){await (view==='markt'?loadMarket():loadUsers());if(!busy&&!tippt())render()}}},60000);
 // Das Schecken-Gen der Angebote kommt getrennt und wird hier angeheftet.
 function schecken(l){const g=Object.fromEntries((l||[]).map(x=>[x.k,x.gen])),put=(list,k)=>list.forEach(h=>h.gen_to=g[k(h)]||'toto');put(S.dealer,h=>`d:${h.day}:${h.id}`);put(S.offers,o=>`b:${o.day}:${o.id}`);put(S.market,h=>'m:'+h.id)}
 async function loadMarket(){const[m,d,t,k]=await Promise.all([db.rpc('market'),db.rpc('dealer'),db.rpc('schecken'),db.rpc('deckstation')]);if(!k.error)S.deck=k.data;if(!m.error)S.market=m.data;if(!d.error)S.dealer=d.data;schecken(t.data);await ladeZucht()}
@@ -1629,6 +1679,7 @@ const local={async top(v){if(tourAt()>=0&&matchMedia('(hover:hover)').matches){$
  async gefaellt(n){const{data,error}=await db.rpc('gefaellt',{name:n,tun:true});if(error)say(error);else likes[n]=data},
  zustand(){setTimeout(()=>$('zustand').scrollIntoView({behavior:'smooth',block:'center'}),50)},
  neuweg(id){markSeen(id)},
+ wegok(){wegListe().forEach(x=>x.id.split(' ').filter(Boolean).forEach(markSeen));setWeg(0)},
  async nextday(){const{data,error}=await db.rpc('next_day');await load(true);say(error,data)},
  edit(id){edit=+id;draft=horse(id).rufname||horse(id).name},noedit(){edit=null},
  async dice(id){const h=horse(id);if(!names){const{data,error}=await db.from('horse_names').select('*').order('name');if(error){msg=error.message;return}names=data}
@@ -1741,7 +1792,7 @@ async function submit(e){
  if(e.target.id==='wipe'){
   const{error}=await db.auth.signInWithPassword({email:user.email,password:$('wipepw').value});
   if(error){$('wipeerr').textContent='Das Passwort stimmt nicht.';busy=false;return}
-  const x=await db.rpc('play',{action:'reset',horse:null,arg:null});$('pop').close();
+  const x=await db.rpc('play',{action:'reset',horse:null,arg:null});$('pop').close();if(!x.error)setWeg(0);
   if(!x.error){tourNeu();try{localStorage.removeItem(lernKey())}catch(e){}lern=null;view='stall';sel=null;stud=null;look=null;trail=[];await load(true)}
   say(x.error,x.data);busy=false;render();return}
  if(e.target.id==='report'){const{data,error}=await db.rpc('report_message',{msg:+e.target.dataset.m,reason:$('reason').value});await loadMail();$('pop').close();say(error,data);busy=false;render();return}

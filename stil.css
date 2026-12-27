@@ -213,3 +213,9 @@ details.mail{text-align:right}details.mail summary{font:700 16px/1.5 system-ui,s
 .sperre{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;margin:0 0 10px}
 .grau{opacity:.45;filter:grayscale(.7)}
 .likenamen{display:block}
+/* „Seit du weg warst“ auf der Startseite */
+#weg{margin-bottom:12px}#weg .kopf .mut{margin-left:auto}
+.wegliste{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:6px 12px}
+.liste .wegzeile{justify-content:flex-start;align-items:center;gap:10px;margin:0;text-align:left;border-radius:10px;box-shadow:inset 3px 0 0 var(--brass)}
+.wegzeile .ph{width:30px;height:30px;flex:none}.wegzeile>span:last-child{min-width:0;overflow-wrap:anywhere}
+#weg details{margin-top:6px}#weg summary{cursor:pointer;margin-bottom:6px}#weg .acts{justify-content:flex-end;margin-top:8px}#weg .acts button{width:auto;justify-content:center;margin:0}
