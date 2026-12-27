@@ -123,6 +123,13 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 #todos .was strong{font-family:Vollkorn,Georgia,serif;font-size:18px}
 #todos .was .mut{opacity:.85}
 
+/* Angepinnte Updates des Admins */
+.angepinnt{display:grid;gap:8px;margin-bottom:8px}
+.aushang{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--brass);border-radius:10px;background:var(--schimmer)}
+.aushang .nadel{color:var(--brass);flex:none;line-height:0;margin-top:3px}
+.aushang>div{min-width:0}
+.aushang p,.aushangzeile>span:first-child{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+
 /* Blasses Hufeisen unten rechts, damit kurze Listen nicht leer wirken. */
 #news{position:relative;isolation:isolate;overflow:hidden}
 #news::after{content:'';position:absolute;right:20px;bottom:16px;width:130px;height:130px;z-index:-1;pointer-events:none;background:var(--brass);opacity:.11;-webkit-mask:var(--huf) center/contain no-repeat;mask:var(--huf) center/contain no-repeat}
