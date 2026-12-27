@@ -212,3 +212,4 @@ details.mail{text-align:right}details.mail summary{font:700 16px/1.5 system-ui,s
 /* Gesperrt wegen Hufschmied oder Tierarzt */
 .sperre{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;margin:0 0 10px}
 .grau{opacity:.45;filter:grayscale(.7)}
+.likenamen{display:block}
