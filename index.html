@@ -120,7 +120,7 @@ body{min-height:100vh;display:flex;flex-direction:column}.wrap{flex:1 0 auto}
 .felder{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.feld{display:flex;flex-direction:column}.feld .acts button{width:100%}.feld.zu{border-style:dashed}.feldbild{width:100%;height:auto;margin:4px 0}
 .start+.row{margin-top:14px}.feldbild,.feld .timer{flex:none}.feld .timer{margin:10px 0 0}#wishform{display:flex;flex-direction:column;gap:4px}#wishform select,#g-art{margin-bottom:8px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}#wishimg .stage{margin:0 auto;max-width:320px}
 #event{flex:1;display:flex;justify-content:center;min-width:0}@media(min-width:701px){#event{min-width:max-content}}#event .ph{width:24px;height:24px;background:none;color:inherit;animation:wackel 3s ease-in-out infinite}#event .ph svg{width:20px;height:20px}@media(max-width:700px){#event{order:3;flex-basis:100%}}
-#head button.banner{position:relative;overflow:hidden;gap:10px;font-weight:600;color:#3a1d00;border:2px solid #ffd773;background:linear-gradient(100deg,#f4a321,#ffcf4d,#f4772e,#f4a321);background-size:300% 100%;animation:fluss 5s linear infinite,glueh 2.4s ease-in-out infinite}#head button.banner:hover{filter:brightness(1.08)}.banner .rest{display:inline-block;min-width:13ch}.banner .rest .b1{background:currentColor}.banner .rest.wechsel[data-art=energie]{animation:einblenden .5s ease-out}.banner .rest.wechsel[data-art=zeit]{animation:einblenden2 .5s ease-out}@keyframes einblenden{from{opacity:0;transform:translateY(6px)}}@keyframes einblenden2{from{opacity:0;transform:translateY(6px)}}
+#head button.banner{position:relative;overflow:hidden;gap:10px;font-weight:600;color:#3a1d00;border:2px solid #ffd773;background:linear-gradient(100deg,#f4a321,#ffcf4d,#f4772e,#f4a321);background-size:300% 100%;animation:fluss 5s linear infinite,glueh 2.4s ease-in-out infinite}#head button.banner:hover{filter:brightness(1.08)}.banner .rest{display:inline-grid;min-width:11.5em;justify-items:center;font-variant-numeric:tabular-nums}.banner .rest>span{grid-area:1/1;white-space:nowrap;transition:opacity 1.2s ease}.banner .rest>span:last-child,.banner .rest.energie>span:first-child{opacity:0}.banner .rest.energie>span:last-child{opacity:1}.banner .rest .b1{background:currentColor}
 #head .banner::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 47.5%,rgba(255,255,255,.75) 50%,transparent 52.5%) no-repeat;background-size:300% 100%;animation:glanz 3.2s ease-in-out infinite}#head .banner[aria-current=true]{border-color:#fff}
 @keyframes fluss{to{background-position:-300% 0}}@keyframes glueh{50%{box-shadow:inset 0 0 12px 3px rgba(255,255,255,.7)}}@keyframes glanz{0%,45%{background-position:100% 0}85%,100%{background-position:0 0}}@keyframes wackel{0%,70%,100%{transform:none}76%{transform:rotate(-16deg) scale(1.15)}84%{transform:rotate(14deg) scale(1.15)}92%{transform:rotate(-6deg)}}
 .eventseite{display:grid;gap:12px;grid-template-columns:minmax(220px,1fr) minmax(0,2.4fr);align-items:start}.eventseite>:nth-child(3){grid-column:1/-1}.eventseite>*{margin:0}@media(max-width:760px){.eventseite{grid-template-columns:1fr}}
@@ -1118,11 +1118,13 @@ function eventSlot(){const e=$('event'),on=!!(user&&S&&S.tut&&evLaeuft()),key=on
  if(e.dataset.key!==key){e.dataset.key=key;e.innerHTML=on?`<button type="button" class="chip banner" data-a="event" data-v="" aria-current="${view==='event'}">${ico('best')}<strong>Memory-Event</strong><span class="rest"></span></button>`:''}
  if(on)bannerText()}
 const restzeit=s=>{const d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;return 'noch '+(d?`${d} T ${h} Std ${m} Min`:h?`${h} Std ${m} Min`:`${Math.max(1,m)} Min`)};
-// Das Banner zeigt abwechselnd 5 Sekunden die Restzeit und 3 Sekunden die eigene Event-Energie.
+// Das Banner wechselt alle 5 Sekunden zwischen Restzeit und eigener Event-Energie. Beide Texte liegen übereinander
+// und blenden ineinander, so bleibt das Banner gleich breit.
 function bannerText(){const r=evLaeuft()&&$('event').querySelector('.rest');if(!r)return;
- const energie=Date.now()%8000>=5000,art=energie?'energie':'zeit';
- if(r.dataset.art!==art){r.classList.toggle('wechsel',!!r.dataset.art);r.dataset.art=art}
- const html=energie?`${S.event.energie}/5 ${BLITZ}`:restzeit(sek(S.event.bis));if(r.innerHTML!==html)r.innerHTML=html}
+ if(!r.firstChild)r.innerHTML='<span></span><span></span>';
+ const energie=Date.now()%10000>=5000,[z,e]=r.children,setze=(x,html,weg)=>{if(x.innerHTML!==html)x.innerHTML=html;x.setAttribute('aria-hidden',weg)};
+ setze(z,restzeit(sek(S.event.bis)),energie);setze(e,`${S.event.energie}/5 ${BLITZ}`,!energie);
+ r.classList.toggle('energie',energie)}
 setInterval(bannerText,1000);
 const endet=()=>{const d=new Date(S.event.bis),f=o=>d.toLocaleString('de-DE',{timeZone:'Europe/Berlin',...o}),uhrzeit=f({hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  return `am ${f({day:'2-digit',month:'2-digit'})}. um ${uhrzeit==='00:00'?'0':uhrzeit} Uhr`.replace('..','.')};
