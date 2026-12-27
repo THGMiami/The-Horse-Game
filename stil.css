@@ -182,7 +182,7 @@ details.mail{text-align:right}details.mail summary{font:700 16px/1.5 system-ui,s
 .zn{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.zn:hover{text-decoration-style:solid}
 .warn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 12px;padding:14px 18px;border:2px solid var(--err);border-radius:12px;background:color-mix(in srgb,var(--err) 16%,var(--card))}.warn strong{display:block;color:var(--err);font-size:18px}
 .zform,.zzeile{display:grid;gap:8px}.zform input,.zform select,.zform textarea{width:100%;margin:0}.zform textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;resize:vertical}.zzeile{gap:4px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.zzeile .acts{margin-top:4px}
-.horse .n{order:2}.horse .b{order:4}
+
 .zform select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 
 /* Grün: zu verkaufen. Lila: Deckhengst. */
@@ -219,3 +219,12 @@ details.mail{text-align:right}details.mail summary{font:700 16px/1.5 system-ui,s
 .liste .wegzeile{justify-content:flex-start;align-items:center;gap:10px;margin:0;text-align:left;border-radius:10px;box-shadow:inset 3px 0 0 var(--brass)}
 .wegzeile .ph{width:30px;height:30px;flex:none}.wegzeile>span:last-child{min-width:0;overflow-wrap:anywhere}
 #weg details{margin-top:6px}#weg summary{cursor:pointer;margin-bottom:6px}#weg .acts{justify-content:flex-end;margin-top:8px}#weg .acts button{width:auto;justify-content:center;margin:0}
+.seitenkopf{margin-top:8px;min-height:0}.seitenkopf button{display:flex;align-items:center;gap:6px}
+.klapp button{display:flex;align-items:center;gap:8px;width:100%;padding:0;border:0;background:none;box-shadow:none;font:inherit;text-align:left}.klapp button span{flex:1}.klapp small{font-size:13px;font-weight:400;color:var(--mut)}
+.klapp i{width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;rotate:-45deg;transition:rotate .2s;flex:none;margin-right:4px}.klapp [aria-expanded=true] i{rotate:45deg}
+#beritt{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.umbau{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:8px}.umbau .acts{margin:0 0 0 auto}
+.umbauen [data-box]{border:2px dashed var(--acc)}.umbauen [data-box].zieht{opacity:.6;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.umbauen .innen{max-height:130px;overflow:hidden;mask-image:linear-gradient(#000 60%,transparent)}
+.griff{display:flex;gap:4px;margin-bottom:8px}.griff .zug{flex:1;display:flex;align-items:center;gap:8px;min-width:0;padding:6px 8px;border-radius:8px;background:var(--soft);font-weight:700;cursor:grab;touch-action:none;user-select:none}.griff button{padding:4px 9px}
+@media(min-width:1360px){.umbauen .col{min-height:200px;border-radius:12px;outline:1px dashed var(--line);outline-offset:4px}.umbauen .col>[data-box]:last-child{flex:none}.umbauen .griff{flex-wrap:wrap}.umbauen .griff .zug{flex-basis:100%}}
