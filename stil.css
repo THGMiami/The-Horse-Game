@@ -148,8 +148,6 @@ ul.ziele li>div{gap:6px;line-height:1.55}ul.ziele .row>.mut{padding-left:10px;bo
 .ware .acts{gap:10px;justify-content:center}
 button:disabled .coin{filter:grayscale(1);opacity:.45}button.p:disabled{filter:grayscale(.75);opacity:.35}
 /* Deckstation: eigener Rahmen und Schild */
-.deckliste .offer{position:relative;border-left:3px solid #9d6bb0}
-.deckliste .offer::after{content:'Deckhengst';position:absolute;left:18px;top:18px;padding:1px 9px;border-radius:999px;background:#5b3a68;border:1px solid #c9a3d6;color:#fff;font:600 12px/1.6 Vollkorn,Georgia,serif;pointer-events:none}
 /* Jobs: Bereiter-Lizenz als breite Zeile wie ein Teil der Seite */
 #beritt-jobs .grid:has(>.lizenz){grid-template-columns:1fr}
 .tile.lizenz{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 16px}.tile.lizenz>.ph,.tile.lizenz>p,.tile.lizenz>h3{margin:0}.tile.lizenz>.mut{flex:1 1 180px}.tile.lizenz>.acts{margin:0}
@@ -186,3 +184,11 @@ details.mail{text-align:right}details.mail summary{font:700 16px/1.5 system-ui,s
 .zform,.zzeile{display:grid;gap:8px}.zform input,.zform select,.zform textarea{width:100%;margin:0}.zform textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;resize:vertical}.zzeile{gap:4px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.zzeile .acts{margin-top:4px}
 .horse .n{order:2}.horse .b{order:4}
 .zform select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+
+/* Grün: zu verkaufen. Lila: Deckhengst. */
+.offer,.markiert{position:relative}
+.card.m-dh,.lieblinge .m-dh{border-left:3px solid #9d6bb0}.card.m-vk,.lieblinge .m-vk{border-left:3px solid #5fa56c}
+.mschild{position:absolute;left:18px;top:18px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.mschild i{padding:1px 9px;border-radius:999px;color:#fff;font:600 12px/1.6 Vollkorn,Georgia,serif;font-style:normal;white-space:nowrap}
+.mschild .vk{background:#2f6b3d;border:1px solid #9fd1a9}.mschild .dh{background:#5b3a68;border:1px solid #c9a3d6}
+.lieblinge .mschild{left:6px;top:6px}
