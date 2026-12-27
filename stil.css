@@ -123,6 +123,25 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 #todos .was strong{font-family:Vollkorn,Georgia,serif;font-size:18px}
 #todos .was .mut{opacity:.85}
 
+/* Angepinnte Updates des Admins */
+.angepinnt{display:grid;gap:8px;margin-bottom:8px}
+.aushang{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--brass);border-radius:10px;background:var(--schimmer)}
+.aushang .nadel{color:var(--brass);flex:none;line-height:0;margin-top:3px}
+.aushang>div{min-width:0}
+.aushangzeile>span:first-child{min-width:0}
+.fmt{display:block;overflow-wrap:anywhere;white-space:pre-wrap}
+.fmt .zeile,.fmt .titel{display:block}
+.fmt .titel{font-family:Vollkorn,Georgia,serif;font-size:20px;line-height:1.3;margin-bottom:2px}
+.f-rot{color:#c8372d}.f-orange{color:#c96a12}.f-gruen{color:#2e7d43}.f-blau{color:#2766b8}.f-lila{color:#7b46a8}
+:root[data-theme=dark] .f-rot{color:#ff8078}:root[data-theme=dark] .f-orange{color:#ffac5c}:root[data-theme=dark] .f-gruen{color:#7fd494}:root[data-theme=dark] .f-blau{color:#84bcff}:root[data-theme=dark] .f-lila{color:#cda0f5}
+.werkzeuge{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;position:relative}
+.werkzeuge button,.emotes>summary{min-width:40px;height:40px;padding:0 10px;display:grid;place-items:center;font-size:18px}
+.werkzeuge .klecks{font-size:22px}
+.emotes>summary{list-style:none;cursor:pointer;border:1px solid var(--rand);border-radius:10px}
+.emotes>summary::-webkit-details-marker{display:none}
+.emotes>div{position:absolute;left:0;top:100%;z-index:5;display:flex;flex-wrap:wrap;gap:4px;max-width:min(380px,100%);margin-top:4px;padding:8px;border:1px solid var(--brass);border-radius:12px;background:var(--card);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.vorschau{min-height:44px;padding:10px 12px;border:1px dashed var(--rand);border-radius:10px;margin-bottom:8px}
+
 /* Blasses Hufeisen unten rechts, damit kurze Listen nicht leer wirken. */
 #news{position:relative;isolation:isolate;overflow:hidden}
 #news::after{content:'';position:absolute;right:20px;bottom:16px;width:130px;height:130px;z-index:-1;pointer-events:none;background:var(--brass);opacity:.11;-webkit-mask:var(--huf) center/contain no-repeat;mask:var(--huf) center/contain no-repeat}
