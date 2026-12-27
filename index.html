@@ -400,16 +400,15 @@ function anordnung(art,roh){
 function seite(teile){
  const art=boxArt(),l=umbau||anordnung(art,S.info?.seite?.[art]);
  const spalten=l.map((c,i)=>`<div class="col" data-sp="${i}">${c.filter(id=>teile[id]).map(id=>teile[id].replace('<div ',`<div data-box="${id}" `)).join('')}</div>`).join('');
- const leiste=umbau?`<div class="umbau card"><strong>Seite bearbeiten</strong><span class="mut">Ziehe die Boxen am Griff ⠿ an ihren Platz oder nutze die Pfeile.</span><div class="acts">${btn('boxfertig','','Speichern',0,1)}${btn('boxzurueck','','Abbrechen')}${btn('boxstandard','','Standard')}</div></div>`:'';
- return `<div class="row seitenkopf">${backBtn()||'<span></span>'}${umbau?'':`<button type="button" data-a="boxumbau" data-v="">${PEN} Bearbeiten</button>`}</div>${leiste}<div class="horse${umbau?' umbauen':''}">${spalten}</div>`;
+ const leiste=umbau?`<div class="umbau card"><strong>Ansicht anpassen</strong><span class="mut">Greife eine Box und lege sie an ihren neuen Platz. Auf dem Handy ziehst du am Griff ⠿.</span><div class="acts">${btn('boxfertig','','Speichern',0,1)}${btn('boxzurueck','','Abbrechen')}${btn('boxstandard','','Standard wiederherstellen')}</div></div>`:'';
+ return `<div class="row seitenkopf">${backBtn()||'<span></span>'}${umbau?'':`<button type="button" data-a="boxumbau" data-v="">${PEN} Ansicht anpassen</button>`}</div>${leiste}<div class="horse${umbau?' umbauen':''}">${spalten}</div>`;
 }
 // Im Bearbeiten-Modus bekommt jede Box einen Griff, der Inhalt ist solange nicht bedienbar.
 function boxGriffe(){
  if(!umbau)return;
- const pfeile=breit.matches?[['hoch','↑','nach oben'],['runter','↓','nach unten'],['links','←','nach links'],['rechts','→','nach rechts']]:[['hoch','↑','nach oben'],['runter','↓','nach unten']];
  document.querySelectorAll('.horse [data-box]').forEach(el=>{
-  const id=el.dataset.box,innen=document.createElement('div');innen.className='innen';innen.inert=true;innen.append(...el.childNodes);
-  el.insertAdjacentHTML('beforeend',`<div class="griff"><span class="zug" title="Ziehen"><b aria-hidden="true">⠿</b> ${boxName(id)}</span>${pfeile.map(([w,z,t])=>`<button type="button" data-a="boxschieben" data-v="${id}|${w}" aria-label="${boxName(id)} ${t}" title="${t}">${z}</button>`).join('')}</div>`);
+  const innen=document.createElement('div');innen.className='innen';innen.inert=true;innen.append(...el.childNodes);
+  el.insertAdjacentHTML('beforeend',`<div class="griff"><b aria-hidden="true">⠿</b> ${boxName(el.dataset.box)}</div>`);
   el.append(innen);
  });
 }
@@ -419,34 +418,54 @@ function boxSetzen(id,sp,nachbar,hinter){
  const c=umbau[sp],i=nachbar?c.indexOf(nachbar):-1;
  c.splice(i<0?c.length:i+(hinter?1:0),0,id);
 }
-function boxSchieben(id,wohin){
- const sp=umbau.findIndex(c=>c.includes(id)),sichtbar=i=>[...document.querySelectorAll(`.horse [data-sp="${i}"]>[data-box]`)].map(e=>e.dataset.box);
- const hier=sichtbar(sp),n=hier.indexOf(id);
- if(wohin==='hoch'&&n>0)boxSetzen(id,sp,hier[n-1],false);
- if(wohin==='runter'&&n<hier.length-1)boxSetzen(id,sp,hier[n+1],true);
- const neu=sp+(wohin==='links'?-1:wohin==='rechts'?1:0);
- if(neu!==sp&&neu>=0&&neu<umbau.length)boxSetzen(id,neu,sichtbar(neu)[n],false);
+// Ziehen mit Maus oder Finger: Die Box schwebt mit, ein Platzhalter zeigt das Ziel, die anderen gleiten zur Seite.
+const gleitZeit=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?0:220;
+const boxEnde=()=>{umbau=null;ziehen?.huelle.remove();ziehen=null};
+function gleiten(aendern){
+ const l=[...document.querySelectorAll('.horse [data-box]')],vorher=l.map(e=>e.getBoundingClientRect());
+ aendern();
+ l.forEach((e,i)=>{e.getAnimations().forEach(a=>a.cancel());const r=e.getBoundingClientRect(),dx=vorher[i].left-r.left,dy=vorher[i].top-r.top;
+  if(dx||dy)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:gleitZeit(),easing:'cubic-bezier(.2,.8,.2,1)'})});
 }
-const boxEnde=()=>{umbau=null;ziehen=null};
-document.addEventListener('pointerdown',e=>{
- const z=umbau&&!ziehen&&e.button===0&&e.target.closest('.zug');if(!z)return;
- e.preventDefault();const el=z.closest('[data-box]');ziehen={el,id:el.dataset.box,y:e.clientY};el.classList.add('zieht');
- // Am oberen und unteren Rand läuft die Seite mit.
- const rollen=()=>{if(!ziehen)return;const d=ziehen.y<70?-12:ziehen.y>innerHeight-70?12:0;if(d)scrollBy(0,d);requestAnimationFrame(rollen)};rollen();
-});
-document.addEventListener('pointermove',e=>{
- if(!ziehen)return;ziehen.y=e.clientY;
- const ziel=document.elementFromPoint(e.clientX,e.clientY),sp=ziel?.closest('.horse [data-sp]')||(breit.matches&&[...document.querySelectorAll('.horse [data-sp]')].find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top}));
+function mitziehen(){
+ const{el,platz,x,y,dx,dy}=ziehen;
+ el.style.left=x-dx+'px';el.style.top=y-dy+'px';
+ const ziel=document.elementFromPoint(x,y);
+ if(!ziel||ziel===platz)return;
+ const box=ziel.closest('.horse [data-box]'),sp=box?.parentNode||ziel.closest('.horse [data-sp]')||(breit.matches&&[...document.querySelectorAll('.horse [data-sp]')].find(c=>{const r=c.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top}));
  if(!sp)return;
- const box=ziel?.closest('.horse [data-box]');
- if(box===ziehen.el)return;
- if(box){const r=box.getBoundingClientRect(),hinter=e.clientY>r.top+r.height/2;box[hinter?'after':'before'](ziehen.el)}
- else{const l=[...sp.children].filter(x=>x!==ziehen.el),vor=l.find(x=>{const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2});vor?vor.before(ziehen.el):sp.append(ziehen.el)}
+ let vor;
+ if(box){if(box.getAnimations().length)return;const r=box.getBoundingClientRect();vor=y>r.top+r.height/2?box.nextElementSibling:box}
+ else vor=[...sp.children].find(c=>{const r=c.getBoundingClientRect();return c!==platz&&y<r.top+r.height/2})||null;
+ if(vor===platz||(platz.parentNode===sp&&platz.nextElementSibling===vor))return;
+ gleiten(()=>sp.insertBefore(platz,vor));
+}
+document.addEventListener('pointerdown',e=>{
+ // Die Maus greift die ganze Box, der Finger nur den Griff, damit man noch scrollen kann.
+ const el=umbau&&!ziehen&&e.button===0&&e.target.closest(e.pointerType==='mouse'?'.horse [data-box]':'.horse .griff')?.closest('[data-box]');
+ if(!el)return;
+ e.preventDefault();
+ const r=el.getBoundingClientRect(),platz=document.createElement('div'),huelle=document.createElement('div');
+ platz.className='platz'+(el.classList.contains('pic')?' pic':'');platz.style.height=r.height+'px';
+ huelle.className='horse umbauen schwebt';
+ ziehen={el,platz,huelle,id:el.dataset.box,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top};
+ el.getAnimations().forEach(a=>a.cancel());el.replaceWith(platz);huelle.append(el);document.body.append(huelle);
+ el.style.width=r.width+'px';el.style.height=r.height+'px';
+ mitziehen();el.classList.add('zieht');
+ // Am oberen und unteren Rand läuft die Seite mit.
+ const rollen=()=>{if(!ziehen||ziehen.faellt)return;const d=ziehen.y<70?-12:ziehen.y>innerHeight-70?12:0;if(d){scrollBy(0,d);mitziehen()}requestAnimationFrame(rollen)};rollen();
 });
-for(const art of ['pointerup','pointercancel'])document.addEventListener(art,()=>{
- if(!ziehen)return;
- const{el,id}=ziehen,sp=el.parentNode,vor=el.previousElementSibling,nach=el.nextElementSibling;ziehen=null;
- if(umbau){boxSetzen(id,+sp.dataset.sp,(vor||nach)?.dataset.box,!!vor);render()}
+document.addEventListener('pointermove',e=>{if(!ziehen||ziehen.faellt)return;ziehen.x=e.clientX;ziehen.y=e.clientY;mitziehen()});
+for(const art of ['pointerup','pointercancel'])document.addEventListener(art,async()=>{
+ const z=ziehen;if(!z||z.faellt)return;z.faellt=true;
+ const{el,platz,id}=z,r=platz.getBoundingClientRect();
+ el.classList.remove('zieht');
+ const flug=el.animate([{left:el.style.left,top:el.style.top},{left:r.left+'px',top:r.top+'px'}],{duration:gleitZeit(),easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
+ await flug.finished.catch(()=>{});
+ if(ziehen!==z)return;
+ flug.cancel();el.removeAttribute('style');platz.replaceWith(el);z.huelle.remove();ziehen=null;
+ const nachbar=n=>n?.dataset.box,vor=nachbar(el.previousElementSibling),nach=nachbar(el.nextElementSibling);
+ boxSetzen(id,+el.parentNode.dataset.sp,vor||nach,!!vor);render();
 });
 // Karte einer Reit- oder Pflegebeteiligung: wem das Pferd gehört und ob heute schon bezahlt ist.
 const partner=h=>`<div class="card zu" id="beteiligung"><h3>${rb(h)}</h3><p>Gehört ${h.besitzer}.</p><p class="mut">${h.lohn_day===S.day?'Heute bezahlt.':`Ausmisten, füttern, putzen: ${money(LOHN[h.beteiligung])}`}</p><div class="acts">${btn('beenden',h.id+'|','Kündigen')}</div></div>`;
@@ -1252,7 +1271,7 @@ function library(){
  ['Kopfzeile und Meldungen',`${list(['<b>Wetter:</b> Es steht oben mit Temperatur neben dem Datum. Es wechselt alle 4 bis 6 Stunden und ist für alle gleich, morgens kann es neblig sein. Schnee fällt nur von Dezember bis Februar. Du siehst es auch im Hintergrund, abschaltbar unter Einstellungen. Auf das Spiel wirkt es noch nicht.','<b>Oben rechts</b> stehen Wetter, Datum, Uhrzeit, deine Taler, das Postfach, dein Profil und die Einstellungen. Ein Klick auf die Taler öffnet das Kassenbuch. In den Einstellungen wählst du Blau oder Grün, hell oder dunkel, änderst dein Passwort und meldest dich ab. Der letzte Knopf wechselt schnell zwischen hell und dunkel.','<b>Rotes Postfach:</b> Du hast neue Nachrichten oder Anfragen.','<b>Menü:</b> Mein Hof zeigt deinen Hof als Bild. Ein Klick auf Büro, Stall, Lager oder Felder öffnet die Seite. Büro, Stall und Lager hast du von Anfang an. Am Schild baust du die erste Box und das erste Feld. Das Tierhaus baust du einmalig für ${money(TIERHAUSPREIS)}; Tiere dafür kommen bald. Bei Markt klappen Unterpunkte auf.','<b>Startseite:</b> Ein Klick auf „The Horse Game“ führt dorthin. Unter <b>To-dos</b> stehen deine Pferde, zuerst die, die noch gefüttert, geputzt oder ausgemistet werden wollen. Ein gelber Punkt heißt offen, ein grüner versorgt. Unter <b>Neuigkeiten</b> steht, was fertig oder passiert ist. Mit ✕ räumst du einen Eintrag weg, ohne die Seite zu öffnen. Darunter zeigt <b>Läuft gerade</b> alle Timer. Ein Klick auf einen Eintrag führt hin, danach ist der Eintrag weg.','<b>Passwort:</b> Ein neues Passwort bekommst du über „Passwort vergessen?“ auf der Anmeldeseite.','<b>Konto zurücksetzen:</b> im Profil, mit doppelter Bestätigung und Passwort.','<b>Vor Käufen, Verkäufen und dem Decken</b> fragt das Spiel noch einmal nach.','<b>Unten rechts</b> erscheint nach jeder Aktion kurz das Ergebnis. Neue Nachrichten kannst du dort direkt anklicken.'])}`],
  ['Nachrichten melden',`<p>An jeder Nachricht, die du bekommst, ist eine kleine Fahne. Damit meldest du die Nachricht an die Admins. Sie sehen dann euren Chatverlauf, höchstens die letzten 100 Nachrichten. Andere Chats sehen sie nicht. Du bekommst Bescheid, sobald die Meldung geprüft ist.</p><p>Admins können einen Spieler für eine Zeit vom Postfach sperren. So lange kann er keine Nachrichten lesen oder schreiben.</p>`],
  ['Rangliste',`<p>Alle Ranglisten stehen auf einer Seite, jeweils die besten zehn und dein eigener Platz.</p>${list(['<b>Spieltage:</b> an wie vielen Tagen du angemeldet warst.','<b>Pferde:</b> alle Pferde auf deinem Hof, auch Fohlen.','<b>Turniersiege</b> und <b>gezüchtete Fohlen:</b> zählen seit deinem letzten Neuanfang.','<b>Bestes Pferd:</b> die höchste Genetik auf deinem Hof.','<b>Genetik je Rasse:</b> die besten Pferde jeder Rasse.','<b>Gefällt mir:</b> wie oft dein Profil anderen gefallen hat.'])}`],
- ['Namen und Notizen',`<p><b>Pferdeseite anpassen:</b> Mit „Bearbeiten“ oben auf der Seite eines Pferdes verschiebst du die Boxen, am Griff ⠿ oder mit den Pfeilen. „Speichern“ merkt sich die Anordnung für dein Konto und alle deine Pferde. „Standard“ stellt die ursprüngliche Anordnung wieder her. Breite Bildschirme und Handys haben je eine eigene Anordnung.</p><p>Auf der Seite eines Pferdes blätterst du mit den Pfeilen links und rechts vom Bild durch deinen Stall.</p><p>Das Symbol vor dem Namen zeigt das Geschlecht: Stute, Hengst oder Wallach. Fahre mit der Maus darüber, um es zu lesen.</p><p>Jedes Pferd kannst du jederzeit umbenennen: Klicke auf seiner Seite auf den Stift neben dem Namen. „Zufallsname“ schlägt dir einen vor. Fohlen bekommen bei der Geburt einen zufälligen Namen.</p><p>Unter den Eigenschaften ist Platz für eine Notiz: Klicke ins Feld oder auf den Stift daneben. Nur du siehst sie, und beim Verkauf wird sie gelöscht.</p>`]];
+ ['Namen und Notizen',`<p><b>Pferdeseite anpassen:</b> Mit „Ansicht anpassen“ oben rechts auf der Seite eines Pferdes verschiebst du die Boxen: Greife eine Box mit der Maus und lass sie am neuen Platz los, auf dem Handy ziehst du am Griff ⠿. „Speichern“ merkt sich die Anordnung für dein Konto und alle deine Pferde. „Standard wiederherstellen“ setzt nach einer Rückfrage die ursprüngliche Anordnung zurück. Breite Bildschirme und Handys haben je eine eigene Anordnung.</p><p>Auf der Seite eines Pferdes blätterst du mit den Pfeilen links und rechts vom Bild durch deinen Stall.</p><p>Das Symbol vor dem Namen zeigt das Geschlecht: Stute, Hengst oder Wallach. Fahre mit der Maus darüber, um es zu lesen.</p><p>Jedes Pferd kannst du jederzeit umbenennen: Klicke auf seiner Seite auf den Stift neben dem Namen. „Zufallsname“ schlägt dir einen vor. Fohlen bekommen bei der Geburt einen zufälligen Namen.</p><p>Unter den Eigenschaften ist Platz für eine Notiz: Klicke ins Feld oder auf den Stift daneben. Nur du siehst sie, und beim Verkauf wird sie gelöscht.</p>`]];
  const tab=LIB[libTab];
  return `<div class="lib"><div class="toc">${Object.entries(LIB).map(([k,[t]])=>`<button type="button" data-a="lib" data-v="${k}" aria-current="${k===libTab}">${t}</button>`).join('')}</div><div><h2>${tab[0]}</h2>${tab[1].map(n=>T.find(x=>x[0]===n)).map(([t,x])=>`<details class="card"><summary>${t}<span class="kurz">${LIBKURZ[t]||''}</span></summary>${x}</details>`).join('')}</div></div>`;
 }
@@ -1778,7 +1797,8 @@ const local={async top(v){if(tourAt()>=0&&matchMedia('(hover:hover)').matches){$
  async banok(v){const[id,h]=v.split('|');await ban(id,+h)},async entsperren(id){await ban(id,0)},
  async closereport(id){const{data,error}=await db.rpc('close_report',{report:+id});await loadReports();await loadMail();say(error,data)},
  klapp(v){const[k,zu]=v.split('|');memKlapp={...klappStand(),[k]:!!zu};try{localStorage.setItem(klappKey(),JSON.stringify(memKlapp))}catch(e){}},
- boxumbau(){umbau=anordnung(boxArt(),S.info?.seite?.[boxArt()])},boxzurueck:boxEnde,boxstandard(){umbau=anordnung(boxArt())},boxschieben(v){const[id,w]=v.split('|');boxSchieben(id,w)},
+ boxumbau(){umbau=anordnung(boxArt(),S.info?.seite?.[boxArt()])},boxzurueck:boxEnde,boxstandard(){popup(`<h2>Standard wiederherstellen?</h2><p>Deine eigene Anordnung ${boxArt()==='w'?'für breite Bildschirme':'für schmale Bildschirme und Handys'} wird gelöscht. Alle Boxen stehen dann wieder an ihrem ursprünglichen Platz.</p><div class="acts"><button type="button" class="p" data-a="boxstandardok" data-v="" data-ok="1">Wiederherstellen</button><button type="button" data-close>Abbrechen</button></div>`)},
+ async boxstandardok(){const art=boxArt(),neu=anordnung(art),{data,error}=await db.rpc('seite_speichern',{art,anordnung:neu});if(!error){umbau=neu;S.info.seite={...S.info.seite,[art]:data}}say(error,error?null:'Standard wiederhergestellt.')},
  async boxfertig(){const art=boxArt(),{data,error}=await db.rpc('seite_speichern',{art,anordnung:umbau});if(!error){boxEnde();S.info.seite={...S.info.seite,[art]:data}}say(error,error?null:'Anordnung gespeichert.')},
  step(v){const l=inOrder(),h=horse(sel),i=l.findIndex(x=>x.id===(h.at_foot?h.mother_id:h.id));sel=l[(i+(v==='next'?1:l.length-1))%l.length].id;edit=null;showDisc=null;gearTab=null},disc(v){showDisc=v;setTimeout(()=>{const b=q('#turniere [data-a=show]');if(b){b.style.scrollMarginBottom=($('coach').hidden?16:$('coach').offsetHeight+24)+'px';b.scrollIntoView({block:'nearest',behavior:'smooth'})}},60)},angebot(v){const o=offerOf(v),h=offerHorse(o);popup(`<div class="angebot">${head(h)}</div><p class="mut">Gehört ${o.besitzer}. ${money(LOHN[o.art])} am Tag.</p>${genes(h)}<div class="acts">${takeBtn(o)}</div>`)},gear(v){gearTab=v},async togear(){view='markt';shopTab='markt';look=null;sel=null;stud=null;trail=[];await loadMarket()},pickbreed(v){pick.breed=v},pickcoat(v){pick.coat=v},
  async player(n){await loadMarket();delete likes[n];delete lieb[n];delete bnr[n];view='spieler';sel=null;stud=null;trail=[];player=n},async talk(n){view='post';talk=n||null;text='';await openTalk()},
