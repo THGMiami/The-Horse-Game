@@ -318,9 +318,12 @@ const PEN='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="c
 const SEX={Stute:['w','<circle cx="12" cy="9" r="6"/><path d="M12 15v7M8.5 19h7"/>'],Hengst:['m','<circle cx="10" cy="14" r="6"/><path d="M14.5 9.5L20 4M14.5 4H20v5.5"/>'],Wallach:['g','<circle cx="10" cy="14" r="6"/><path d="M14.5 9.5L20 4M14.5 4H20v5.5M13.6 5.4l5 5"/>']};
 const sexIcon=x=>`<span class="sx ${SEX[x][0]}" data-tip="${x}" role="img" aria-label="${x}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SEX[x][1]}</svg></span>`;
 const about=h=>`${h.beteiligung?rb(h)+' · ':''}${breedName(h)} · ${coatName(h)} · ${isAdult(h)?'':isFoal(h)?'Fohlen · ':'Jungpferd · '}${age(h).replace(/ /g,'\u00a0')}${isAdult(h)?` · ${h.height_cm} cm`:''}`;
-const facts=(h,title=`<h3>${h.name}</h3>`)=>`<div class="row" style="justify-content:flex-start;flex-wrap:nowrap">${sexIcon(h.sex)}<div>${title}<div class="mut">${about(h)}</div></div></div>`;
+// Zuchtname (Präfix oder Suffix) eines Pferdes; er steht schon im Namen und wird dort anklickbar.
+const zuchtVon=h=>{const id=h.zucht_id!==undefined?h.zucht_id:(S.zpferde||{})[h.id],z=id&&(S.zn||[]).find(x=>x.id==id);return z&&(z.art==='pre'?h.name.startsWith(z.name+' '):h.name.endsWith(' '+z.name))?z:null};
+const zname=h=>{const z=zuchtVon(h);if(!z)return h.name;const t=`<span class="zn" role="button" tabindex="0" data-a="zname" data-v="${z.id}" title="Alle Pferde mit diesem Zuchtnamen">${z.name}</span>`;return z.art==='pre'?t+h.name.slice(z.name.length):h.name.slice(0,-z.name.length)+t};
+const facts=(h,title=`<h3>${zname(h)}</h3>`)=>`<div class="row" style="justify-content:flex-start;flex-wrap:nowrap">${sexIcon(h.sex)}<div>${title}<div class="mut">${about(h)}</div></div></div>`;
 const head=h=>art(h)+facts(h);
-const nameEdit=h=>edit===h.id?`<form class="rename" id="rename"><input id="hname" aria-label="Neuer Name" minlength="2" maxlength="20" required value="${esc(draft)}"><button class="p">Speichern</button>${btn('dice',h.id,'Zufallsname')}${btn('noedit','','Abbrechen')}</form>`:h.beteiligung?`<div class="name"><h3>${h.name}</h3></div>`:`<div class="name"><h3>${h.name}</h3><button type="button" class="icon" data-a="edit" data-v="${h.id}" aria-label="Namen ändern" title="Namen ändern">${PEN}</button></div>`;
+const nameEdit=h=>edit===h.id?`<form class="rename" id="rename"><input id="hname" aria-label="Neuer Name" minlength="2" maxlength="20" required value="${esc(draft)}"><button class="p">Speichern</button>${btn('dice',h.id,'Zufallsname')}${btn('noedit','','Abbrechen')}</form>`:h.beteiligung?`<div class="name"><h3>${h.name}</h3></div>`:`<div class="name"><h3>${zname(h)}</h3><button type="button" class="icon" data-a="edit" data-v="${h.id}" aria-label="Namen ändern" title="Namen ändern">${PEN}</button></div>`;
 const bar=(l,v,max)=>`<div class="stat ${l.toLowerCase()}${l==='Energie'?v>=60?' hoch':v>=30?' mittel':' tief':''}"><span>${l}</span><span class="bar"><i style="width:${v/(max||100)*100}%"></i></span><span>${max?v+'/'+max:v}</span></div>`;
 const preisVon=id=>(S.items.find(i=>i.id===id)||{price:0}).price;
 const kaufBtn=(id,t)=>btn('item',`|${id}:1`,`${icon(id)}<span>${t} kaufen · ${money(preisVon(id))}</span>`,S.taler<preisVon(id));
@@ -352,7 +355,7 @@ function stall(){
  const other=foot?hot(mare,'Zur Mutter','left:54%;top:0;width:36%;height:60%'):f?hot(f,'Zum Fohlen','left:23%;top:42%;width:39%;height:57%'):'';
  return `${backBtn()}<div class="horse"><div class="col left"><div class="card z" id="zustand"><h3>Wohlbefinden</h3>${alarm(h)}${bar('Hunger',h.satt)}${sauberkeit(h)}${bar('Laune',h.laune)}${hurt(h)?hurtNote(h):''}${krankNote(h)}${inBeritt(h)?`<p class="mut">Im Beritt kümmert sich der Bereiter um Futter und Box.</p>`:`<div class="acts">${heilen(h)}${mistKnopf(h)}${!S.inv.heu&&h.satt<100?kaufBtn('heu','Heu'):btn('feed',h.id+'|',`${icon('heu')}Heu füttern (${S.inv.heu||0})`,!S.inv.heu||h.satt>=100)}${!S.inv.apfel&&h.apple_day!==S.day?kaufBtn('apfel','Apfel'):btn('apple',h.id+'|',h.apple_day===S.day?'Apfel heute gegeben':`${icon('apfel')}Apfel geben (${S.inv.apfel||0})`,!S.inv.apfel||h.apple_day===S.day)}${btn('groom',h.id+'|',`${icon('putzen')}${sauber(h)?'Ist sauber':'Putzen'}`,sauber(h))}${!S.inv.kraftfutter&&h.energie<100?kaufBtn('kraftfutter','Kraftfutter'):btn('kraft',h.id+'|',`${icon('kraftfutter')}Kraftfutter (${S.inv.kraftfutter||0})`,!S.inv.kraftfutter||h.energie>=100)}</div>`}${termine(h)}</div>${h.beteiligung?partner(h):`<div class="card zu" id="zucht"><h3>Zucht</h3>${lineage(h)}${inBeritt(h)?'<p class="mut">Während des Beritts gesperrt.</p>':breeding(h)}</div>`}</div>
  <div class="col mid"><div class="card detail pic"><div class="scene${clean(mare)?'':' mist'}">${f?`<div class="pair">${art(mare)}${art(f)}${other}</div>`:art(h)}${steps()}${noetig(mare).length?`<div class="marken">${noetigNote(mare)}</div>`:''}</div><div class="info"><div class="row" style="justify-content:flex-start;flex-wrap:nowrap">${sexIcon(h.sex)}<div style="flex:1;min-width:0">${nameEdit(h)}</div></div><div id="energie">${bar('Energie',h.energie)}</div><div class="notiz"><input class="note" id="note" data-h="${h.id}" aria-label="Notiz zu ${h.name}" placeholder="Notiz hinzufügen" maxlength="200" value="${esc(h.note)}"><button type="button" class="icon" data-note aria-label="Notiz bearbeiten" title="Notiz bearbeiten">${PEN}</button></div></div></div><div class="card g">${genes(h)}</div></div>
- <div class="col right">${berittKarte(h)}${isFoal(h)?'':box(h,'a','ausruestung','Ausrüstung',gearBox)}${box(h,'t','training','Training',isFoal(h)?foalSchool:school)}${box(h,'u','turniere','Turniere',shows)}${h.at_foot||h.beteiligung||inBeritt(h)?'':`<div class="card v"><h3>Verkauf</h3>${sale(h)}</div>`}</div></div>`;
+ <div class="col right">${zuchtKarte(h)}${berittKarte(h)}${isFoal(h)?'':box(h,'a','ausruestung','Ausrüstung',gearBox)}${box(h,'t','training','Training',isFoal(h)?foalSchool:school)}${box(h,'u','turniere','Turniere',shows)}${h.at_foot||h.beteiligung||inBeritt(h)?'':`<div class="card v"><h3>Verkauf</h3>${sale(h)}</div>`}</div></div>`;
 }
 // Was bei einer Pflegebeteiligung nicht geht, bleibt sichtbar, aber ausgegraut und nicht bedienbar.
 const box=(h,c,id,t,body)=>{const weg=inBeritt(h),off=h.beteiligung==='pflege'||!!weg;return `<div class="card ${c}${off?' off':''}" id="${id}"><h3>${t}</h3>${off?`<p class="why">${weg?'Das Pferd ist im Beritt.':'Bei einer Pflegebeteiligung nicht möglich.'}</p><div class="aus" inert>${body(h)}</div>`:body(h)}</div>`};
@@ -375,7 +378,55 @@ const studView=s=>({sex:'Hengst',...s});
 // Besucherseite eines Deckhengstes, der dem Spieler nicht gehört
 function studPage(s){
  return `${trail.length?backBtn():btn('deck0','','← Deckstation')}<div class="card detail" style="margin-top:12px"><div class="scene">${art(studView(s))}</div><div class="info"><div class="row" style="justify-content:flex-start;flex-wrap:nowrap">${sexIcon('Hengst')}<div><h3>${s.name}</h3><div class="mut">${s.breed} · ${coatName(s)} · ${s.height_cm} cm · Deckhengst</div></div></div></div></div>
- <div class="grid two" style="margin-top:12px"><div class="card"><h3>Zucht</h3><p class="sub">Decktaxe</p><p style="margin:0">${money(s.fee)}</p>${ownMares(`npc:${s.id}`,s.fee)}</div><div class="card">${genes(s)}</div></div>`;
+ <div class="grid two" style="margin-top:12px"><div class="card"><h3>Zucht</h3><p class="sub">Decktaxe</p><p style="margin:0">${money(s.fee)}</p><p class="mut">Besitzer: ${studOwner(s)}</p>${ownMares(`npc:${s.id}`,s.fee)}</div><div class="card">${genes(s)}</div></div>`;
+}
+// ---------- Büro, Zuchtnamen und Besuche. Preise und Regeln stehen auch in der Datenbankfunktion zucht_tu.
+const ZPREIS={neu:1000,aendern:250},ALLE_RASSEN='Alle Rassen, Mixe',BESUCH=['gaststall','gast','zname'];
+let bes=null,zwahl=null;
+const zArt=z=>z.art==='pre'?'Präfix':'Suffix';
+const zBeispiel=z=>z.art==='pre'?`${z.name} Luna`:`Luna ${z.name}`;
+async function ladeZucht(){const{data}=await db.rpc('zucht_liste');if(S){S.zn=(data&&data.namen)||[];S.zpferde=(data&&data.pferde)||{}}}
+async function holen(){
+ const{art,id}=bes,{data,error}=await db.rpc('pferde_besuch',art==='gaststall'?{spieler:id}:art==='zname'?{zucht:id}:{pferd:id});
+ await ladeZucht();if(error){say(error);return}bes={art,id,liste:data}}
+async function besuch(art,id){bes={art,id,liste:[]};view=art;look=null;sel=null;stud=null;trail=[];await holen()}
+const gastKarte=(h,extra='')=>`<div class="card"><button type="button" class="pick" data-a="${h.own?'open':'gast'}" data-v="${h.id}" aria-label="${h.name} ansehen">${head(h)}</button><p class="mut">Anlage ${total(h.anlage)}</p>${h.ask?`<p style="margin:0">Zu verkaufen für ${money(h.ask)}</p>`:''}${h.deck?`<p style="margin:0">Deckhengst, Decktaxe ${money(h.deck)}</p>`:''}${extra}<div class="acts">${btn(h.own?'open':'gast',h.id,'Ansehen',0,1)}</div></div>`;
+function guestStable(){
+ const n=bes.id,l=bes.liste;
+ return `${n===S.name?btn('go','profil','← Mein Profil'):btn('player',n,`← Profil von ${n}`)}<div class="row frei" style="margin-top:12px"><h3>Stall von ${n}</h3><span class="pill">${plural(l.length,'Pferd','Pferde')}</span></div>${l.length?`<div class="grid">${l.map(h=>gastKarte(h)).join('')}</div>`:'<p class="mut">Hier steht noch kein eigenes Pferd.</p>'}`;
+}
+function guestHorse(){
+ const h=bes.liste[0];
+ if(!h)return `${btn('go','spieler','← Spielerverzeichnis')}<p>Dieses Pferd gibt es nicht mehr.</p>`;
+ const kauf=h.ask&&!h.own?`<p class="sub">Zu verkaufen</p><p style="margin:0">${money(h.ask)}</p><div class="acts">${btn('trade',`${h.id}|${h.ask}`,'Kaufen',S.taler<h.ask||full()||wartet()>0||!S.horses.length,1)}</div>${grund(why(h.ask,true))}`:'';
+ const deck=h.deck&&!h.own?`<p class="sub">Deckstation</p><p style="margin:0">Decktaxe ${money(h.deck)}</p><div class="acts">${btn('look','p:'+h.id,'Stute wählen')}</div>`:'';
+ const stamm=h.stamm&&(h.stamm.m||h.stamm.v);
+ return `${btn('stallbesuch',h.owner,`← Stall von ${h.owner}`)}<div class="horse"><div class="col left"><div class="card z"><h3>Besitzer</h3><p style="margin:0">${playerLink(h.owner)}</p>${h.own?`<div class="acts">${btn('open',h.id,'Zu deinem Pferd',0,1)}</div>`:''}${kauf}${deck}</div><div class="card zu"><h3>Abstammung</h3><p style="margin:0">Mutter: ${h.dam||'unbekannt'}<br>Vater: ${h.sire||'unbekannt'}</p>${lines(h)}${stamm?`<div class="acts">${btn('tree','g:'+h.id,'Stammbaum ansehen')}</div>`:''}</div></div>
+ <div class="col mid"><div class="card detail pic"><div class="scene">${art(h)}</div><div class="info">${facts(h)}</div></div><div class="card g">${genes(h)}</div></div>
+ <div class="col right"><div class="card t"><h3>Können</h3>${skills(h)}${h.dam?`<p class="sub">Wesen: ${nature(h)}</p>${abcBars(h)}`:''}</div><div class="card u"><h3>Turniere</h3><p style="margin:0">${plural(h.starts,'Start','Starts')}, ${plural(h.wins,'Sieg','Siege')}</p></div></div></div>`;
+}
+function znamePage(){
+ const z=S.zn.find(x=>x.id==bes.id),zurueck=btn('go','start','← Start');
+ if(!z)return `${zurueck}<p>Diesen Zuchtnamen gibt es nicht mehr.</p>`;
+ const l=bes.liste;
+ return `${zurueck}<div class="card" style="margin-top:12px"><h3>${z.name}</h3><p class="mut">${zArt(z)} · ${z.breed||ALLE_RASSEN} · von ${playerLink(z.owner)}</p>${z.info?`<p style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere">${esc(z.info)}</p>`:''}</div><div class="row frei" style="margin-top:16px"><h3>Pferde mit diesem ${zArt(z)}</h3><span class="pill">${plural(l.length,'Pferd','Pferde')}</span></div>${l.length?`<div class="grid">${l.map(h=>gastKarte(h,`<p class="mut" style="margin:0">Besitzer: ${h.own?'du':h.owner}</p>${z.own?`<div class="acts">${btn('zweg',h.id,`${zArt(z)} abnehmen`)}</div>`:''}`)).join('')}</div>`:'<p class="mut">Noch trägt kein Pferd diesen Namen.</p>'}`;
+}
+function zForm(z){
+ const rassen=S.breeds.filter(b=>b.aktiv).map(b=>b.name),preis=ZPREIS[z?'aendern':'neu'];
+ return `<form id="zform" class="zform" ${z?`data-id="${z.id}"`:''}>${z?'':'<label>Art<select name="zart"><option value="pre">Präfix (vor dem Namen)</option><option value="suf">Suffix (nach dem Namen)</option></select></label>'}<label>Zuchtname<input name="zname" required minlength="2" maxlength="20" autocomplete="off" value="${z?esc(z.name):''}"></label><label>Rasse<select name="zrasse"><option value="">${ALLE_RASSEN}</option>${rassen.map(r=>`<option ${z&&z.breed===r?'selected':''}>${r}</option>`).join('')}</select></label><label>Beschreibung<textarea name="zinfo" maxlength="200" rows="3">${z?esc(z.info):''}</textarea></label><div class="acts"><button class="p">${z?'Ändern':'Eröffnen'} · ${money(preis)}</button></div></form>`;
+}
+function officePage(){
+ const meine=S.zn.filter(z=>z.own),anzahl=z=>Object.values(S.zpferde).filter(v=>v===z.id).length;
+ return `${btn('go','hof','← Mein Hof')}<h3 style="margin-top:12px">Büro</h3><div class="grid two"><div class="card"><h3>Neuer Zuchtname</h3><p class="mut">Ein Präfix oder Suffix gibt es nur einmal im Spiel. Du vergibst ihn an Fohlen, die auf deinem Hof geboren sind.</p>${zForm()}</div><div class="card"><h3>Deine Zuchtnamen</h3>${meine.map(z=>`<div class="zzeile"><strong>${z.name}</strong><span class="mut">${zArt(z)} · ${z.breed||ALLE_RASSEN} · ${plural(anzahl(z),'Pferd','Pferde')} · Beispiel: ${zBeispiel(z)}</span>${z.info?`<span>${esc(z.info)}</span>`:''}<div class="acts">${btn('zname',z.id,'Pferde ansehen')}${btn('zedit',z.id,'Bearbeiten')}</div></div>`).join('')||'<p class="mut">Du hast noch keinen Zuchtnamen.</p>'}</div></div><div class="card" style="margin-top:12px"><h3>Mitarbeiter</h3><p class="mut">Kommt bald.</p></div>`;
+}
+// Auf der Seite eines eigenen Pferdes: Zuchtnamen ansehen, abnehmen oder an ein Fohlen vergeben.
+function zuchtKarte(h){
+ if(h.beteiligung)return '';
+ const z=zuchtVon(h),kopf='<div class="card n"><h3>Zuchtname</h3>';
+ if(z)return `${kopf}<p style="margin:0"><button type="button" class="link" data-a="zname" data-v="${z.id}">${z.name}</button> <span class="mut">· ${zArt(z)} von ${z.own?'dir':z.owner}</span></p>${z.own?`<div class="acts">${btn('zweg',h.id,'Abnehmen')}</div>`:''}</div>`;
+ if(!isFoal(h)||h.zuechter!==user.id)return '';
+ const passend=S.zn.filter(z=>z.own&&(!z.breed||z.breed===h.breed&&!h.mix));
+ return `${kopf}${passend.length?`<div class="bform"><label>Präfix oder Suffix<select id="zwahl">${passend.map(z=>`<option value="${z.id}">${zBeispiel(z).replace('Luna',h.name)}</option>`).join('')}</select></label></div><div class="acts">${btn('zvergeben',h.id,'Vergeben',0,1)}</div><span class="mut">Nur im ersten Lebensjahr.</span>`:`<p class="mut">Du hast keinen Zuchtnamen, der zu diesem Fohlen passt.</p><div class="acts">${btn('buero','','Zum Büro')}</div>`}</div>`;
 }
 // Ausrüstung: ab 3 Jahren nötig. Western-Turniere brauchen Western, alle anderen Englisch.
 const STYLE={en:'Englisch',we:'Western'},SLOTS=['sattel','pad','trense'],isGear=i=>/^(en|we)_/.test(i.id);
@@ -436,7 +487,7 @@ const kinNote=(a,b)=>a&&b&&kin(a,b).length?' <span class="err">· Inzucht</span>
 const sireObj=v=>{const[art,id]=v.split(':');return art==='own'?horse(id):art==='player'?S.deck.find(x=>x.id==id):S.studs.find(x=>x.id==id)};
 const lines=x=>{const t=x.stamm||{};return t.hl||t.sl?`<p class="linien">${t.hl?`Hengstlinie: <strong>${t.hl}</strong><br>`:''}${t.sl?`Stutenlinie: <strong>${t.sl}</strong>`:''}</p>`:''};
 function tree(id){
- const h=String(id).startsWith('p:')?S.deck.find(x=>'p:'+x.id===id):horse(id),t=h.stamm||{m:h.dam&&{n:h.dam},v:h.sire&&{n:h.sire}};
+ const h=String(id).startsWith('p:')?S.deck.find(x=>'p:'+x.id===id):String(id).startsWith('g:')?bes.liste.find(x=>'g:'+x.id===id):horse(id),t=h.stamm||{m:h.dam&&{n:h.dam},v:h.sire&&{n:h.sire}};
  const next=l=>l.flatMap(n=>[n&&n.m,n&&n.v]),eltern=[t.m,t.v],gross=next(eltern),ur=next(gross),seen={};
  [...eltern,...gross,...ur].forEach(n=>{if(n&&n.k)seen[n.k]=(seen[n.k]||0)+1});
  const node=(n,i,pic)=>{
@@ -506,7 +557,7 @@ function shows(h){
  return `${preg?`<p class="mut">Trächtig. Ab dem ${dayDate(preg.due_day)} kann ${h.name} wieder starten.</p>`:away(h)?waits(h):done?'<p class="mut">Heute schon gestartet.</p>':form()}${past.length?`<p class="sub">Letzte Ergebnisse</p>${past.map(resultRow).join('')}`:''}`;
 }
 const horseCard=(h,note,b,pick)=>`<div class="card">${pick?`<button type="button" class="pick" data-a="${h.own?'open':'look'}" data-v="${h.id}" aria-label="${h.name} ansehen">${head(h)}</button>`:head(h)}<div style="margin-top:12px">${skills(h)}</div><p class="mut">Anlage ${total(h.anlage)}${note}</p><div class="acts">${b}</div></div>`;
-const noBox=()=>!S.boxes?'<p class="mut">Du brauchst zuerst eine Box in deinem Stall.</p>':full()?'<p class="mut">Alle Boxen sind belegt oder reserviert. Baue im Stall eine neue.</p>':'';
+const noBox=()=>!S.boxes||full()?`<div class="warn" role="alert"><div><strong>${S.boxes?'Keine Box frei':'Noch keine Box'}</strong><span>${S.boxes?'Alle Boxen sind belegt oder reserviert. Baue im Stall eine neue.':'Du brauchst zuerst eine Box in deinem Stall.'}</span></div>${btn('go','stall','Zum Stall',0,1)}</div>`:'';
 const gearShop=()=>`<div class="ware">${Object.keys(STYLE).flatMap(k=>SLOTS.map(x=>S.items.find(i=>i.id===k+'_'+x))).filter(Boolean).map(i=>`<div class="card">${icon(i.id,'big')}<h3>${i.name}</h3><p class="mut">Im Lager: ${S.inv[i.id]||0}</p><div class="acts">${btn('item',`|${i.id}:1`,`Kaufen · ${money(i.price)}`,S.taler<i.price)}</div></div>`).join('')}</div>`;
 const KURZ={kraftfutter:'+20 Energie',huftinktur:'Gegen Strahlfäule',pilzsalbe:'Gegen Hautpilz',einstreu:'Zum Ausmisten'};
 const FUTTER=['heu','apfel','kraftfutter'];
@@ -518,6 +569,8 @@ const npcShop=()=>`<section class="herd" id="shop-gear"><h3>Ausrüstung</h3>${ge
 // Der Pferdemarkt vereint die Angebote der Spieler und die täglichen Pferde des Spiels.
 const SELLERS=['Frau Berger','Jonas Wagner','Familie Hofmann','Frau Yilmaz','Familie Becker','Frau Nowak','Hof Lindental','Ben Schulte','Herr Schubert','Familie Krüger','Frau Aydin','Herr Neumann','Frau Sommer','Paul Richter','Familie Petrovic','Frau Lindner','Herr Baumann','Mia Scholz','Familie Winkler','Frau Haas','Gestüt Eichenhof','Reiterhof Sonnenfeld','Lea Brandt','Herr Kaya'];
 const seller=d=>SELLERS[(d.day*5+d.id*3)%SELLERS.length]+' (System)';
+// Jeder Hengst vom Spiel hat einen festen Züchter.
+const studOwner=s=>SELLERS[(s.id*7+3)%SELLERS.length]+' (System)';
 const forSale=()=>S.dealer.filter(h=>!S.horses.some(x=>x.offer===`${h.day}:${h.id}`));
 const buyBtn=h=>btn('buy',`|${h.day}:${h.id}`,'Kaufen · '+money(h.price),S.taler<h.price||!S.horses.length||full(),1);
 const tradeBtn=h=>h.own?btn('withdraw',h.id+'|','Angebot zurückziehen'):btn('trade',`${h.id}|${h.ask}`,'Kaufen · '+money(h.ask),S.taler<h.ask||!S.horses.length||full()||wartet()>0,1);
@@ -546,7 +599,7 @@ const herz=k=>{const an=istFav(k);return `<button type="button" class="herz" dat
 const nichts='<p class="mut mitte">Kein Pferd passt zu deinem Filter.</p>';
 function offerRow(h,a,v,who,act,label='Verkäufer',info=about(h)){
  const open=(c,x)=>`<button type="button" class="${c}" data-a="${a}" data-v="${v}" aria-label="${h.name} ansehen">${x}</button>`;
- return `<div class="card offer">${open('pick',art(h))}${open('what',`<span class="row" style="justify-content:flex-start;flex-wrap:nowrap">${sexIcon(h.sex)}<strong>${h.name}</strong></span><span class="mut">${info}</span><span>Anlage ${total(h.anlage)}</span><span class="mut">Geeignet für ${ranked(h.anlage).slice(0,3).map(d=>d.name).join(', ')}</span>`)}<div class="who"><span class="mut">${label}</span><span>${who}</span>${act}</div></div>`;
+ return `<div class="card offer">${open('pick',art(h))}${open('what',`<span class="row" style="justify-content:flex-start;flex-wrap:nowrap">${sexIcon(h.sex)}<strong>${zname(h)}</strong></span><span class="mut">${info}</span><span>Anlage ${total(h.anlage)}</span><span class="mut">Geeignet für ${ranked(h.anlage).slice(0,3).map(d=>d.name).join(', ')}</span>`)}<div class="who"><span class="mut">${label}</span><span>${who}</span>${act}</div></div>`;
 }
 function horseMarket(){
  const alle=[...S.market.map(h=>({h,preis:h.ask,key:'m:'+h.id,zeile:()=>offerRow(h,h.own?'open':'look',h.id,h.own?'du':h.seller,tradeBtn(h)+(h.own?'':grund(why(h.ask,true))+herz('m:'+h.id)))})),...forSale().map(h=>{const k=`d:${h.day}:${h.id}`;return {h,preis:h.price,key:k,zeile:()=>offerRow(h,'look',k,seller(h),buyBtn(h)+grund(why(h.price))+herz(k))}})];
@@ -555,8 +608,8 @@ function horseMarket(){
 }
 function deckPage(){
  const spieler=S.deck.map(x=>({h:x,preis:x.fee,key:'p:'+x.id,zeile:()=>offerRow(x,x.own?'open':'look',x.own?x.id:'p:'+x.id,x.own?'du':x.owner,`<span>Decktaxe ${money(x.fee)}</span>${x.own?btn('deck',x.id+'|','Zurückziehen'):btn('look','p:'+x.id,'Stute wählen',0,1)+herz('p:'+x.id)}`,'Besitzer')}));
- const hof=[...S.studs].sort((a,b)=>a.fee-b.fee||a.id-b.id).map(x=>({h:studView(x),preis:x.fee,key:'s:'+x.id,zeile:()=>offerRow(studView(x),'stud',x.id,'Gestüt',`<span>Decktaxe ${money(x.fee)}</span>${btn('stud',x.id,'Stute wählen',0,1)}${herz('s:'+x.id)}`,'Besitzer',`${x.breed} · ${coatName(x)} · ${x.height_cm} cm`)}));
- listeHtml=()=>{const a=gefiltert(spieler),b=gefiltert(hof);return (a.length?`<section class="herd"><h3>Von Spielern</h3><div class="offers">${a.map(x=>x.zeile()).join('')}</div></section>`:'')+(b.length?`<section class="herd" id="gestuet"><h3>Gestüt</h3><div class="offers">${b.map(x=>x.zeile()).join('')}</div></section>`:'')||nichts};
+ const hof=[...S.studs].sort((a,b)=>a.fee-b.fee||a.id-b.id).map(x=>({h:studView(x),preis:x.fee,key:'s:'+x.id,zeile:()=>offerRow(studView(x),'stud',x.id,studOwner(x),`<span>Decktaxe ${money(x.fee)}</span>${btn('stud',x.id,'Stute wählen',0,1)}${herz('s:'+x.id)}`,'Besitzer',`${x.breed} · ${coatName(x)} · ${x.height_cm} cm`)}));
+ listeHtml=()=>{const a=gefiltert(spieler),b=gefiltert(hof);return (a.length?`<section class="herd"><h3>Von Spielern</h3><div class="offers">${a.map(x=>x.zeile()).join('')}</div></section>`:'')+(b.length?`<section class="herd" id="gestuet"><h3>Züchter (System)</h3><div class="offers">${b.map(x=>x.zeile()).join('')}</div></section>`:'')||nichts};
  return `${filterLeiste([...spieler,...hof].map(x=>x.h.breed))}<div id="liste" class="deckliste">${listeHtml()}</div>`;
 }
 const SHOP={markt:['Markt',npcShop],pferde:['Pferdemarkt',horseMarket],deck:['Deckstation',deckPage]};
@@ -860,7 +913,7 @@ const stats=(u,line)=>line('Spieltage',u.days)+line('Pferde',Number(u.horses))+l
 function playerPage(u){
  const n=u.username,f=friend(n),line=(a,b)=>`<div class="row"><span>${a}</span><strong>${b}</strong></div>`;
  if(!lieb[n])ladeLieb(n);if(!bnr[n])ladeBanner(n);
- return `${btn('go','spieler','← Spielerverzeichnis')}${banner(n,bildVon(n),bannerBild(bnr[n]))}<div class="card statistik">${line('Angemeldet seit',date(u.joined))}${line('Zuletzt online',u.online?'gerade online':u.last_seen?stamp(u.last_seen):'unbekannt')}${stats(u,line)}${lieblingKarten(lieb[n])}</div><div class="acts">${btn('talk',n,'Nachricht schreiben',0,1)}${f==='freund'?btn('unfriend',n,'Freundschaft beenden'):f==='gesendet'?btn('unfriend',n,'Anfrage zurückziehen'):f==='anfrage'?btn('befriend',n,'Anfrage annehmen')+btn('unfriend',n,'Ablehnen'):btn('befriend',n,'Freundschaftsanfrage senden')}</div>`;
+ return `${btn('go','spieler','← Spielerverzeichnis')}${banner(n,bildVon(n),bannerBild(bnr[n]))}<div class="card statistik">${line('Angemeldet seit',date(u.joined))}${line('Zuletzt online',u.online?'gerade online':u.last_seen?stamp(u.last_seen):'unbekannt')}${stats(u,line)}${lieblingKarten(lieb[n])}</div><div class="acts">${btn('stallbesuch',n,'Stall besuchen',0,1)}${btn('talk',n,'Nachricht schreiben',0,1)}${f==='freund'?btn('unfriend',n,'Freundschaft beenden'):f==='gesendet'?btn('unfriend',n,'Anfrage zurückziehen'):f==='anfrage'?btn('befriend',n,'Anfrage annehmen')+btn('unfriend',n,'Ablehnen'):btn('befriend',n,'Freundschaftsanfrage senden')}</div>`;
 }
 const unread=()=>S.mail.messages.filter(m=>m.unread).length+S.mail.friends.filter(f=>f.state==='anfrage').length;
 const GAME='Neues vom Hof';
@@ -941,7 +994,7 @@ const bannerBild=b=>!b?'':bildOk(b.frei)?b.frei:STDBANNER[b.std]?STDBANNER[b.std
 const bnr={};
 async function holeBanner(n){const x=await db.rpc('banner_info',{name:n});if(!x.error)bnr[n]=x.data||{}}
 function ladeBanner(n){bnr[n]={};holeBanner(n).then(()=>{if(S&&!busy&&(player===n||view==='profil'&&n===S.name))render()})}
-const lieblingKarten=l=>l.length?`<p class="sub">Lieblingspferde</p><div class="lieblinge">${l.map(h=>`<div>${art(h)}<strong>${esc(h.name)}</strong><span class="mut">${h.breed} · ${coatName(h)}</span></div>`).join('')}</div>`:'';
+const lieblingKarten=l=>l.length?`<p class="sub">Lieblingspferde</p><div class="lieblinge">${l.map(h=>`<div><button type="button" class="pick" data-a="gast" data-v="${h.id}" aria-label="${esc(h.name)} besuchen">${art(h)}<strong>${zname(h)}</strong><br><span class="mut">${h.breed} · ${coatName(h)}</span></button></div>`).join('')}</div>`:'';
 const meineLieblinge=()=>(S.info.lieblinge||[]).map(id=>S.horses.find(h=>h.id===id&&!h.beteiligung)).filter(Boolean);
 const lieb={};
 function ladeLieb(n){lieb[n]=[];db.rpc('profil_pferde',{name:n}).then(x=>{if(!x.error&&x.data&&x.data.length){lieb[n]=x.data;if(S&&player===n&&!busy)render()}})}
@@ -955,7 +1008,7 @@ function profile(){const n=S.name,meins=(S.bilder||{}).meins||{},fav=meineLiebli
 <h3>Profilrahmen</h3><div class="rahmenwahl">${[['',['Ohne']],...Object.entries(RAHMEN)].map(([k,v])=>`<button type="button" data-a="rahmen" data-v="${k}" aria-pressed="${k===(rahmenVon(n)||'')}" title="${v[0]}" aria-label="Profilrahmen ${v[0]}"><span class="mini"><span class="rahmen">${avatar(n,bildVon(n),'big')}${zier(k)}</span></span><span>${v[0]}</span></button>`).join('')}</div>${bezahlWahl(n)}
 <h3>Banner</h3><div class="bannerwahl">${Object.entries(STDBANNER).map(([k,v])=>`<button type="button" data-a="stdbanner" data-v="${k}" aria-pressed="${k===b.std&&!b.wartet}" title="${v[0]}" aria-label="Banner ${v[0]}"><img src="${v[1]}" alt=""><span>${v[0]}</span></button>`).join('')}</div>${bildOk(b.wartet)?`<img class="bannervor" src="${b.wartet}" alt="">`:''}${stand(b,'das Banner')}<div class="acts mitte"><label class="knopf">Eigenes Banner hochladen<input type="file" id="bannerwahl" accept="image/*" hidden></label>${b.frei||b.std||b.wartet?btn('bannerweg','','Banner entfernen'):''}</div><p class="mut mitte">Optimale Größe: 1200 × 300 Pixel. Eigene Bilder sehen andere erst nach der Freigabe durch einen Admin.</p>
 <h3>Lieblingspferde <span class="mut">${fav.length} von 4</span></h3>${eigene.length?`<div class="liebwahl">${eigene.map(h=>{const an=fav.includes(h);return `<button type="button" data-a="liebling" data-v="${h.id}|${an?'':1}" aria-pressed="${an}" ${!an&&fav.length>=4?'disabled title="Höchstens 4"':''}>${an?'★':'☆'} ${esc(h.name)}</button>`}).join('')}</div>`:'<p class="mut">Du hast noch kein eigenes Pferd.</p>'}</div>`;
- return `${banner(n,bildVon(n),bannerBild(b),knopf)}${bearbeiten}<div class="card statistik">${line('Angemeldet seit',date(S.joined))}${line('Zuletzt online','gerade online')}${stats(users.find(u=>u.username===n),line)}${lieblingKarten(fav)}</div>`}
+ return `${banner(n,bildVon(n),bannerBild(b),knopf)}${bearbeiten}<div class="card statistik">${line('Angemeldet seit',date(S.joined))}${line('Zuletzt online','gerade online')}${stats(users.find(u=>u.username===n),line)}${lieblingKarten(fav)}</div><div class="acts">${btn('stallbesuch',n,'Stall besuchen',0,1)}</div>`}
 // Bildausschnitt wählen: ziehen verschiebt, der Regler vergrößert. Gespeichert wird ein neues JPEG ohne Zusatzdaten.
 const MASS={bild:{w:256,h:256,max:150000,rpc:'bild_hochladen',titel:'Profilbild zuschneiden'},banner:{w:1200,h:300,max:400000,rpc:'banner_hochladen',titel:'Banner zuschneiden'}};
 let schnitt=null;
@@ -1003,7 +1056,7 @@ function farm(){
  const hinweis=k=>k!=='stall'?'':Object.keys(TERMINE).filter(t=>S.horses.some(h=>faellig(h,t))).map(t=>`<em class="noetig">! ${TERMINE[t].name} nötig</em>`).join('');
  const titel=([k,name,stand])=>`<button type="button" class="titel" ${ziel(k)}><b>${name}</b><span>${stand}</span>${hinweis(k)}</button>`;
  const bauen=([, , , ,b])=>b?`${btn(b[0],b[1],`${b[2]} · ${money(b[3])}`,S.taler<b[3])}${S.taler<b[3]?'<span class="mut grund">Nicht genug Taler</span>':''}`:'';
- const personal=`<div class="schild personal"><button type="button" class="titel" data-a="hofpersonal" data-v=""><b>Mitarbeiter</b><span>bald</span></button></div>`;
+ const personal=`<div class="schild personal"><button type="button" class="titel" data-a="buero" data-v=""><b>Büro</b><span>Zuchtnamen, Mitarbeiter</span></button></div>`;
  return `<div class="hofgross">${personal}<svg viewBox="0 0 1344 756">${bild}${orte.map(haus).join('')}</svg>${orte.map(o=>`<div class="schild" style="left:${o[6][0]/13.44}%;top:min(${o[6][1]/7.56}%,calc(100% - 50px))">${titel(o)}${bauen(o)}</div>`).join('')}</div>
  <div class="hofklein">${personal}${orte.map(o=>`<div class="card"><svg viewBox="${o[5]}" preserveAspectRatio="xMidYMid slice">${bild}${haus(o)}</svg><div class="schild">${titel(o)}${bauen(o)}</div></div>`).join('')}</div>`;
 }
@@ -1016,10 +1069,10 @@ function hofPasst(){const g=q('.hofgross');if(!g||!g.offsetParent)return;
 addEventListener('resize',hofPasst);
 function home(){const tile=(v,t,d,a='go')=>`<div class="card tile k-${v.split(':')[0]}"><div class="kopf">${ico(v.split(':')[0])}<h3>${t}</h3></div><p class="mut">${d}</p>${btn(a,v,'Öffnen')}</div>`;return `<div class="grid">${tile('hof','Dein Hof','Versorge deine Pferde und starte bei Turnieren.')}${tile('markt:pferde','Pferdemarkt','Finde ein neues Pferd.','nav')}${tile('spieler','Spielerverzeichnis','Triff andere Spieler.')}${tile('bibliothek','Bibliothek','Lies alles über das Spiel nach.')}</div><div class="grid heute">${todos()}${news()}</div>${laufend()}`}
 // Ein Satz unter jeder Überschrift der Bibliothek.
-const LIBKURZ={"Tage und Zeit":"Wie schnell dein Jahr vergeht und was um Mitternacht passiert.","Aufgaben und Erfolge":"Deine ersten 7 Tage, tägliche Aufgaben und ihre Belohnungen.","Memory-Event":"Karten aufdecken, Energie sparen und Preise gewinnen.","Benachrichtigungen":"So meldet sich das Spiel, wenn etwas fertig ist.","Felder":"Heu und Äpfel selbst anbauen.","Taler verdienen und ausgeben":"Woher dein Geld kommt und wofür du es brauchst.","Pflege und Wohlbefinden":"Hunger, Fell, Box und Laune im Blick behalten.","Reitbeteiligung":"Ein fremdes Pferd versorgen und dafür Lohn bekommen.","Futter":"Was deine Pferde fressen und was Vorräte kosten.","Ausrüstung":"Sattel, Schabracke und Trense für Training und Turnier.","Hufschmied, Tierarzt und Einstreu":"Die laufenden Kosten deiner eigenen Pferde.","Krankheiten und Verletzungen":"Was krank macht und wie du behandelst.","Basiswerte und Training":"Anlage, Können und wie ein Pferd besser wird.","Rassen":"Stärken und Schwächen der Pferderassen.","Turniere":"Disziplinen, Klassen und Preisgeld.","Beritt":"Pferde trainieren lassen oder selbst Bereiter werden.","Pferde kaufen und verkaufen":"Pferdemarkt, Händler und eigene Angebote.","Boxen":"Platz für jedes Pferd in deinem Stall.","Stammbaum, Linien und Inzucht":"Vorfahren ansehen und zu enge Verwandte erkennen.","Deckstation":"Hengste finden oder den eigenen anbieten.","Zucht":"Wann Stute und Hengst ein Fohlen bekommen können.","Vom Fohlen zum Reitpferd":"Was dein Nachwuchs in welchem Alter darf.","Fohlen-ABC und Wesen":"Übungen, die ein Leben lang helfen.","Genetik, Hochzucht und Fellfarben":"Wie Werte und Farben vererbt werden.","Postfach und Freunde":"Schreiben, Freunde finden und dein Profil gestalten.","Kopfzeile und Meldungen":"Wetter, Menü und Startseite kurz erklärt.","Nachrichten melden":"Was tun, wenn eine Nachricht nicht in Ordnung ist.","Rangliste":"Wofür es Plätze gibt.","Namen und Notizen":"Pferde benennen, Notizen machen und durch den Stall blättern."};
+const LIBKURZ={"Zuchtnamen und Büro":"Eigene Präfixe und Suffixe für deine Fohlen und Ställe besuchen.","Tage und Zeit":"Wie schnell dein Jahr vergeht und was um Mitternacht passiert.","Aufgaben und Erfolge":"Deine ersten 7 Tage, tägliche Aufgaben und ihre Belohnungen.","Memory-Event":"Karten aufdecken, Energie sparen und Preise gewinnen.","Benachrichtigungen":"So meldet sich das Spiel, wenn etwas fertig ist.","Felder":"Heu und Äpfel selbst anbauen.","Taler verdienen und ausgeben":"Woher dein Geld kommt und wofür du es brauchst.","Pflege und Wohlbefinden":"Hunger, Fell, Box und Laune im Blick behalten.","Reitbeteiligung":"Ein fremdes Pferd versorgen und dafür Lohn bekommen.","Futter":"Was deine Pferde fressen und was Vorräte kosten.","Ausrüstung":"Sattel, Schabracke und Trense für Training und Turnier.","Hufschmied, Tierarzt und Einstreu":"Die laufenden Kosten deiner eigenen Pferde.","Krankheiten und Verletzungen":"Was krank macht und wie du behandelst.","Basiswerte und Training":"Anlage, Können und wie ein Pferd besser wird.","Rassen":"Stärken und Schwächen der Pferderassen.","Turniere":"Disziplinen, Klassen und Preisgeld.","Beritt":"Pferde trainieren lassen oder selbst Bereiter werden.","Pferde kaufen und verkaufen":"Pferdemarkt, Händler und eigene Angebote.","Boxen":"Platz für jedes Pferd in deinem Stall.","Stammbaum, Linien und Inzucht":"Vorfahren ansehen und zu enge Verwandte erkennen.","Deckstation":"Hengste finden oder den eigenen anbieten.","Zucht":"Wann Stute und Hengst ein Fohlen bekommen können.","Vom Fohlen zum Reitpferd":"Was dein Nachwuchs in welchem Alter darf.","Fohlen-ABC und Wesen":"Übungen, die ein Leben lang helfen.","Genetik, Hochzucht und Fellfarben":"Wie Werte und Farben vererbt werden.","Postfach und Freunde":"Schreiben, Freunde finden und dein Profil gestalten.","Kopfzeile und Meldungen":"Wetter, Menü und Startseite kurz erklärt.","Nachrichten melden":"Was tun, wenn eine Nachricht nicht in Ordnung ist.","Rangliste":"Wofür es Plätze gibt.","Namen und Notizen":"Pferde benennen, Notizen machen und durch den Stall blättern."};
 const LIB={start:['Grundlagen',['Tage und Zeit','Taler verdienen und ausgeben','Aufgaben und Erfolge','Memory-Event','Benachrichtigungen','Kopfzeile und Meldungen']],
  pferde:['Pferde',['Pflege und Wohlbefinden','Reitbeteiligung','Futter','Ausrüstung','Hufschmied, Tierarzt und Einstreu','Krankheiten und Verletzungen','Basiswerte und Training','Rassen','Boxen','Felder','Namen und Notizen']],
- zucht:['Zucht',['Zucht','Stammbaum, Linien und Inzucht','Deckstation','Vom Fohlen zum Reitpferd','Fohlen-ABC und Wesen','Genetik, Hochzucht und Fellfarben']],
+ zucht:['Zucht',['Zucht','Stammbaum, Linien und Inzucht','Deckstation','Zuchtnamen und Büro','Vom Fohlen zum Reitpferd','Fohlen-ABC und Wesen','Genetik, Hochzucht und Fellfarben']],
  turniere:['Turniere und Handel',['Turniere','Beritt','Pferde kaufen und verkaufen']],
  soziales:['Soziales',['Postfach und Freunde','Nachrichten melden','Rangliste']]};
 function library(){
@@ -1045,7 +1098,8 @@ function library(){
  ['Pferde kaufen und verkaufen',`${list(['<b>Pferdemarkt:</b> Unter Markt findest du alle Angebote in einer Liste, von Spielern und vom Spiel (mit „System“ gekennzeichnet). Ein Klick auf ein Pferd zeigt alles über es. Oben kannst du nach Rasse, Farbe, Scheckung, Schimmel und Preis filtern und nach Preis oder Anlage sortieren, genauso in der Deckstation. Mit dem Herz merkst du dir ein Angebot als Favorit. Ist „Kaufen“ grau, steht der Grund darunter. Ein Pferd, das beim Verkäufer gerade trainiert, bei einem Turnier oder einem Job ist, kannst du erst danach kaufen.','<b>Pferde vom Spiel:</b> Jeden Spieltag, also um 0 Uhr deutscher Zeit, stehen sechs neue Pferde bereit. Ihre Anlage ist immer der Startwert der Rasse, sie unterscheiden sich in Alter und Ausbildung.','<b>An den Händler verkaufen:</b> Das geht auf der Seite des Pferdes. Er zahlt 40 Prozent vom Wert. Der Wert steigt mit jedem trainierten Punkt um 6 und mit jedem Punkt Anlage über 300 um 10. Ab 12 Jahren sinkt er.','<b>An Spieler verkaufen:</b> Du bestimmst den Preis, höchstens das Dreifache vom Wert. Das Angebot stellst du auf der Seite des Pferdes ein. Neue Spieler können von anderen Spielern ab ihrem vierten Tag kaufen.'])}<p>Dein letztes Pferd, trächtige Stuten und Stuten mit Fohlen bei Fuß sind unverkäuflich.</p>`],
  ['Boxen',`<p>Jedes Pferd braucht eine Box. Dein Stall steht von Anfang an, hat aber noch keine. Er fasst bis zu 10. Die erste kostet ${money(900)}, die zweite ${money(1800)}, jede weitere ${money(900)} mehr. Für jedes Fohlen ist eine Box reserviert, schon während die Stute trächtig ist. Mit 6 Monaten zieht es von der Mutter dorthin um. Ist keine Box frei oder reserviert, kannst du weder ein Pferd kaufen noch decken.</p>`],
  ['Stammbaum, Linien und Inzucht',`<p>„Stammbaum ansehen“ auf der Pferdeseite zeigt Eltern, Großeltern und Urgroßeltern. Die Vorfahren bleiben erhalten, auch wenn sie verkauft wurden oder gestorben sind. Ein Klick auf einen Namen öffnet das Pferd, wenn es noch dir gehört oder ein Deckhengst ist.</p>${list(['<b>Hengstlinie:</b> der älteste bekannte Hengst über Vater, Vatersvater und so weiter.','<b>Stutenlinie:</b> die älteste bekannte Stute über Mutter, Muttersmutter und so weiter.','<b>Inzucht:</b> Steht ein Vorfahr bei Stute und Hengst im Stammbaum, warnt dich das Spiel vor dem Decken. Decken kannst du trotzdem.'])}`],
- ['Deckstation',`<p>Unter Markt steht die Deckstation. Dort findest du die Hengste vom Gestüt und die erwachsenen Hengste, die Spieler gegen eine Decktaxe anbieten. Deinen Hengst bietest du auf seiner Seite unter Zucht an. Die Decktaxe liegt höchstens beim Wert des Pferdes und geht an dich, sobald jemand eine Stute decken lässt. Verkaufst du den Hengst, endet das Angebot.</p><p>Hengste anderer Spieler kannst du wie den Spielermarkt ab dem vierten Tag deines Kontos nutzen.</p>`],
+ ['Deckstation',`<p>Unter Markt steht die Deckstation. Dort findest du die Hengste der Züchter vom Spiel (mit dem Zusatz „System“, alle mit 300 Punkten Anlage) und die erwachsenen Hengste, die Spieler gegen eine Decktaxe anbieten. Deinen Hengst bietest du auf seiner Seite unter Zucht an. Die Decktaxe liegt höchstens beim Wert des Pferdes und geht an dich, sobald jemand eine Stute decken lässt. Verkaufst du den Hengst, endet das Angebot.</p><p>Hengste anderer Spieler kannst du wie den Spielermarkt ab dem vierten Tag deines Kontos nutzen.</p>`],
+ ['Zuchtnamen und Büro',`<p>Auf Mein Hof öffnest du das <b>Büro</b>. Dort eröffnest du für ${money(ZPREIS.neu)} ein Präfix (vor dem Namen) oder ein Suffix (nach dem Namen), legst Rasse und Beschreibung fest und änderst beides für ${money(ZPREIS.aendern)}.</p>${list(['Jeden Zuchtnamen gibt es nur einmal im Spiel.','Du vergibst ihn auf der Seite eines Fohlens, das auf deinem Hof geboren ist, im ersten Lebensjahr. Die Rasse muss passen; „Alle Rassen, Mixe“ passt immer.','Gekaufte Pferde, Reit- und Pflegebeteiligungen bekommen keinen.','Der Zuchtname bleibt beim Verkaufen und Umbenennen. Abnehmen kann ihn nur, wem er gehört.','Ein Klick auf den Zuchtnamen im Pferdenamen zeigt alle Pferde, die ihn tragen.'])}<p>Im Profil eines Spielers führt <b>Stall besuchen</b> zu allen Pferden dieses Spielers.</p>`],
  ['Zucht',`<p>Stuten und Hengste können ab 3 Jahren in die Zucht, Stuten bis 25 Jahre. Wähle auf der Seite der Stute einen eigenen Hengst oder einen Deckhengst. Umgekehrt kannst du auf der Seite eines Hengstes eine eigene Stute wählen. Eigene Hengste decken kostenlos, Deckhengste gegen Taxe.</p><p>Die Stute ist ein Jahr trächtig, das sind 4 Tage. In dieser Zeit kann sie trainieren, aber an keinem Turnier teilnehmen. Solange sie ein Fohlen bei Fuß hat, wird sie nicht wieder gedeckt. Zum Decken brauchst du eine freie Box für das Fohlen.</p><p>Eltern und Stammbaum stehen auf der Pferdeseite unter Zucht. Ein Klick auf einen Namen öffnet die Seite des Pferdes. Bei gekauften Pferden sind die Eltern unbekannt.</p>`],
  ['Vom Fohlen zum Reitpferd',`${list(['<b>Bis 6 Monate</b> steht das Fohlen bei der Mutter. Danach zieht es in seine reservierte Box.','<b>Bis 1 Jahr</b> lernt es das Fohlen-ABC.','<b>Ab 2 Jahren</b> trainiert es seine Basiswerte.','<b>Ab 3 Jahren</b> ist es erwachsen und darf auf Turniere und in die Zucht.','<b>Mit 28 bis 32 Jahren</b> stirbt ein Pferd an Altersschwäche.'])}`],
  ['Fohlen-ABC und Wesen',`<p>Eine Übung kostet 20 Energie und dauert 5 Minuten. Danach gibt es eine Stufe, höchstens 5 je Übung. Der Erfolg bleibt ein Leben lang:</p>${list(['<b>Führen</b> macht lernwillig: Training kostet je Stufe 1 Energie weniger.','<b>Hufe geben</b> macht geduldig: Ein Apfel hebt die Laune je Stufe um 1 Punkt mehr.','<b>Gelassenheit</b> macht nervenstark: Eine schlechte Tagesform im Turnier kostet je Stufe 1 Punkt weniger.','<b>Verladen</b> macht reisefreudig: Turniere kosten je Stufe 2 Energie weniger.'])}<p>Ab Stufe 3 prägt eine Übung das Wesen des Pferdes.</p>`],
@@ -1058,7 +1112,7 @@ function library(){
  const tab=LIB[libTab];
  return `<div class="lib"><div class="toc">${Object.entries(LIB).map(([k,[t]])=>`<button type="button" data-a="lib" data-v="${k}" aria-current="${k===libTab}">${t}</button>`).join('')}</div><div><h2>${tab[0]}</h2>${tab[1].map(n=>T.find(x=>x[0]===n)).map(([t,x])=>`<details class="card"><summary>${t}<span class="kurz">${LIBKURZ[t]||''}</span></summary>${x}</details>`).join('')}</div></div>`;
 }
-const VIEWS={hof:['Mein Hof',farm],stall:['Stall',stall],aufgaben:['Aufgaben',tasks],markt:['Markt',shop],jobs:['Jobs',jobs],spieler:['Spielerverzeichnis',community],rang:['Rangliste',ranking],kasse:['Kassenbuch',ledger],bibliothek:['Bibliothek',library],admin:['Admin',adminPage]};
+const VIEWS={buero:['Büro',officePage],gaststall:['Stall besuchen',guestStable],gast:['Besuch',guestHorse],zname:['Zuchtname',znamePage],hof:['Mein Hof',farm],stall:['Stall',stall],aufgaben:['Aufgaben',tasks],markt:['Markt',shop],jobs:['Jobs',jobs],spieler:['Spielerverzeichnis',community],rang:['Rangliste',ranking],kasse:['Kassenbuch',ledger],bibliothek:['Bibliothek',library],admin:['Admin',adminPage]};
 const SYM={bewoelkt:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',regen:'<path d="M7 15h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 6.5 4.3 4.3 0 0 0 7 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',sturm:'<path d="M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 5.500 4.300 4.300 0 0 0 7 14z"/><path d="M13 13l-3 5h4l-3 5"/>',schnee:'<path d="M12 2v20M3.500 7l17 10M3.500 17l17-10M9 3.500l3 2 3-2M9 20.500l3-2 3 2"/>',nebel:'<path d="M4 8h13M7 12h13M3 16h12M9 20h11"/>',zahnrad:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.8"/>',post:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',dunkel:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>',hell:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 7h4.5M12 12h9M12 17h4.5"/>',wetter:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',datum:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',uhr:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',profil:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',weiter:'<path d="M5 5l8 7-8 7zM18 5v14"/>'};
 const sym=k=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SYM[k]}</svg>`;
 // Helles oder dunkles Design, gemerkt in diesem Browser
@@ -1336,8 +1390,8 @@ let navHtml='';
 // Was beim Admin wartet: Meldungen und ungeprüfte Profilbilder.
 const offen=()=>(S.mail.reports||0)+((S.bilder||{}).offen||0);
 function menu(){
- const here=view==='inventar'||view==='felder'||view==='stall'?'hof':view;
- const html=Object.entries(VIEWS).filter(([k])=>k!=='stall'&&k!=='kasse'&&k!=='spieler'&&(k!=='admin'||S.admin)).map(([k,[t]])=>{
+ const here=view==='inventar'||view==='felder'||view==='stall'||view==='buero'?'hof':view;
+ const html=Object.entries(VIEWS).filter(([k])=>!BESUCH.includes(k)&&k!=='buero'&&k!=='stall'&&k!=='kasse'&&k!=='spieler'&&(k!=='admin'||S.admin)).map(([k,[t]])=>{
   const sub=subMenu(k),on=k===here;
   if(!sub)return `<button type="button" data-a="go" data-v="${k}" aria-current="${on}">${t}${k==='admin'&&offen()?` <span class="count" style="background:#c62828;color:#fff">${offen()}</span>`:''}</button>`;
   return `<div class="menu"><button type="button" data-menu="${k}" data-a="top" data-v="${k}"  aria-haspopup="true" aria-current="${on}">${t} ▾</button><div class="drop">${sub.map(([s,n])=>s?`<button type="button" data-a="nav" data-v="${k}:${s}" aria-current="${on&&subNow(k)===s}">${n}</button>`:`<button type="button" disabled>${n}</button>`).join('')}</div></div>`}).join('');
@@ -1349,20 +1403,21 @@ document.addEventListener('click',e=>{
  if(b){$('nav').classList.remove('shut');b.parentNode.classList.toggle('open')}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus()});
-document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.haus');if(!h||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();h.dispatchEvent(new MouseEvent('click',{bubbles:true}))});
+document.addEventListener('keydown',e=>{const h=e.target.closest&&e.target.closest('.haus,.zn');if(!h||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();h.dispatchEvent(new MouseEvent('click',{bubbles:true}))});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.target.id!=='text')return;e.preventDefault();if(!busy&&e.target.value.trim())e.target.form.requestSubmit()});
 $('nav').addEventListener('mouseleave',()=>{$('nav').classList.remove('shut');closeMenus()});
 // Wo man gerade ist, überlebt ein Neuladen. Ein neuer Tab beginnt auf der Startseite.
-const saveOrt=()=>{try{sessionStorage.setItem('ort',JSON.stringify({u:user.id,view,sel,stud,shopTab,libTab,player,talk,look}))}catch(e){}};
+const saveOrt=()=>{try{sessionStorage.setItem('ort',JSON.stringify({u:user.id,view,sel,stud,shopTab,libTab,player,talk,look,bes:bes&&{art:bes.art,id:bes.id,liste:[]}}))}catch(e){}};
 function readOrt(){
  try{const o=JSON.parse(sessionStorage.getItem('ort'));if(!o||o.u!==user.id||!(o.view in VIEWS||['start','profil','post','inventar','felder','event','einstellungen'].includes(o.view)))return;
-  ({view,sel,stud,shopTab,libTab,player,look}=o);talk='talk' in o?o.talk:undefined}catch(e){}
+  ({view,sel,stud,shopTab,libTab,player,look}=o);bes=o.bes||null;talk='talk' in o?o.talk:undefined}catch(e){}
 }
 async function checkOrt(){
  if(!S)return;
  if(stud&&!S.studs.some(s=>s.id===stud))stud=null;
  if(view==='admin'){if(S.admin)await loadReports();else view='start'}
  if(view==='post'&&talk!==undefined)await openTalk();
+ if(BESUCH.includes(view)){if(bes)await holen();else view='start'}
 }
 function render(){
  const legal=legalKey();
@@ -1404,6 +1459,7 @@ async function load(synced){
  if(view==='kasse')await loadLog();
  S={name:r[0].data.username,joined:r[0].data.created_at,admin:r[0].data.is_admin,taler:r[0].data.taler,gutscheine:r[0].data.gutscheine||0,scheinTag:r[0].data.gutschein_day,day:r[0].data.game_day,horses:r[1].data,catalog:r[2].data,items:r[4].data,inv:Object.fromEntries(r[5].data.map(x=>[x.item,x.quantity])),boxes:r[0].data.boxes,started:r[0].data.started_day,studs:r[6].data,foaling:r[7].data,results:r[8].data,breeds:r[9].data,disciplines:r[10].data,levels:r[11].data,dealer:r[12].data,market:r[13].data,mail:r[14].data,goals:r[15].data,offers:r[16].data,pay:r[18].data,events:r[19].data,deck:r[20].data,felder:r[21].data,event:r[22].data,bilder:r[23].data||{},ernten:r[0].data.ernten,nJobs:r[0].data.n_jobs||0,nTrain:r[0].data.n_trainings||0,wins:r[0].data.wins,foals:r[0].data.foals,start:{stufe:r[0].data.start_stufe,zahl:r[0].data.start_zahl||{},tage:r[0].data.start_tage||1,tag:r[0].data.start_tag},tut:r[0].data.tutorial_done,daily:(p=>p.aufgaben_tag===p.game_day?{train:p.n_train,job:p.n_job,turnier:p.n_turnier}:{train:0,job:0,turnier:0})(r[0].data),job:r[0].data.job?{id:r[0].data.job,horse:r[0].data.job_horse,bis:r[0].data.job_bis}:null};
  schecken(r[17].data);
+ await ladeZucht();
  S.beritt={...LEER_BERITT(),...(await db.rpc('beritt_stand')).data};
  await loadInfo();
  if(S.name)listen();
@@ -1501,7 +1557,7 @@ setInterval(async()=>{
 setInterval(async()=>{if(!user||!S||!S.name||busy||document.hidden)return;await db.rpc('ping',{online:true});if(busy||!S)return;if(view!=='rang'&&view!=='spieler'){await loadUsers();footer();if(busy||!S)return}if(S.day!==today()||S.beritt.meine.length){await load();if(!busy&&!tippt()&&!$('pop').open)render()}else{await loadInfo();if(busy||!S)return;header();if(live)pull();if((view==='spieler'||view==='rang'||view==='markt')&&!$('pop').open){await (view==='markt'?loadMarket():loadUsers());if(!busy&&!tippt())render()}}},60000);
 // Das Schecken-Gen der Angebote kommt getrennt und wird hier angeheftet.
 function schecken(l){const g=Object.fromEntries((l||[]).map(x=>[x.k,x.gen])),put=(list,k)=>list.forEach(h=>h.gen_to=g[k(h)]||'toto');put(S.dealer,h=>`d:${h.day}:${h.id}`);put(S.offers,o=>`b:${o.day}:${o.id}`);put(S.market,h=>'m:'+h.id)}
-async function loadMarket(){const[m,d,t,k]=await Promise.all([db.rpc('market'),db.rpc('dealer'),db.rpc('schecken'),db.rpc('deckstation')]);if(!k.error)S.deck=k.data;if(!m.error)S.market=m.data;if(!d.error)S.dealer=d.data;schecken(t.data)}
+async function loadMarket(){const[m,d,t,k]=await Promise.all([db.rpc('market'),db.rpc('dealer'),db.rpc('schecken'),db.rpc('deckstation')]);if(!k.error)S.deck=k.data;if(!m.error)S.market=m.data;if(!d.error)S.dealer=d.data;schecken(t.data);await ladeZucht()}
 function visit(id,studId){studBreed=null;if(sel||stud)trail.push([sel,stud]);view='stall';sel=id;stud=studId;edit=null;showDisc=null;gearTab=null;$('pop').close()}
 const say=(error,data)=>{bad=!!error;msg=error?error.message:data||''};
 async function social(action,name){const{data,error}=await db.rpc('social',{action,player:name,body:null});await loadMail();say(error,data)}
@@ -1515,7 +1571,12 @@ const local={async top(v){if(tourAt()>=0&&matchMedia('(hover:hover)').matches){$
  hofbald(){popup('<h2>Tierhaus</h2><p>Kommt bald.</p>')},bfrage(v){confirmPop('bausstellen',`${v}|${bwahl.stat}:${bwahl.n}`)},async bausstellen(v){const[h,w]=v.split('|');await beritt('ausstellen',h,w)},bzurueck(v){return beritt('zurueck',v)},bannehmen(v){return beritt('annehmen',v)},bversorgen(v){return beritt('versorgen',v)},bputzen(v){return beritt('putzen',v)},btrainieren(v){return beritt('trainieren',v)},async pruefpop(){
   if(await beritt('pruefung_start'))return;
   if(!S.beritt.fragen)return;
-  pruef={i:0,wahl:[],fragen:S.beritt.fragen};pruefZeigen()},async lizenzkauf(){$('pop').close();await beritt('lizenz')},hofpersonal(){popup('<h2>Mitarbeiter</h2><p>Kommt bald.</p>')},befriend(n){return social('befriend',n)},unfriend(n){return social('unfriend',n)},tournext(){setTour(tourAt()+1)},tourklein(){klein=tourAt()},tourgross(){klein=-1},tourend(){setTour(-1)},tourdone(){setTour(-1);try{localStorage.setItem(bonusKey(),1)}catch(e){}if(bonusOpen())bonusPop()},showtut(){if(tourAt()<0)try{localStorage.setItem(againKey(),1)}catch(e){}klein=-1;gezogen=null;setTour(0);view='stall';sel=null;stud=null;look=null;trail=[]},
+  pruef={i:0,wahl:[],fragen:S.beritt.fragen};pruefZeigen()},async lizenzkauf(){$('pop').close();await beritt('lizenz')},buero(){view='buero';look=null;sel=null;stud=null;trail=[]},
+ async stallbesuch(n){await besuch('gaststall',n)},async gast(id){await besuch('gast',+id)},async zname(id){$('pop').close();await besuch('zname',+id)},
+ zedit(id){popup(`<h2>Zuchtname bearbeiten</h2>${zForm(S.zn.find(z=>z.id==id))}`)},
+ async zspeichern(){const{data,error}=await db.rpc('zucht_tu',{action:zwahl.id?'aendern':'neu',ziel:zwahl.id,arg:zwahl});await load(true);if(S)say(error,data)},
+ async zvergeben(id){const{data,error}=await db.rpc('zucht_tu',{action:'vergeben',ziel:+id,arg:{zucht:+$('zwahl').value}});await load(true);if(S)say(error,data)},
+ async zweg(id){const{data,error}=await db.rpc('zucht_tu',{action:'entfernen',ziel:+id});await load(true);if(S){say(error,data);if(BESUCH.includes(view))await holen()}},befriend(n){return social('befriend',n)},unfriend(n){return social('unfriend',n)},tournext(){setTour(tourAt()+1)},tourklein(){klein=tourAt()},tourgross(){klein=-1},tourend(){setTour(-1)},tourdone(){setTour(-1);try{localStorage.setItem(bonusKey(),1)}catch(e){}if(bonusOpen())bonusPop()},showtut(){if(tourAt()<0)try{localStorage.setItem(againKey(),1)}catch(e){}klein=-1;gezogen=null;setTour(0);view='stall';sel=null;stud=null;look=null;trail=[]},
  profilstift(){profilAn=!profilAn},zuschnitt:ausschnittSenden,
  async rahmen(v){const{data,error}=await db.rpc('profil_rahmen',{art:v||null});await loadInfo();say(error,data)},
  async rahmenkauf(v){const{data,error}=await db.rpc('profil_rahmen',{art:v});await load(true);say(error,data)},
@@ -1528,7 +1589,7 @@ const local={async top(v){if(tourAt()>=0&&matchMedia('(hover:hover)').matches){$
  async bildja(v){await bildPruefen(v,true)},async bildnein(v){await bildPruefen(v,false)},
  neuweg(id){markSeen(id)},
  async nextday(){const{data,error}=await db.rpc('next_day');await load(true);say(error,data)},
- edit(id){edit=+id;draft=horse(id).name},noedit(){edit=null},
+ edit(id){edit=+id;draft=horse(id).rufname||horse(id).name},noedit(){edit=null},
  async dice(id){const h=horse(id);if(!names){const{data,error}=await db.from('horse_names').select('*').order('name');if(error){msg=error.message;return}names=data}
   const pool=names.filter(n=>n.weiblich===(h.sex==='Stute')&&!S.horses.some(x=>x.name===n.name));draft=pool[Math.floor(Math.random()*pool.length)].name},
  async event(){view='event';look=null;sel=null;stud=null;trail=[];await load(true);lern=gelernt()?null:[]},
@@ -1547,6 +1608,8 @@ async function feldTu(action,nr,arg){const{data,error}=await db.rpc('feld',{acti
 const wait=b=>{const k=setTimeout(()=>b.classList.add('wait'),120);return()=>{clearTimeout(k);b.classList.remove('wait')}};
 // Rückfrage vor Aktionen, die Geld kosten oder sich nicht zurücknehmen lassen
 function question(a,v){
+ if(a==='zweg')return ['Zuchtnamen abnehmen?',['Das Pferd heißt danach wieder ohne ihn.'],'Abnehmen'];
+ if(a==='zvergeben'){const z=S.zn.find(z=>z.id==$('zwahl').value);return [`${z.name} vergeben?`,[`${horse(v).name} heißt dann ${z.art==='pre'?z.name+' '+horse(v).name:horse(v).name+' '+z.name}.`,'Abnehmen kannst nur du ihn, auch wenn das Pferd später verkauft wird.'],'Vergeben']}
  const[h,arg]=v.split('|'),x=horse(h),preis=n=>n?`Das kostet ${money(n)}. Du hast danach noch ${money(S.taler-n)}.`:'Das kostet nichts.';
  if(a==='bausstellen'){const[st,n]=arg.split(':').map(Number);return [`${x.name} in den Beritt geben?`,[preis(n*BERITT.lohn+BERITT.pflege),`${n} × ${wertName(st)}. ${x.name} ist bis zum Ende gesperrt.`,'Nimmt bis Tagesende niemand an, übernimmt ein Bereiter vom Spiel.'],'Ausstellen']}
  if(a==='rahmenkauf'){const b=BEZAHLRAHMEN[v];return [`Rahmen ${b.name} kaufen?`,[`Das kostet ${gutscheine(b.preis)}. Du hast danach noch ${gutscheine(S.gutscheine-b.preis)}.`,'Er gehört dir dauerhaft.'],'Kaufen']}
@@ -1589,7 +1652,7 @@ function flyCoins(){
   c.animate([{transform:`translate(${x}px,${y}px) scale(.4)`,opacity:0},{transform:`translate(${x+dx}px,${y+dy}px) scale(1.2)`,opacity:1,offset:.35},{transform:`translate(${r.left+r.width/2-14}px,${r.top+r.height/2-14}px) scale(.6)`,opacity:1}],{duration:900,delay:i*45,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'}).onfinish=()=>c.remove();
  }
 }
-const ASK=['rahmenkauf','hufschmied','tierarzt','abbruch','fstopp','beenden','box','cover','buy','trade','sell','fkauf','fsaat','aevent','verkaufen'];
+const ASK=['zvergeben','zweg','rahmenkauf','hufschmied','tierarzt','abbruch','fstopp','beenden','box','cover','buy','trade','sell','fkauf','fsaat','aevent','verkaufen'];
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b||b.disabled||busy)return;if(b.dataset.a==='beenden'&&S.horses.length<2){popup('<h2>Noch nicht möglich</h2><p>Das ist dein einziges Pferd. Nimm zuerst unter Jobs eine zweite Beteiligung an.</p>');return}if((ASK.includes(b.dataset.a)||(b.dataset.a==='item'&&/^\|(en|we)_/.test(b.dataset.v))||(['stdbild','bildweg'].includes(b.dataset.a)&&((S.bilder.meins||{}).wartet||(S.bilder.frei||{})[S.name]))||(['stdbanner','bannerweg'].includes(b.dataset.a)&&((bnr[S.name]||{}).wartet||(bnr[S.name]||{}).frei)))&&!b.dataset.ok){confirmPop(b.dataset.a,b.dataset.v);return}if(b.dataset.ok)$('pop').close();if(b.dataset.n)markSeen(b.dataset.n);busy=true;msg='';bad=false;const spin=wait(b);
  if(b.dataset.n)markSeen(b.dataset.n);
@@ -1600,7 +1663,8 @@ document.addEventListener('click',async e=>{
    const{data,error}=await db.rpc('play',{action:a,horse:h?+h:null,arg:arg||null});
    await load(true);if(S)say(error,data);if(a==='verkaufen'&&!error)delete vkMenge[arg.split(':')[0]];if(S&&!error)tourCheck(a);if(a==='tourbonus'&&!error)flyCoins();if(a==='sell'&&!error){sel=null;trail=[]}if(a==='buy'&&!error)look=null;if(a==='trade'&&!error&&look){view='stall';sel=look;look=null;stud=null;trail=[]}}
  }catch(x){bad=true;msg='Keine Verbindung. Bitte erneut versuchen.'}
- if(S&&S.horses.length&&a!=='tournext'&&a!=='tourend'&&a!=='tourdone')tourCheck();busy=false;spin();if(['open','go','nav','top','lib','stud','trail','player','sell','look','togear','event'].includes(a))scrollTo(0,0);render();if(a==='edit'||a==='dice')$('hname').select();
+ if(S&&BESUCH.includes(view)&&!local[a])await holen();
+ if(S&&S.horses.length&&a!=='tournext'&&a!=='tourend'&&a!=='tourdone')tourCheck();busy=false;spin();if(['open','go','nav','top','lib','stud','trail','player','sell','look','togear','event','buero','stallbesuch','gast','zname'].includes(a))scrollTo(0,0);render();if(a==='edit'||a==='dice')$('hname').select();
 });
 document.addEventListener('click',e=>{if(e.target.id==='pop'||e.target.closest('[data-close]'))$('pop').close()});
 document.addEventListener('submit',async e=>{
@@ -1641,6 +1705,11 @@ async function submit(e){
   say(x.error,x.data);busy=false;render();return}
  if(e.target.id==='report'){const{data,error}=await db.rpc('report_message',{msg:+e.target.dataset.m,reason:$('reason').value});await loadMail();$('pop').close();say(error,data);busy=false;render();return}
  if(e.target.id==='name'){const{data,error}=await db.rpc('set_username',{name:$('uname').value});if(!error)await load();say(error,data);busy=false;render();return}
+ if(e.target.id==='zform'){
+  const f=e.target,id=f.dataset.id?+f.dataset.id:null,name=f.zname.value.trim().replace(/\s+/g,' ');
+  zwahl={id,art:id?null:f.zart.value,name,rasse:f.zrasse.value,info:f.zinfo.value.trim()};
+  const preis=ZPREIS[id?'aendern':'neu'],arm=S.taler<preis;
+  popup(`<h2>${id?'Zuchtnamen ändern?':'Zuchtnamen eröffnen?'}</h2><p><strong>${esc(name)}</strong> · ${zwahl.rasse||ALLE_RASSEN}</p><p>Das kostet ${money(preis)}.${arm?'':` Du hast danach noch ${money(S.taler-preis)}.`}</p><div class="acts"><button type="button" class="p" data-a="zspeichern" data-v="" data-ok="1" ${arm?'disabled':''}>${id?'Ändern':'Eröffnen'}</button><button type="button" data-close>Abbrechen</button></div>${arm?'<span class="mut grund">Nicht genug Taler</span>':''}`);busy=false;return}
  if(e.target.id==='rename'){draft=$('hname').value;const{data,error}=await db.rpc('play',{action:'rename',horse:edit,arg:draft});await load(true);if(!error)edit=null;say(error,data);busy=false;render();return}
  if(e.target.id==='deckform'){const{data,error}=await db.rpc('play',{action:'deck',horse:+e.target.dataset.h,arg:$('deckfee').value});await load(true);say(error,data);busy=false;render();return}
  if('geben' in e.target.dataset){const ding=e.target.querySelector('select'),n=e.target.querySelector('input[type=number]').value;const{data,error}=await db.rpc('admin_geben',{art:ding?ding.value:'taler',menge:+n});await load(true);say(error,data);busy=false;render();return}
