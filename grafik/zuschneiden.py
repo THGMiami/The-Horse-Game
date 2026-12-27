@@ -6,6 +6,7 @@ import sys, glob, os
 from PIL import Image
 for f in sorted(glob.glob(f'{sys.argv[1]}/*.png')):
     n=os.path.basename(f)[:-4]
+    if n.startswith('fohlen-') and n.endswith('schecke'): continue  # vorerst nicht im Spiel
     h=461 if n.startswith('fohlen-') else 606
     if 'shetland' in n: h=390 if n.startswith('fohlen-') else 500
     y=618-h  # Hufe immer auf derselben Linie

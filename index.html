@@ -267,12 +267,12 @@ const isFoal=h=>months(h)<12,isAdult=h=>!(months(h)<36);
 const plural=(n,one,many)=>`${n} ${n===1?one:many}`;
 const age=h=>{const m=months(h),y=Math.floor(m/12),r=m%12;return [y?plural(y,'Jahr','Jahre'):'',r||!y?plural(r,'Monat','Monate'):''].filter(Boolean).join(', ')};
 const ABC={fuehren:['Führen','lernwillig'],hufe:['Hufe geben','geduldig'],ruhe:['Gelassenheit','nervenstark'],verladen:['Verladen','reisefreudig']};
-// Bis 18 Monate gilt das Fohlenbild, danach das Bild des erwachsenen Pferdes, bis 3 Jahre etwas kleiner.
+// Bis 18 Monate gilt das Fohlenbild (auch bei Schecken ohne Flecken), danach das Bild des erwachsenen Pferdes, bis 3 Jahre etwas kleiner.
 // Tobiano: dominantes Gen, sichtbar bei Hannoveraner und Araber; ein Schimmel bleibt weiß.
 const SCHECKE={Brauner:'Braunschecke',Rappe:'Rappschecke',Fuchs:'Fuchsschecke'};
 const SCHECKRASSEN=['Hannoveraner','Araber'];
 const coatName=h=>(h.gen_to||'').includes('T')&&SCHECKRASSEN.includes(h.breed)&&SCHECKE[h.coat]||h.coat;
-const art=h=>{const foal=months(h)<18;return `<div class="stage${foal?' foal':isAdult(h)?'':' young'}"><img class="art" src="pferde/${!foal?h.breed.toLowerCase().replace(/ /g,'-'):h.breed==='Shetland'?'fohlen-shetland':'fohlen'}-${coatName(h).toLowerCase()}.png" alt="${foal?'Fohlen, ':''}${h.breed}, ${coatName(h)}" onerror="this.parentNode.remove()"></div>`};
+const art=h=>{const foal=months(h)<18;return `<div class="stage${foal?' foal':isAdult(h)?'':' young'}"><img class="art" src="pferde/${!foal?h.breed.toLowerCase().replace(/ /g,'-'):h.breed==='Shetland'?'fohlen-shetland':'fohlen'}-${(foal?h.coat:coatName(h)).toLowerCase()}.png" alt="${foal?'Fohlen, ':''}${h.breed}, ${coatName(h)}" onerror="this.parentNode.remove()"></div>`};
 const dayDate=d=>new Date(Date.UTC(2026,0,1)+d*864e5).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
 // Basiswerte in der Reihenfolge der Felder anlage und koennen
 const WERT={tempo:'Tempo',ausdauer:'Ausdauer',kraft:'Kraft',sprung:'Sprungkraft',wendigkeit:'Wendigkeit',gang:'Gang'};
@@ -1406,7 +1406,7 @@ function creator(){
  const h={breed,coat,gen_to:scheck?'Tt':'',age:fohlen?0:6};
  const choice=(k,v,t,on)=>`<button type="button" data-demo="${k}" data-v="${v}" aria-pressed="${on}" aria-current="${on}">${t}</button>`;
  const farben=[...Object.keys(COAT).map(c=>choice('coat',c,`<span class="dot" style="background:${COAT[c]}"></span>${c}`,c===coat&&!scheck)),...(mitSchecken?Object.entries(SCHECKE).map(([c,n])=>choice('scheck',c,`<span class="dot scheck" style="--f:${COAT[c]}"></span>${n}`,c===coat&&scheck)):[])];
- return `<div class="scene">${art(h)}</div><div class="info"><p class="sub">Rasse</p><div class="tabs">${RASSEN.map(r=>choice('breed',r,r,r===breed)).join('')}</div><p class="sub">Farbe</p><div class="tabs">${farben.join('')}</div><p class="sub">Alter</p><div class="tabs">${choice('fohlen','','Ausgewachsen',!fohlen)}${choice('fohlen','1','Fohlen',fohlen)}</div><p class="mut">${fohlen&&breed!=='Shetland'?'Fohlen der großen Rassen sehen gleich aus. Die Rasse zeigt sich, wenn sie groß sind.':'Nur zum Ansehen: Dieses Pferd wird nicht gespeichert.'}</p></div>`;
+ return `<div class="scene">${art(h)}</div><div class="info"><p class="sub">Rasse</p><div class="tabs">${RASSEN.map(r=>choice('breed',r,r,r===breed)).join('')}</div><p class="sub">Farbe</p><div class="tabs">${farben.join('')}</div><p class="sub">Alter</p><div class="tabs">${choice('fohlen','','Ausgewachsen',!fohlen)}${choice('fohlen','1','Fohlen',fohlen)}</div><p class="mut">${fohlen&&scheck?'Fohlen zeigen die Flecken erst mit 18 Monaten.':fohlen&&breed!=='Shetland'?'Fohlen der großen Rassen sehen gleich aus. Die Rasse zeigt sich, wenn sie groß sind.':'Nur zum Ansehen: Dieses Pferd wird nicht gespeichert.'}</p></div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-demo]');if(!b)return;const k=b.dataset.demo,v=b.dataset.v;
  if(k==='breed')demo.breed=v;else if(k==='fohlen')demo.fohlen=!!v;else{demo.coat=v;demo.scheck=k==='scheck'}
@@ -1461,7 +1461,7 @@ const KURZLOHN={en_sattel:'Sattel',we_sattel:'Sattel',en_pad:'Schabracke',we_pad
 const lohnBild=([id])=>icon(id);
 // 32 Motive, die sich auch klein unterscheiden: Gegenstände, Turniere und Pferde in klar verschiedenen Farben.
 const MOTIVE=[...['apfel','heu','putzen','en_sattel','en_pad','en_trense','we_sattel','we_pad'].map(i=>`items/${i}.png`),'muenze.png',
- ...['hannoveraner-brauner','hannoveraner-rappe','hannoveraner-fuchs','hannoveraner-schimmel','araber-braunschecke','araber-fuchsschecke','araber-rappschecke','fohlen-fuchs','fohlen-braunschecke','fohlen-rappschecke'].map(i=>`pferde/${i}.png`),
+ ...['hannoveraner-brauner','hannoveraner-rappe','hannoveraner-fuchs','hannoveraner-schimmel','araber-braunschecke','araber-fuchsschecke','araber-rappschecke','fohlen-fuchs','fohlen-rappe','fohlen-schimmel'].map(i=>`pferde/${i}.png`),
  ...['springen','dressur','gelaende','galopp','trab','fahren','reining','barrel'].map(i=>`turnier/${i}.png`),
  ...['huftinktur','pilzsalbe','kraftfutter','schubkarre','traenke'].map(i=>`items/${i}.png`)];
 // Motiv 0 ist die Freikarte in der Mitte.
