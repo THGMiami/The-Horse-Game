@@ -1114,7 +1114,7 @@ function farm(){
  const bild=`<image href="grafik/hof.webp" width="1344" height="756"/>`+Object.entries(HOFEBENEN).map(([k,[x,y,w,h]])=>ausgebaut[k]?`<image href="grafik/hof-${k}.webp" x="${x}" y="${y}" width="${w}" height="${h}"/>`:'').join('');
  const haus=([k,name,stand,,,,,flaeche])=>`<polygon class="haus" points="${flaeche}" data-hof="${k}" ${ziel(k)} role="button" tabindex="0" aria-label="${name}: ${stand}"/>`;
  const hinweis=k=>k!=='stall'?'':Object.keys(TERMINE).filter(t=>S.horses.some(h=>faellig(h,t))).map(t=>`<em class="noetig">! ${TERMINE[t].name} nötig</em>`).join('');
- const titel=([k,name,stand])=>`<button type="button" class="titel" ${ziel(k)}><b>${name}</b><span>${stand}</span>${hinweis(k)}</button>`;
+ const titel=([k,name,stand])=>`<button type="button" class="titel" ${ziel(k)}><b>${name}</b>${k==='tiere'?`<span>${stand}</span>`:''}${hinweis(k)}</button>`;
  const bauen=([, , , ,b])=>b?`${btn(b[0],b[1],`${b[2]} · ${money(b[3])}`,S.taler<b[3])}${S.taler<b[3]?'<span class="mut grund">Nicht genug Taler</span>':''}`:'';
  return `<div class="hofgross"><svg viewBox="0 0 1344 756">${bild}${orte.map(haus).join('')}</svg>${orte.map(o=>`<div class="schild" style="left:${o[6][0]/13.44}%;top:min(${o[6][1]/7.56}%,calc(100% - 50px))">${titel(o)}${bauen(o)}</div>`).join('')}</div>
  <div class="hofklein">${orte.map(o=>`<div class="card"><svg viewBox="${o[5]}" preserveAspectRatio="xMidYMid slice">${bild}${haus(o)}</svg><div class="schild">${titel(o)}${bauen(o)}</div></div>`).join('')}</div>`;
