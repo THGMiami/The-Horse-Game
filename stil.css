@@ -179,3 +179,10 @@ details.mail{text-align:right}details.mail summary{font:700 16px/1.5 system-ui,s
 #foot>button{color:var(--ink);border-color:var(--brass);border-radius:999px;padding:3px 14px}
 
 @media(prefers-reduced-motion:reduce){.timer .track i{animation:none}}
+
+/* Zuchtnamen, Büro und die Meldung ohne freie Box */
+.zn{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.zn:hover{text-decoration-style:solid}
+.warn{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 12px;padding:14px 18px;border:2px solid var(--err);border-radius:12px;background:color-mix(in srgb,var(--err) 16%,var(--card))}.warn strong{display:block;color:var(--err);font-size:18px}
+.zform,.zzeile{display:grid;gap:8px}.zform input,.zform select,.zform textarea{width:100%;margin:0}.zform textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;resize:vertical}.zzeile{gap:4px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.zzeile .acts{margin-top:4px}
+.horse .n{order:2}.horse .b{order:4}
+.zform select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
