@@ -273,7 +273,7 @@ const busyJob=h=>S.job&&S.job.horse===h.id&&rest(S.job.bis)>0;
 const away=h=>rest(h.turnier_bis)>0;
 const trainUhr=h=>uhr(h.pause_bis,5,'Wird trainiert')+(h.lernt?`<div class="acts">${btn('abbruch',h.id+'|','Training abbrechen')}</div>`:'');
 const waits=h=>away(h)?uhr(h.turnier_bis,15,'Beim Turnier'):busyJob(h)?uhr(S.job.bis,JOBS.find(j=>j[0]===S.job.id)[3],'Beim Job'):rest(h.pause_bis)?trainUhr(h):'';
-const CLASSES=[{n:'Einsteiger',fee:20,prize:120},{n:'Fortgeschritten',fee:60,prize:360},{n:'Profi',fee:100,prize:650},{n:'Meisterklasse',fee:150,prize:1000}];
+const CLASSES=[{n:'Einsteiger',fee:20,prize:120},{n:'Fortgeschritten',fee:50,prize:240},{n:'Profi',fee:90,prize:400},{n:'Meisterklasse',fee:130,prize:600}];
 
 let names=null,edit=null,draft='',users=[],user=null,S=null,view='start',sel=null,stud=null,trail=[],msg='',busy=false;
 let span=7,log=[],libTab='start',reports=[],bad=false,live=false,chan=null,shopTab='markt',look=null,showDisc=null,gearTab=null,player=null,talk=undefined,text='';
