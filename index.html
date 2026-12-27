@@ -424,7 +424,7 @@ function zForm(z){
 }
 function officePage(){
  const meine=S.zn.filter(z=>z.own),anzahl=z=>Object.values(S.zpferde).filter(v=>v===z.id).length;
- return `${btn('go','hof','← Mein Hof')}<h3 style="margin-top:12px">Büro</h3><div class="grid two"><div class="card"><h3>Neuer Zuchtname</h3><p class="mut">Ein Präfix oder Suffix gibt es nur einmal im Spiel. Du vergibst ihn an Fohlen, die auf deinem Hof geboren sind.</p>${zForm()}</div><div class="card"><h3>Deine Zuchtnamen</h3>${meine.map(z=>`<div class="zzeile"><strong>${z.name}</strong><span class="mut">${zArt(z)} · ${z.breed||ALLE_RASSEN} · ${plural(anzahl(z),'Pferd','Pferde')} · Beispiel: ${zBeispiel(z)}</span>${z.info?`<span>${esc(z.info)}</span>`:''}<div class="acts">${btn('zname',z.id,'Pferde ansehen')}${btn('zedit',z.id,'Bearbeiten')}</div></div>`).join('')||'<p class="mut">Du hast noch keinen Zuchtnamen.</p>'}</div></div><div class="card" style="margin-top:12px"><h3>Mitarbeiter</h3><p class="mut">Kommt bald.</p></div>`;
+ return `<h3>Büro</h3><div class="grid two"><div class="card"><h3>Neuer Zuchtname</h3><p class="mut">Ein Präfix oder Suffix gibt es nur einmal im Spiel. Du vergibst ihn an Fohlen, die auf deinem Hof geboren sind.</p>${zForm()}</div><div class="card"><h3>Deine Zuchtnamen</h3>${meine.map(z=>`<div class="zzeile"><strong>${z.name}</strong><span class="mut">${zArt(z)} · ${z.breed||ALLE_RASSEN} · ${plural(anzahl(z),'Pferd','Pferde')} · Beispiel: ${zBeispiel(z)}</span>${z.info?`<span>${esc(z.info)}</span>`:''}<div class="acts">${btn('zname',z.id,'Pferde ansehen')}${btn('zedit',z.id,'Bearbeiten')}</div></div>`).join('')||'<p class="mut">Du hast noch keinen Zuchtnamen.</p>'}</div></div><div class="card" style="margin-top:12px"><h3>Mitarbeiter</h3><p class="mut">Kommt bald.</p></div>`;
 }
 // Auf der Seite eines eigenen Pferdes: Zuchtnamen ansehen, abnehmen oder an ein Fohlen vergeben.
 function zuchtKarte(h){
@@ -1474,9 +1474,10 @@ function news(){
 function todos(){
  let offen=0;const n=S.horses.length,l=S.horses.map(h=>{
   const weg=inBeritt(h),need=[!weg&&h.satt<70&&'füttern',!weg&&!sauber(h)&&'putzen',!weg&&!h.at_foot&&!clean(h)&&'ausmisten',!weg&&krank(h).length&&'behandeln',...noetig(h).map(k=>TERMINE[k].name+' rufen')].filter(Boolean),lohn=need.length&&h.beteiligung&&h.lohn_day!==S.day;
-  offen+=need.length>0;
-  return [need.length?0:1,`<button type="button" data-a="open" data-v="${h.id}"><span class="status ${need.length?'offen':'gut'}" aria-hidden="true"></span><span class="was"><strong>${h.name}</strong><br><span class="mut">${need.join(', ')||(weg?'im Beritt':'versorgt')}</span></span>${lohn?`<span class="geld">${money(LOHN[h.beteiligung])}</span>`:''}</button>`]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('');
- return `<div class="card liste" id="todos"><div class="kopf">${ico('todo')}<h3>To-dos</h3></div><div class="fortschritt"><span>${n-offen} von ${n} versorgt</span><span><i style="width:${n?(n-offen)/n*100:0}%"></i></span></div>${l}</div>`;
+  if(!need.length)return '';
+  offen++;
+  return `<button type="button" data-a="open" data-v="${h.id}"><span class="status offen" aria-hidden="true"></span><span class="was"><strong>${h.name}</strong><br><span class="mut">${need.join(', ')}</span></span>${lohn?`<span class="geld">${money(LOHN[h.beteiligung])}</span>`:''}</button>`}).join('');
+ return `<div class="card liste" id="todos"><div class="kopf">${ico('todo')}<h3>To-dos</h3></div><div class="fortschritt"><span>${n-offen} von ${n} versorgt</span><span><i style="width:${n?(n-offen)/n*100:0}%"></i></span></div>${l||(n?'<div class="leer">Alle Pferde sind versorgt.</div>':'')}</div>`;
 }
 // Alles, was gerade läuft, mit Countdown; Training und Anbau lassen sich abbrechen.
 function laufend(){
@@ -1489,9 +1490,10 @@ function laufend(){
  for(const a of S.beritt.auftraege)if(a.bis&&sek(a.bis))zeile('train',uhr(a.bis,5,`Beritt: ${esc(a.pferd)}`));
  const j=S.job&&JOBS.find(x=>x[0]===S.job.id);
  if(j&&sek(S.job.bis))zeile('job',uhr(S.job.bis,j[3],j[1]),'',j[0]);
+ else l.push(`<button type="button" class="lauf" data-a="go" data-v="jobs">${ico('job')}<span class="was"><strong>Du kannst wieder arbeiten</strong><br><span class="mut">Zu den Jobs</span></span></button>`);
  for(const f of S.felder)if(f.frucht&&sek(f.bis))zeile('felder',uhr(f.bis,SAAT[f.frucht].min,`Feld ${f.nr}: ${f.frucht==='heu'?'Heu':'Äpfel'}`),stopp('fstopp',f.nr+'|'));
  for(const f of S.foaling){const m=horse(f.mare_id);if(m)l.push(`<div class="lauf">${ico('foal')}<div class="timer"><div class="row"><span>Fohlen von ${m.name}</span><strong>am ${dayDate(f.due_day)}</strong></div></div></div>`)}
- return `<div class="card liste" id="laufend"><div class="kopf">${ico('stunde')}<h3>Läuft gerade</h3></div>${l.length?`<div class="laeufe">${l.join('')}</div>`:'<div class="leer">Gerade läuft nichts.</div>'}</div>`;
+ return `<div class="card liste" id="laufend"><div class="kopf">${ico('stunde')}<h3>Läuft gerade</h3></div><div class="laeufe">${l.join('')}</div></div>`;
 }
 // Hauptmenü mit Unterpunkten
 const subMenu=k=>({markt:[['pferde','Pferdemarkt'],['deck','Deckstation']]})[k];
