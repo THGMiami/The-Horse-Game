@@ -192,3 +192,16 @@ details.mail{text-align:right}details.mail summary{font:700 16px/1.5 system-ui,s
 .mschild i{padding:1px 9px;border-radius:999px;color:#fff;font:600 12px/1.6 Vollkorn,Georgia,serif;font-style:normal;white-space:nowrap}
 .mschild .vk{background:#2f6b3d;border:1px solid #9fd1a9}.mschild .dh{background:#5b3a68;border:1px solid #c9a3d6}
 .lieblinge .mschild{left:6px;top:6px}
+
+/* Kleine Pferdekarten (Zuchtname, fremder Stall) und Lieblingspferde */
+.herd .grid.klein,.grid.klein{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),240px));justify-content:start}
+.grid.klein .card{padding:10px;font-size:14px}.grid.klein .card h3{font-size:16px}.grid.klein .mschild{left:14px;top:14px}
+#main .lieblinge{grid-template-columns:repeat(auto-fill,minmax(150px,190px));justify-content:start}
+#main .lieblinge>div{padding:6px;border:1px solid var(--rand);border-radius:10px}#main .lieblinge .stage{max-width:100%;margin:0}
+#main .lieblinge>div.m-vk{border:2px solid #3f8a52}#main .lieblinge>div.m-dh{border:2px solid #7d4f8f}
+#main .lieblinge>div.m-vk.m-dh{border-color:#7d4f8f #3f8a52 #3f8a52 #7d4f8f}
+#main .lieblinge .mschild{left:10px;top:10px}.card.m-vk{border-left-color:#3f8a52}.card.m-dh{border-left-color:#7d4f8f}
+/* Profil: Angaben links, „Gefällt mir“ rechts */
+.profilzeile{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;margin-block:12px}@media(max-width:700px){.profilzeile{grid-template-columns:minmax(0,1fr)}}
+.profilzeile .statistik{margin:0;background:color-mix(in srgb,var(--brass) 14%,var(--card))}.profilzeile .statistik>.row{margin-inline:0}
+.gefaellt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}.gefaellt h3{margin:0}.gefaellt strong{font-size:34px}.gefaellt strong span{color:#d2607a}
