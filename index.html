@@ -1178,11 +1178,11 @@ function adminPage(){
  const geben=`<div class="card" style="margin-bottom:20px"><h3>Mir geben</h3><div class="grid two"><form data-geben><label class="mut" for="g-taler">Taler</label><input id="g-taler" type="number" min="1" max="100000" value="1000" required><div class="acts"><button class="p">Taler gutschreiben</button></div></form><form data-geben><label class="mut" for="g-art">Gegenstand</label><select id="g-art"><option value="gutscheine">Gutscheine</option>${S.items.map(i=>`<option value="${i.id}">${i.name}</option>`).join('')}</select><label class="mut" for="g-menge">Menge</label><input id="g-menge" type="number" min="1" max="100" value="1" required><div class="acts"><button class="p">Ins Lager legen</button></div></form></div></div>`;
  const ev=`<div class="card" style="margin-bottom:20px"><h3>Memory-Event</h3><p class="mut">${evLaeuft()?`Endet ${endet()}.`:'Gerade läuft kein Event.'}</p><div class="acts">${evLaeuft()?'<button data-a="aevent" data-v="energie" data-ok="1">Meine Event-Energie auffüllen</button>'+btn('aevent','ende','Event beenden'):btn('aevent','start','Event für 21 Tage starten',0,1)}</div></div>`;
  const bilder=`<div class="card" style="margin-bottom:20px" id="bildpruefung"><h3>Bilder prüfen (${bilderOffen.length})</h3>${bilderOffen.map(x=>`<div class="row pruef">${x.art==='banner'?(bildOk(x.bild)?`<img class="bannervor" src="${x.bild}" alt="">`:''):avatar(x.name,x.bild,'big')}<strong>${esc(x.name)} <span class="mut">· ${x.art==='banner'?'Banner':'Profilbild'}</span></strong><span class="acts">${btn('bildja',`${x.name}|${x.stand}|${x.art}`,'Freigeben',0,1)}${btn('bildnein',`${x.name}|${x.stand}|${x.art}`,'Ablehnen')}</span></div>`).join('')||'<p class="mut">Nichts zu prüfen.</p>'}</div>`;
- const aushang=`<div class="card" style="margin-bottom:20px"><h3>Angepinnte Updates</h3><p class="mut">Stehen bei allen Spielern oben in den Neuigkeiten, bis du sie entfernst.</p><form id="aushangform"><textarea id="aushangtext" rows="3" maxlength="500" required aria-label="Neues Update" placeholder="Dein Update an alle Spieler">${esc(aushangEntwurf)}</textarea><div class="acts" style="margin-top:8px"><button class="p">Anpinnen</button></div></form>${(S.aushang||[]).map(a=>`<div class="row pruef aushangzeile"><span>${esc(a.text)}<br><span class="mut">${stamp(a.created_at)}</span></span><span class="acts">${btn('aushangweg',a.id,'Entfernen')}</span></div>`).join('')}</div>`;
+ const aushang=`<div class="card" style="margin-bottom:20px"><h3>Angepinnte Updates</h3><p class="mut">Stehen bei allen Spielern oben in den Neuigkeiten, bis du sie entfernst.</p><form id="aushangform">${werkzeuge()}<textarea id="aushangtext" rows="5" maxlength="1000" required aria-label="Neues Update" placeholder="Dein Update an alle Spieler">${esc(aushangEntwurf)}</textarea><p class="mut" style="margin:8px 0 4px">Vorschau</p><div class="fmt vorschau" id="aushangvor">${formatiert(aushangEntwurf)}</div><div class="acts" style="margin-top:8px"><button class="p">Anpinnen</button></div></form>${(S.aushang||[]).map(a=>`<div class="row pruef aushangzeile"><span><span class="fmt">${formatiert(a.text)}</span><span class="mut">${stamp(a.created_at)}</span></span><span class="acts">${btn('aushangweg',a.id,'Entfernen')}</span></div>`).join('')}</div>`;
  return `${aushang}${bilder}${wetter}${ev}${geben}<h3 style="margin-bottom:12px">Offene Meldungen (${open.length})</h3>${open.map(item).join('')||'<div class="card">Keine offenen Meldungen.</div>'}${done.length?`<h3 style="margin:20px 0 12px">Erledigt</h3>${done.map(item).join('')}`:''}`;
 }
 let bilderOffen=[],aushangEntwurf='';
-document.addEventListener('input',e=>{if(e.target.id==='aushangtext')aushangEntwurf=e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='aushangtext'){aushangEntwurf=e.target.value;$('aushangvor').innerHTML=formatiert(aushangEntwurf)}});
 async function loadReports(){const[m,b]=await Promise.all([db.rpc('admin_reports'),db.rpc('admin_bilder')]);if(!m.error)reports=m.data;if(!b.error)bilderOffen=b.data||[]}
 function post(){
  const gesperrt=S.mail.gesperrt?`<p>Dein Postfach ist bis ${stamp(S.mail.gesperrt)} gesperrt.</p>`:'';
@@ -1667,8 +1667,33 @@ function news(){
  for(const f of S.mail.friends)if(f.state==='anfrage')add(`friend:${f.name}`,`${nm(esc(f.name))} möchte mit dir befreundet sein`,'go','post');
  return `<div class="card liste" id="news"><div class="kopf">${ico('neu')}<h3>Neuigkeiten</h3></div>${angepinnt()}${l.length?`<div class="neuliste">${l.join('')}</div>`:(S.aushang||[]).length?'':'<div class="leer">Nichts Neues …</div>'}</div>`;
 }
+// Formatierung der Updates: Zeichen im Text, erst escapen, dann nur diese feste Liste in HTML wandeln.
+const FARBEN={rot:'Rot',orange:'Orange',gruen:'Grün',blau:'Blau',lila:'Lila'};
+const EMOTES='😀 😄 😍 🥳 😎 🤔 😢 👍 👏 🙏 ❤️ ⭐ ✨ 🔥 🎉 🎁 📢 ⚠️ ✅ ❌ 🐴 🐎 🦄 🐔 🐣 🥕 🍎 🌾 🏆 🥇 💰 🛠️'.split(' ');
+const inline=t=>t.replace(/\*\*\*(.+?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/__(.+?)__/g,'<u>$1</u>').replace(/\*(.+?)\*/g,'<i>$1</i>').replace(/\[(rot|orange|gruen|blau|lila)\](.*?)\[\/\1\]/g,'<span class="f-$1">$2</span>');
+const formatiert=t=>esc(t).split('\n').map(z=>z.startsWith('# ')?`<strong class="titel">${inline(z.slice(2))}</strong>`:`<span class="zeile">${inline(z)||'<br>'}</span>`).join('');
+const werkzeuge=()=>{const k=(f,t,titel)=>`<button type="button" data-fmt="${f}" title="${titel}" aria-label="${titel}">${t}</button>`;return `<div class="werkzeuge">${k('**','<b>F</b>','Fett')}${k('*','<i>K</i>','Kursiv')}${k('__','<u>U</u>','Unterstrichen')}${k('#','Ü','Überschrift')}${Object.entries(FARBEN).map(([f,n])=>k(f,`<span class="klecks f-${f}">●</span>`,n)).join('')}<details class="emotes"><summary title="Emotes" aria-label="Emotes">😀</summary><div>${EMOTES.map(e=>k('e:'+e,e,'Emote '+e)).join('')}</div></details></div>`};
+// Knopfdruck: Markierten Text umschließen (oder wieder befreien), Emote einfügen, Überschrift an den Zeilenanfang.
+function formatieren(f){
+ const t=$('aushangtext'),v=t.value;let a=t.selectionStart,b=t.selectionEnd,neu=v,von=a,bis=b;
+ if(f.startsWith('e:')){const e=f.slice(2);neu=v.slice(0,a)+e+v.slice(b);von=bis=a+e.length}
+ else if(f==='#'){const z=v.lastIndexOf('\n',a-1)+1,hat=v.startsWith('# ',z),d=hat?-2:2;neu=v.slice(0,z)+(hat?v.slice(z+2):'# '+v.slice(z));von=Math.max(z,a+d);bis=Math.max(z,b+d)}
+ else{const auf=FARBEN[f]?`[${f}]`:f,zu=FARBEN[f]?`[/${f}]`:f;
+  // Leerzeichen am Rand der Markierung bleiben außerhalb.
+  while(a<b&&/\s/.test(v[a]))a++;while(b>a&&/\s/.test(v[b-1]))b--;
+  // Eine andere Farbe ersetzt die alte.
+  const alt=FARBEN[f]&&v.slice(0,a).match(/\[(rot|orange|gruen|blau|lila)\]$/);
+  if(alt&&alt[1]!==f&&v.startsWith(`[/${alt[1]}]`,b)){const x=a-alt[0].length;neu=v.slice(0,x)+auf+v.slice(a,b)+zu+v.slice(b+alt[1].length+3);von=x+auf.length;bis=von+b-a}
+  // Bei * zählt die Zahl der Sterne: zwei sind fett, erst ein oder drei enthalten kursiv.
+  else if(v.slice(a-auf.length,a)===auf&&v.slice(b,b+zu.length)===zu&&(f!=='*'||v.slice(0,a).match(/\**$/)[0].length%2)){neu=v.slice(0,a-auf.length)+v.slice(a,b)+v.slice(b+zu.length);von=a-auf.length;bis=b-auf.length}
+  // Jede Zeile einzeln umschließen, sonst greift die Formatierung nicht über den Umbruch.
+  else{const mitte=a===b?auf+'Text'+zu:v.slice(a,b).split('\n').map(z=>z.trim()?auf+z+zu:z).join('\n');neu=v.slice(0,a)+mitte+v.slice(b);von=a===b?a+auf.length:a;bis=a===b?von+4:a+mitte.length;if(a!==b&&!v.slice(a,b).includes('\n')){von=a+auf.length;bis=b+auf.length}}}
+ if(neu.length>t.maxLength)return;
+ t.value=neu;t.focus();t.setSelectionRange(von,bis);t.dispatchEvent(new Event('input',{bubbles:true}));
+}
+document.addEventListener('click',e=>{const k=e.target.closest('[data-fmt]');if(k){formatieren(k.dataset.fmt);const d=k.closest('details');if(d)d.open=false;return}if(!e.target.closest('.emotes'))document.querySelectorAll('.emotes[open]').forEach(d=>d.open=false)});
 // Angepinnte Hinweise des Admins: für alle gleich, ohne ✕. Nur der Admin entfernt sie.
-const angepinnt=()=>(S.aushang||[]).length?`<div class="angepinnt">${S.aushang.map(a=>`<div class="aushang"><span class="nadel" role="img" aria-label="Angepinnt">${mini(NADEL)}</span><div><p>${esc(a.text)}</p><span class="mut">${date(a.created_at)}</span></div></div>`).join('')}</div>`:'';
+const angepinnt=()=>(S.aushang||[]).length?`<div class="angepinnt">${S.aushang.map(a=>`<div class="aushang"><span class="nadel" role="img" aria-label="Angepinnt">${mini(NADEL)}</span><div><div class="fmt">${formatiert(a.text)}</div><span class="mut">${date(a.created_at)}</span></div></div>`).join('')}</div>`:'';
 // Was die Pferde heute noch brauchen; dieselben Schwellen wie beim Lohn der Beteiligungen.
 function todos(){
  let offen=0;const n=S.horses.length,l=S.horses.map(h=>{
