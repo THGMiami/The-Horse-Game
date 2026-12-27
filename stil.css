@@ -205,3 +205,10 @@ details.mail{text-align:right}details.mail summary{font:700 16px/1.5 system-ui,s
 .profilzeile{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;margin-block:12px}@media(max-width:700px){.profilzeile{grid-template-columns:minmax(0,1fr)}}
 .profilzeile .statistik{margin:0;background:color-mix(in srgb,var(--brass) 14%,var(--card))}.profilzeile .statistik>.row{margin-inline:0}
 .gefaellt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}.gefaellt h3{margin:0}.gefaellt strong{font-size:34px}.gefaellt strong span{color:#d2607a}
+
+/* Stute mit Fohlen so groß wie ein einzelnes Pferd */
+#main .pick>.pair{aspect-ratio:1.41}#main .pick>.pair .stage{left:7%;width:86%}#main .pick>.pair .stage.foal{left:10%;width:66%}
+.scene .pair{aspect-ratio:4/3}.scene .pair .stage{bottom:0}
+/* Gesperrt wegen Hufschmied oder Tierarzt */
+.sperre{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;margin:0 0 10px}
+.grau{opacity:.45;filter:grayscale(.7)}
