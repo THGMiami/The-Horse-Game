@@ -94,7 +94,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 @container (max-width:236px){.k-spieler::after,.k-bibliothek::after{background-size:auto 20px!important;background-position:right 8px top 3px!important}}
 .tile:hover::after{opacity:.75}
 .tile .ph{--ic:var(--k)!important}
-.k-hof{--k:#5f9255}.k-hof::after{background-image:url(grafik/hof-fertig.jpg);background-size:cover;background-position:center 42%}
+.k-hof{--k:#5f9255}.k-hof::after{background-image:url(grafik/hof-fertig.webp);background-size:cover;background-position:center 42%}
 .k-markt{--k:#bd7034}.k-markt::after{background-image:url(grafik/hannoveraner-fuchs.svg);background-size:auto 128px;background-position:right 6px top -8px}
 .k-spieler{--k:#bd9530}.k-spieler::after{background-image:url(items/platz1.png);background-size:auto 36px;background-position:right 8px top 8px}
 .k-bibliothek{--k:#a35342}.k-bibliothek::after{background-image:url(grafik/kachel-buecher.svg);background-size:auto 36px;background-position:right 8px top 8px}
